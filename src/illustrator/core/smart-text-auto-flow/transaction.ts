@@ -4,7 +4,7 @@ import {
 } from '../ie3jp/tools/modify/area-text-measurement.js';
 import { planVerticalFlow, type FlowBounds } from '../ie3jp/tools/modify/vertical-flow-planner.js';
 import type { AsyncVerticalFlowExecutorAdapter, VerticalFlowItemSnapshot } from '../ie3jp/tools/modify/vertical-flow-executor.js';
-import { discoverAutoFlow } from './discovery.js';
+import { discoverAutoFlow, isDegeneratePath } from './discovery.js';
 import type { AutoFlowContext, LayoutBlock, LayoutItemSnapshot, LayoutMutation } from './types.js';
 
 const TOLERANCE = 0.01;
@@ -41,6 +41,7 @@ export interface SmartTextAutoFlowAdapter<T> extends AsyncVerticalFlowExecutorAd
   }>;
 
   snapshotMutation(targetUuids: readonly string[]): Promise<SmartTextMutationSnapshot>;
+  readProtectionItems(uuids: readonly string[]): Promise<readonly LayoutItemSnapshot[]>;
   restoreTextStates(states: readonly SmartTextState[]): Promise<void>;
   verifyTextStates(states: readonly SmartTextState[]): Promise<boolean>;
 }
@@ -80,8 +81,100 @@ function sameNumber(first: number, second: number): boolean {
   return Math.abs(first - second) <= TOLERANCE;
 }
 
-function boundsFor(snapshot: VerticalFlowItemSnapshot): FlowBounds {
-  return { ...snapshot.bounds };
+type OwnerMove = { uuid: string; deltaY: number };
+
+function shiftBounds(bounds: FlowBounds, deltaY: number): FlowBounds {
+  const top = bounds.top + deltaY;
+  const bottom = bounds.bottom + deltaY;
+  if (!Number.isFinite(top) || !Number.isFinite(bottom)) throw new Error('protected geometry translation is non-finite');
+  return { ...bounds, top, bottom };
+}
+
+function sameBounds(a: FlowBounds, b: FlowBounds): boolean {
+  return sameNumber(a.left, b.left) && sameNumber(a.right, b.right) &&
+    sameNumber(a.top, b.top) && sameNumber(a.bottom, b.bottom);
+}
+
+function within(bounds: FlowBounds, container: FlowBounds): boolean {
+  return bounds.left >= container.left && bounds.right <= container.right &&
+    bounds.top <= container.top && bounds.bottom >= container.bottom;
+}
+
+/** Closed intersection preserves a line or point on an edge of a changed region. */
+function intersectsNewRegion(original: FlowBounds, next: FlowBounds, path: FlowBounds, intermediate = next): boolean {
+  const hit = {
+    left: Math.max(path.left, Math.min(original.left, intermediate.left, next.left)),
+    right: Math.min(path.right, Math.max(original.right, intermediate.right, next.right)),
+    top: Math.min(path.top, Math.max(original.top, intermediate.top, next.top)),
+    bottom: Math.max(path.bottom, Math.min(original.bottom, intermediate.bottom, next.bottom)),
+  };
+  return hit.left <= hit.right && hit.bottom <= hit.top && !within(hit, original);
+}
+
+function samePath(original: LayoutItemSnapshot, current: LayoutItemSnapshot, deltaY: number): boolean {
+  const a = original.pathGeometry;
+  const b = current.pathGeometry;
+  return isDegeneratePath(current) && sameBounds(shiftBounds(original.bounds, deltaY), current.bounds) &&
+    (original.bounds.width === 0) === (current.bounds.width === 0) &&
+    (original.bounds.height === 0) === (current.bounds.height === 0) &&
+    sameNumber(original.bounds.width, current.bounds.width) && sameNumber(original.bounds.height, current.bounds.height) &&
+    original.locked === current.locked && original.hidden === current.hidden && original.clipped === current.clipped &&
+    original.parentGroupUuids.length === current.parentGroupUuids.length &&
+    original.parentGroupUuids.every((uuid, index) => current.parentGroupUuids[index] === uuid) &&
+    !!a && !!b && a.closed === b.closed && a.points.length === b.points.length &&
+    a.points.every((point, index) => {
+      const actual = b.points[index];
+      return point.kind === actual.kind && point.coordinates.length === actual.coordinates.length &&
+        point.coordinates.every((value, axis) => sameNumber(value + (axis % 2 ? deltaY : 0), actual.coordinates[axis]));
+    });
+}
+
+function protectPaths<T>(adapter: SmartTextAutoFlowAdapter<T>, snapshot: SmartTextMutationSnapshot, states: readonly SmartTextState[]) {
+  const paths = snapshot.items.filter(isDegeneratePath);
+  const originals = new Map(snapshot.items.map((item) => [item.uuid, item]));
+  const sources = states.map((state) => state.uuid);
+  async function check(plan: readonly OwnerMove[] = [], phase: 'before_move' | 'final' | 'restore' = 'final'): Promise<void> {
+    if (paths.length === 0) return;
+    const movingOwners = new Map(plan.map(({ uuid, deltaY }) => [uuid, sameNumber(deltaY, 0) ? 0 : deltaY]));
+    const changedIds = new Set([...sources, ...movingOwners.keys()]);
+    const observed = new Map((await adapter.readProtectionItems([...new Set([...changedIds, ...paths.map((path) => path.uuid)])]))
+      .map((item) => [item.uuid, item]));
+    const read = (uuid: string) => {
+      const current = observed.get(uuid);
+      if (!current) throw new Error(`protection item ${uuid} could not be read`);
+      return current;
+    };
+    const moveFor = (item: LayoutItemSnapshot) => movingOwners.get(item.uuid) ??
+      movingOwners.get(item.parentGroupUuids.find((uuid) => movingOwners.has(uuid)) ?? '') ?? 0;
+
+    for (const path of paths) {
+      const pathMove = moveFor(path);
+      if (!samePath(path, read(path.uuid), phase === 'before_move' ? 0 : pathMove)) {
+        throw new Error(`protected path ${path.uuid} geometry or structure changed unexpectedly`);
+      }
+      // The legal moving owner handles its descendants. Its own bounds are
+      // checked against stationary paths below as part of the moving set.
+      if (phase === 'restore' || pathMove !== 0) continue;
+      for (const uuid of changedIds) {
+        const original = originals.get(uuid);
+        if (!original || path.parentGroupUuids.includes(uuid)) continue;
+        const current = read(uuid);
+        const next = phase === 'before_move' ? shiftBounds(current.bounds, moveFor(original)) : current.bounds;
+        const intermediate = phase === 'before_move' ? current.bounds : next;
+        if (intersectsNewRegion(original.bounds, next, path.bounds, intermediate)) {
+          throw new Error(`potential collision with protected path ${path.uuid} from ${uuid}`);
+        }
+      }
+    }
+    if (phase === 'restore') {
+      for (const uuid of sources) {
+        const original = originals.get(uuid);
+        const current = read(uuid);
+        if (!original || !sameBounds(original.bounds, current.bounds)) throw new Error(`text ${uuid} geometry did not restore`);
+      }
+    }
+  }
+  return { active: paths.length > 0, check };
 }
 
 function contextFor(snapshot: SmartTextMutationSnapshot, mutations: readonly LayoutMutation[], supplied?: AutoFlowContext): AutoFlowContext | null {
@@ -111,7 +204,8 @@ async function restore<T>(
       const target = await adapter.resolve(block.ownerUuid);
       if (!target) return false;
       const current = await adapter.snapshotItem(target);
-      await adapter.translateY(target, block.bounds.top - current.bounds.top);
+      const deltaY = block.bounds.top - current.bounds.top;
+      if (!sameNumber(deltaY, 0)) await adapter.translateY(target, deltaY);
     }
     if (!await adapter.verifyTextStates(textStates)) return false;
     for (const block of blocks) {
@@ -362,38 +456,70 @@ export async function executeSmartTextMutation<R, T>(request: SmartTextMutationR
   }
 
   const states = sourceStates(snapshot, layoutMutations);
-  if (states.length !== layoutMutations.length || states.some((state) => !snapshot.items.some((item) => item.uuid === state.uuid && item.type === 'AREA_TEXT'))) {
+  const protection = protectPaths(request.adapter, snapshot, states);
+  const areaTargets = new Set(snapshot.items.filter((item) => item.type === 'AREA_TEXT').map((item) => item.uuid));
+  const smartLayout = states.length === layoutMutations.length && states.every((state) => areaTargets.has(state.uuid));
+  if (!smartLayout && !protection.active) {
     const result = await request.executeMutation();
     return { result, status: 'BYPASSED_NON_LAYOUT', rolledBack: false, measuredSourceCount: 0, appliedMoveCount: 0 };
   }
-  const discovery = discoverAutoFlow({ context: contextFor(snapshot, layoutMutations, request.context), items: snapshot.items, mutations: layoutMutations });
+  const discovery = discoverAutoFlow({ context: smartLayout ? contextFor(snapshot, layoutMutations, request.context) : null, items: snapshot.items, mutations: layoutMutations });
   const stateByUuid = new Map(states.map((state) => [state.uuid, state]));
+
+  const rollback = async (blocks: readonly LayoutBlock[] = []) => {
+    if (!await restore(request.adapter, states, blocks)) return false;
+    try {
+      await protection.check([], 'restore');
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   let result: R;
   try {
     result = await request.executeMutation();
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    const restored = await restore(request.adapter, states, []);
+    const restored = await rollback();
     const status: SmartTextMutationStatus = restored ? 'MUTATION_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
-    return { result: request.failure(reason, status), status, reason, rolledBack: true, measuredSourceCount: 0, appliedMoveCount: 0 };
+    return { result: request.failure(reason, status), status, reason, rolledBack: restored, measuredSourceCount: 0, appliedMoveCount: 0 };
   }
   if (!request.mutationSucceeded(result)) {
-    const restored = await restore(request.adapter, states, []);
+    const restored = await rollback();
     const status: SmartTextMutationStatus = restored ? 'MUTATION_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
-    return { result: request.failure('requested mutation did not verify', status), status, reason: 'requested mutation did not verify', rolledBack: true, measuredSourceCount: 0, appliedMoveCount: 0 };
+    return { result: request.failure('requested mutation did not verify', status), status, reason: 'requested mutation did not verify', rolledBack: restored, measuredSourceCount: 0, appliedMoveCount: 0 };
+  }
+  try {
+    await protection.check();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const restored = await rollback();
+    const status = restored ? 'APPLY_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
+    return { result: request.failure(reason, status), status, reason, rolledBack: restored, measuredSourceCount: 0, appliedMoveCount: 0 };
+  }
+  if (!smartLayout) {
+    return { result, status: 'BYPASSED_NON_LAYOUT', rolledBack: false, measuredSourceCount: 0, appliedMoveCount: 0 };
   }
 
   const measurement = await measureSources(request.adapter, states);
   if (!measurement.ok) {
-    const restored = await restore(request.adapter, states, discovery.orderedBlocks);
+    const restored = await rollback(discovery.orderedBlocks);
     const status: SmartTextMutationStatus = restored ? 'MEASUREMENT_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
-    return { result: request.failure(measurement.reason, status), status, reason: measurement.reason, rolledBack: true, measuredSourceCount: 0, appliedMoveCount: 0 };
+    return { result: request.failure(measurement.reason, status), status, reason: measurement.reason, rolledBack: restored, measuredSourceCount: 0, appliedMoveCount: 0 };
   }
   const hasPositiveMeasuredGrowth = [...measurement.heights].some(
     ([uuid, height]) => height > (stateByUuid.get(uuid) as SmartTextState).height + TOLERANCE,
   );
   if (!hasPositiveMeasuredGrowth) {
+    try {
+      await protection.check();
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      const restored = await rollback();
+      const status = restored ? 'VERIFY_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
+      return { result: request.failure(reason, status), status, reason, rolledBack: restored, measuredSourceCount: states.length, appliedMoveCount: 0 };
+    }
     return {
       result,
       status: 'SUCCESS_NO_GROWTH',
@@ -409,11 +535,7 @@ export async function executeSmartTextMutation<R, T>(request: SmartTextMutationR
     measurement.heights,
   );
   if (!portable.ok) {
-    const restored = await restore(
-      request.adapter,
-      states,
-      discovery.orderedBlocks,
-    );
+    const restored = await rollback(discovery.orderedBlocks);
     const status: SmartTextMutationStatus = restored
       ? 'MEASUREMENT_FAILED_ROLLED_BACK'
       : 'ROLLBACK_FAILED';
@@ -438,25 +560,26 @@ export async function executeSmartTextMutation<R, T>(request: SmartTextMutationR
         }
         const verification = await verifyFinal(request.adapter, [], states, effectiveHeights, []);
         if (verification) throw new Error(verification);
+        await protection.check();
         return { result, status: 'SUCCESS', rolledBack: false, measuredSourceCount: states.length, appliedMoveCount: 0 };
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
-        const restored = await restore(request.adapter, states, []);
+        const restored = await rollback();
         const status: SmartTextMutationStatus = restored ? 'APPLY_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
-        return { result: request.failure(reason, status), status, reason, rolledBack: true, measuredSourceCount: states.length, appliedMoveCount: 0 };
+        return { result: request.failure(reason, status), status, reason, rolledBack: restored, measuredSourceCount: states.length, appliedMoveCount: 0 };
       }
     }
     const reason = discovery.reason ?? discovery.status;
-    const restored = await restore(request.adapter, states, []);
+    const restored = await rollback();
     const status: SmartTextMutationStatus = restored ? 'AUTO_FLOW_AMBIGUOUS_ROLLED_BACK' : 'ROLLBACK_FAILED';
-    return { result: request.failure(reason, status), status, reason, rolledBack: true, measuredSourceCount: states.length, appliedMoveCount: 0 };
+    return { result: request.failure(reason, status), status, reason, rolledBack: restored, measuredSourceCount: states.length, appliedMoveCount: 0 };
   }
 
   const projection = await projectOwnerGrowth(request.adapter, discovery.orderedBlocks, stateByUuid, effectiveHeights);
   if (!projection.ok) {
-    const restored = await restore(request.adapter, states, discovery.orderedBlocks);
+    const restored = await rollback(discovery.orderedBlocks);
     const status: SmartTextMutationStatus = restored ? 'MEASUREMENT_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
-    return { result: request.failure(projection.reason, status), status, reason: projection.reason, rolledBack: true, measuredSourceCount: states.length, appliedMoveCount: 0 };
+    return { result: request.failure(projection.reason, status), status, reason: projection.reason, rolledBack: restored, measuredSourceCount: states.length, appliedMoveCount: 0 };
   }
 
   let plan: ReturnType<typeof planVerticalFlow>;
@@ -469,9 +592,9 @@ export async function executeSmartTextMutation<R, T>(request: SmartTextMutationR
     })));
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    const restored = await restore(request.adapter, states, discovery.orderedBlocks);
+    const restored = await rollback(discovery.orderedBlocks);
     const status: SmartTextMutationStatus = restored ? 'APPLY_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
-    return { result: request.failure(reason, status), status, reason, rolledBack: true, measuredSourceCount: states.length, appliedMoveCount: 0 };
+    return { result: request.failure(reason, status), status, reason, rolledBack: restored, measuredSourceCount: states.length, appliedMoveCount: 0 };
   }
 
   let appliedMoveCount = 0;
@@ -482,6 +605,7 @@ export async function executeSmartTextMutation<R, T>(request: SmartTextMutationR
       if (!target) throw new Error(`could not resolve source ${uuid}`);
       await request.adapter.areaText.setHeight(target, height);
     }
+    await protection.check(plan, 'before_move');
     for (const planned of plan) {
       if (sameNumber(planned.deltaY, 0)) continue;
       const target = await request.adapter.resolve(planned.uuid);
@@ -491,20 +615,21 @@ export async function executeSmartTextMutation<R, T>(request: SmartTextMutationR
     }
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    const restored = await restore(request.adapter, states, discovery.orderedBlocks);
+    const restored = await rollback(discovery.orderedBlocks);
     const status: SmartTextMutationStatus = restored ? 'APPLY_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
-    return { result: request.failure(reason, status), status, reason, rolledBack: true, measuredSourceCount: states.length, appliedMoveCount };
+    return { result: request.failure(reason, status), status, reason, rolledBack: restored, measuredSourceCount: states.length, appliedMoveCount };
   }
   let verification: string | null;
   try {
     verification = await verifyFinal(request.adapter, discovery.orderedBlocks, states, effectiveHeights, plan);
+    if (!verification) await protection.check(plan);
   } catch (error) {
     verification = error instanceof Error ? error.message : String(error);
   }
   if (verification) {
-    const restored = await restore(request.adapter, states, discovery.orderedBlocks);
+    const restored = await rollback(discovery.orderedBlocks);
     const status: SmartTextMutationStatus = restored ? 'VERIFY_FAILED_ROLLED_BACK' : 'ROLLBACK_FAILED';
-    return { result: request.failure(verification, status), status, reason: verification, rolledBack: true, measuredSourceCount: states.length, appliedMoveCount };
+    return { result: request.failure(verification, status), status, reason: verification, rolledBack: restored, measuredSourceCount: states.length, appliedMoveCount };
   }
   return {
     result,

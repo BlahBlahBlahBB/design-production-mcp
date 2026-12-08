@@ -29,6 +29,11 @@ export interface LayoutItemSnapshot {
   /** True only when this item is itself a clipping GroupItem. */
   isClippingGroup?: boolean;
   role?: LayoutSemanticRole;
+  /** Control points for verifying that an owner translated a degenerate PathItem intact. */
+  pathGeometry?: {
+    closed: boolean;
+    points: readonly { kind: string; coordinates: readonly number[] }[];
+  };
 }
 
 export interface LayoutMutation {
