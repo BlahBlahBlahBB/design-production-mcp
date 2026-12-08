@@ -42,5 +42,10 @@
     "types/",
     "tsconfig.json",
     "*.command"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlahBlahBlahBB/design-production-mcp.git"
+  },
+  "homepage": "https://github.com/BlahBlahBlahBB/design-production-mcp"
 }
