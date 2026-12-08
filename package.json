@@ -12,9 +12,10 @@
     "test": "npm run build && node --test dist/tests/*.test.js",
     "check": "npm run test",
     "compatibility:check": "npm run build && node scripts/compatibility-check.mjs",
-    "mcp": "npm run build && node dist/src/mcp/stdio.js",
+    "mcp": "node bin/illustrator-mcp.mjs",
     "research:adobe-mcp": "node research/adobe-official-mcp-live/proxy-official-mcp.mjs",
-    "research:adobe-mcp:dump": "node research/adobe-official-mcp-live/dump-official-tools.mjs"
+    "research:adobe-mcp:dump": "node research/adobe-official-mcp-live/dump-official-tools.mjs",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -27,5 +28,19 @@
     "qrcode": "^1.5.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.5.4"
-  }
+  },
+  "bin": {
+    "design-production-illustrator": "bin/illustrator-mcp.mjs"
+  },
+  "files": [
+    "dist/src/",
+    "bin/",
+    "src/",
+    "scripts/",
+    "docs/",
+    "tests/",
+    "types/",
+    "tsconfig.json",
+    "*.command"
+  ]
 }
