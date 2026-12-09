@@ -26,10 +26,10 @@ export async function executeToolJsx(
 
   const transportStartedAt = Date.now();
   const result = typeof options?.timeoutMs === 'number'
-    ? await executeJsx(jsxCode, resolvedParams, { timeout: options.timeoutMs, activate: options?.activate ?? false })
+    ? await executeJsx(jsxCode, resolvedParams, { timeout: options.timeoutMs, activate: options?.activate ?? false, business: true })
     : options?.heavy
-      ? await executeJsxHeavy(jsxCode, resolvedParams, { activate: options?.activate ?? false })
-      : await executeJsx(jsxCode, resolvedParams, { activate: options?.activate ?? false });
+      ? await executeJsxHeavy(jsxCode, resolvedParams, { activate: options?.activate ?? false, business: true })
+      : await executeJsx(jsxCode, resolvedParams, { activate: options?.activate ?? false, business: true });
   const transportElapsedMs = Date.now() - transportStartedAt;
 
   const output = options?.includeTiming && result && typeof result === 'object' && !Array.isArray(result)

@@ -92,6 +92,10 @@ function writeResultFile(filePath, result) {
     }
   }
 
+  if (typeof __dpmCaptureResult === "function" && filePath === RESULT_PATH) {
+    __dpmCaptureResult(result);
+    return;
+  }
   var f = new File(filePath);
   f.encoding = "UTF-8";
   if (!f.open("w")) {
@@ -392,10 +396,9 @@ function checkDocumentOpen() {
 
 function preflightChecks() {
   var verErr = checkIllustratorVersion();
-  if (verErr) return verErr;
-  var docErr = checkDocumentOpen();
-  if (docErr) return docErr;
-  return null;
+  var failure = verErr || checkDocumentOpen();
+  if (failure && typeof __dpmCaptureResult === "function") __dpmPreflight = failure;
+  return failure;
 }
 
 // --- フォアグラウンド必須メニューコマンド実行 ---

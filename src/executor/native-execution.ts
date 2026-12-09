@@ -1,0 +1,202 @@
+import { execFile, type ExecFileException } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { performance } from "node:perf_hooks";
+import {
+  confirmLate, currentCall, isRecord, markHeld, startDispatch,
+  type CallState, type Outcome, type RecordValue,
+} from "./execution-coordinator.js";
+
+export const RESULT_GRACE_MS = 350;
+const READ_SLICE_MS = 20;
+export interface Dispatch {
+  callId: string;
+  dispatchId: string;
+  directory: string;
+}
+interface Envelope {
+  type: "returned" | "preflight" | "threw";
+  payload: RecordValue | unknown[];
+}
+export type NativeResult =
+  | { envelope: Envelope; beforeExit: boolean }
+  | { envelope?: undefined; reason: "not_started" | "missing"; error?: ExecFileException };
+
+export function publishJsx(d: Dispatch): string {
+  const prefix = JSON.stringify({ version: 1, callId: d.callId, dispatchId: d.dispatchId }).slice(0, -1);
+  return `
+function __dpmPublish(type, encoded) {
+  var temp = new File(${JSON.stringify(join(d.directory, "result.staging"))});
+  temp.encoding = "UTF-8";
+  if (!temp.open("w")) throw new Error("DPM_RESULT_OPEN_FAILED");
+  var written = false;
+  try { written = temp.write(${JSON.stringify(prefix)} + ',"type":"' + type + '","payload":' + encoded + ',"final":true}'); }
+  finally { if (!temp.close()) written = false; }
+  if (!written || !temp.rename("result.final")) throw new Error("DPM_RESULT_PUBLISH_FAILED");
+}`;
+}
+
+export function parseEnvelope(contents: string, d: Dispatch): Envelope | undefined {
+  try {
+    const v: unknown = JSON.parse(contents.replace(/^\uFEFF/, ""));
+    if (isRecord(v) && v.version === 1 && v.final === true && v.callId === d.callId && v.dispatchId === d.dispatchId
+      && (v.type === "returned" || v.type === "preflight" || v.type === "threw")
+      && (isRecord(v.payload) || Array.isArray(v.payload))) return { type: v.type, payload: v.payload };
+  } catch { /* no complete evidence */ }
+}
+
+export function businessOutcome(call: Pick<CallState, "tool" | "input">, e: Envelope, business: boolean): Outcome | undefined {
+  const p = e.payload;
+  if (e.type === "preflight" && isRecord(p) && p.error === true) return "FAILED";
+  if (e.type !== "returned" || (isRecord(p) && (p.error === true || p.ok === false))) return "UNKNOWN";
+  if (isRecord(p) && p.success === false && call.tool !== "modify_objects") {
+    return typeof p.success_count === "number" && p.success_count > 0 && typeof p.fail_count === "number"
+      && p.fail_count > 0 && Array.isArray(p.failed_objects) ? "PARTIAL" : "UNKNOWN";
+  }
+  if (!business || !isRecord(p)) return;
+  if (call.tool === "create_text_frame") {
+    const v = p.verified;
+    return typeof p.uuid === "string" && p.uuid.length > 0 && p.success !== false && isRecord(v) && v.type === "text"
+      && typeof v.contents === "string" && isRecord(v.bounds)
+      && [v.bounds.x, v.bounds.y, v.bounds.width, v.bounds.height].every(Number.isFinite) ? "SUCCESS" : "UNKNOWN";
+  }
+  if (call.tool === "modify_objects") {
+    const ids = isRecord(call.input) && Array.isArray(call.input.operations)
+      ? call.input.operations.map(x => isRecord(x) ? x.uuid : null) : [];
+    const items = p.results;
+    if (!Array.isArray(items) || !ids.length || items.length !== ids.length ||
+      !items.every((x, i) => isRecord(x) && typeof ids[i] === "string" && x.uuid === ids[i]
+        && (x.success === false || (x.success === true && Array.isArray(x.errors) && !x.errors.length
+          && (isRecord(x.verified) || isRecord(x.completion)))))) return "UNKNOWN";
+    const failed = items.filter(x => !x.success);
+    const succeeded = items.length - failed.length;
+    if (p.success_count !== succeeded || p.fail_count !== failed.length || p.success !== (failed.length === 0)
+      || !Array.isArray(p.failed_objects) || p.failed_objects.length !== failed.length
+      || !p.failed_objects.every((x, i) => isRecord(x) && x.uuid === failed[i].uuid)) return "UNKNOWN";
+    return succeeded === items.length ? "SUCCESS" : succeeded ? "PARTIAL" : "UNKNOWN";
+  }
+}
+
+async function probe(d: Dispatch, waitMs: number): Promise<Envelope | undefined> {
+  if (waitMs <= 0) return;
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const path = join(d.directory, "result.final");
+  try {
+    return await Promise.race([
+      stat(path).then(info => {
+        if (!info.isFile() || info.size > 32 * 1024 * 1024 || controller.signal.aborted) return;
+        return readFile(path, { encoding: "utf8", signal: controller.signal }).then(raw => parseEnvelope(raw, d));
+      }).catch(() => undefined),
+      new Promise<undefined>(resolve => { timer = setTimeout(() => { controller.abort(); resolve(undefined); }, waitMs); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function cleanSettledDirectory(directory: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      rm(directory, { recursive: true, force: true }).catch(() => undefined),
+      new Promise<void>(resolve => { timer = setTimeout(resolve, 75); }),
+    ]);
+  } finally { clearTimeout(timer); }
+}
+
+const workers = new Set<Promise<void>>();
+export async function drainNativeExecutions() {
+  while (workers.size) await Promise.allSettled([...workers]);
+}
+
+type Prepare = (d: Dispatch) => Promise<{ command: string; args: string[] }>;
+export async function executeNative(prepare: Prepare, timeoutMs: number, business = false): Promise<NativeResult> {
+  const call = currentCall();
+  const dispatchId = randomUUID();
+  const persistent = startDispatch(dispatchId, business);
+  const d = { dispatchId, callId: call?.callId ?? randomUUID(), directory: persistent ?? await mkdtemp(join(tmpdir(), "dpm-native-")) };
+  let command: string, args: string[];
+  try {
+    await writeFile(join(d.directory, "result.staging"), "", { flag: "wx", mode: 0o600 });
+    ({ command, args } = await prepare(d));
+    if (call?.signal.aborted) throw new Error("DPM native dispatch cancelled before launch.");
+  } catch (error) {
+    await cleanSettledDirectory(d.directory);
+    return { reason: "not_started", error: error as ExecFileException };
+  }
+  let deliver!: (result: NativeResult) => void;
+  const response = new Promise<NativeResult>(resolve => { deliver = resolve; });
+  const worker = executeAndProbe(command, args, d, timeoutMs, business, call, deliver).catch(() => {
+    markHeld("UNKNOWN");
+    deliver({ reason: "missing" });
+  });
+  workers.add(worker);
+  void worker.finally(() => workers.delete(worker));
+  return response;
+}
+
+async function executeAndProbe(
+  command: string, args: string[], d: Dispatch, timeoutMs: number, business: boolean, call: CallState | undefined,
+  deliver: (result: NativeResult) => void,
+) {
+  const nativeEnd = performance.now() + timeoutMs;
+  let exitAt: number | undefined;
+  let exitError: ExecFileException | undefined;
+  let wake!: () => void;
+  const childExited = new Promise<void>(resolve => { wake = resolve; });
+  const child = execFile(command, args, { timeout: timeoutMs }, error => {
+    exitError = error ?? undefined;
+    exitAt = performance.now();
+    wake();
+  });
+  let dispatched = !!child.pid;
+  if (dispatched && call) call.dispatchedStages++;
+  child.once("spawn", () => {
+    if (!dispatched && call) call.dispatchedStages++;
+    dispatched = true;
+  });
+  let deliveredUnknown = false;
+  while (true) {
+    const before = performance.now();
+    const cutoff = Math.min(exitAt ?? Infinity, nativeEnd) + RESULT_GRACE_MS;
+    const envelope = await probe(d, Math.min(READ_SLICE_MS, cutoff - before));
+    const now = performance.now();
+    const limit = Math.min(exitAt ?? Infinity, nativeEnd) + RESULT_GRACE_MS;
+    if (exitAt !== undefined && !dispatched && exitError) {
+      deliver({ reason: "not_started", error: exitError });
+      await cleanSettledDirectory(d.directory);
+      return;
+    }
+    if (envelope && now <= limit) {
+      if (exitAt === undefined) child.kill("SIGTERM");
+      const outcome = call && businessOutcome(call, envelope, business);
+      if (deliveredUnknown) {
+        if (call) confirmLate(call, outcome, business);
+      } else {
+        if (call && (outcome === "UNKNOWN" || (outcome === "FAILED" && call.outcome && call.outcome !== "FAILED"))) {
+          markHeld("UNKNOWN", call);
+        } else if (call && outcome) {
+          call.outcome = outcome;
+          if (outcome === "PARTIAL") markHeld("PARTIAL", call);
+        }
+        deliver({ envelope, beforeExit: exitAt === undefined });
+      }
+      await cleanSettledDirectory(d.directory);
+      return;
+    }
+    if (!deliveredUnknown && (exitAt !== undefined || now >= nativeEnd)) {
+      markHeld("UNKNOWN");
+      deliver({ reason: "missing", error: exitError });
+      deliveredUnknown = true;
+    }
+    if (now >= limit) return;
+    const until = deliveredUnknown ? limit : nativeEnd;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = new Promise<void>(resolve => { timer = setTimeout(resolve, Math.max(0, Math.min(50, until - now))); });
+    try { await (exitAt === undefined ? Promise.race([tick, childExited]) : tick); }
+    finally { clearTimeout(timer); }
+  }
+}

@@ -1,18 +1,17 @@
-import { execFile } from 'child_process';
 import type { ExecFileException } from 'child_process';
 import * as fs from 'fs/promises';
 import { existsSync } from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import {
-  createTempFiles,
+  dispatchFiles,
   writeParams,
   writeJsx,
   writeAppleScript,
   writePowerShellScript,
-  readResult,
-  cleanupTempFiles,
 } from './file-transport.js';
+
+import { drainNativeExecutions, executeNative, publishJsx, type Dispatch } from '../../../../executor/native-execution.js';
 
 // Illustrator はシングルスレッド — JSX 実行を直列化
 let serializedExecution: Promise<void> = Promise.resolve();
@@ -125,11 +124,9 @@ export function getAppVersion(): string | undefined {
 /**
  * 実行中の JSX がすべて完了するまで待機する（シャットダウン用）
  */
-export function waitForPendingExecutions(): Promise<void> {
-  if (pendingCount === 0) return Promise.resolve();
-  return new Promise<void>((resolve) => {
-    pendingResolvers.push(resolve);
-  });
+export async function waitForPendingExecutions(): Promise<void> {
+  if (pendingCount !== 0) await new Promise<void>(resolve => pendingResolvers.push(resolve));
+  await drainNativeExecutions();
 }
 
 // ESM (dist/executor/jsx-runner.js) → ../jsx/helpers/common.jsx
@@ -162,17 +159,25 @@ export interface JsxResult {
 /**
  * osascript / PowerShell COM 用 JSX ビルダー（ファイルベース I/O）
  */
-async function buildJsx(
-  toolScript: string,
-  paramsPath: string,
-  resultPath: string,
-): Promise<string> {
+async function buildJsx(toolScript: string, d: Dispatch, paramsPath: string, resultPath: string): Promise<string> {
   const helpers = await getHelpers();
   return `(function() {
 ${helpers}
+${publishJsx(d)}
 var PARAMS_PATH = ${JSON.stringify(paramsPath)};
 var RESULT_PATH = ${JSON.stringify(resultPath)};
+var __dpmResult;
+var __dpmPreflight;
+var __dpmWrites = 0;
+function __dpmCaptureResult(value) {
+  __dpmWrites++;
+  __dpmResult = { encoded: jsonStringify(value), type: value === __dpmPreflight ? "preflight" : "returned" };
+}
+(function() {
 ${toolScript}
+})();
+if (__dpmWrites !== 1) throw new Error("DPM_EXPECTED_ONE_FINAL_RESULT");
+__dpmPublish(__dpmResult.type, __dpmResult.encoded);
 })();`;
 }
 
@@ -213,11 +218,6 @@ export function getExecFailureMessage(
 
 // ─── 各トランスポートの実行ロジック ─────────────────────────────────────────
 
-type ResultProbe =
-  | { ready: false }
-  | { ready: true; result: JsxResult }
-  | { ready: true; error: Error };
-
 function structuredResultError(result: JsxResult): Error {
   const parts: string[] = [];
   if (result.message) parts.push(result.message as string);
@@ -225,183 +225,29 @@ function structuredResultError(result: JsxResult): Error {
   return new Error(parts.length > 0 ? parts.join(' ') : 'An unknown error occurred during JSX execution');
 }
 
-async function probeResultFile(resultPath: string): Promise<ResultProbe> {
-  try {
-    const result = await readResult(resultPath) as JsxResult;
-    if (result.error) return { ready: true, error: structuredResultError(result) };
-    return { ready: true, result };
-  } catch (error) {
-    const code = typeof error === 'object' && error !== null && 'code' in error
-      ? String((error as { code?: unknown }).code ?? '')
-      : '';
-    // ENOENT means Illustrator has not written the result yet. SyntaxError can
-    // occur briefly while the JSON file is still being flushed.
-    if (code === 'ENOENT' || error instanceof SyntaxError) return { ready: false };
-    return { ready: true, error: error instanceof Error ? error : new Error(String(error)) };
-  }
-}
-
-async function executeRunnerAndAwaitResult(
-  command: string,
-  args: string[],
-  resultPath: string,
-  timeout: number,
-  transport: Transport,
-): Promise<JsxResult> {
-  return await new Promise<JsxResult>((resolve, reject) => {
-    let settled = false;
-    let probing = false;
-    let poller: ReturnType<typeof setInterval> | undefined;
-
-    const finish = (callback: () => void): void => {
-      if (settled) return;
-      settled = true;
-      if (poller) clearInterval(poller);
-      callback();
-    };
-
-    const child = execFile(command, args, { timeout }, async (error, _stdout, stderr) => {
-      if (settled) return;
-
-      const probe = await probeResultFile(resultPath);
-      if (probe.ready && 'result' in probe) {
-        finish(() => resolve(probe.result));
-        return;
-      }
-      if (probe.ready && 'error' in probe) {
-        finish(() => reject(probe.error));
-        return;
-      }
-
-      if (error) {
-        finish(() => reject(new Error(getExecFailureMessage(error, stderr, timeout, transport))));
-        return;
-      }
-
-      try {
-        const result = await readAndValidateResult(resultPath);
-        finish(() => resolve(result));
-      } catch (readError) {
-        finish(() => reject(readError));
-      }
-    });
-
-    const probeWhileRunnerLives = async (): Promise<void> => {
-      if (settled || probing) return;
-      probing = true;
-      try {
-        const probe = await probeResultFile(resultPath);
-        if (!probe.ready || settled) return;
-
-        // writeResultFile is the final committed step of a tool JSX. Once that
-        // structured result is complete we no longer need to wait for the
-        // AppleEvent/COM runner to acknowledge return. This prevents a finished
-        // Illustrator mutation from sitting until the shell transport timeout.
-        try { child.kill('SIGTERM'); } catch {}
-
-        if ('result' in probe) {
-          finish(() => resolve({
-            ...probe.result,
-            transport_result_file_completion: true,
-          }));
-        } else {
-          finish(() => reject(probe.error));
-        }
-      } finally {
-        probing = false;
-      }
-    };
-
-    poller = setInterval(() => { void probeWhileRunnerLives(); }, 100);
-    void probeWhileRunnerLives();
-  });
-}
-
-async function executeViaOsascript(
-  jsxCode: string,
-  params: unknown,
-  timeout: number,
-  activate: boolean,
-): Promise<JsxResult> {
-  const files = createTempFiles();
-  try {
-    await writeParams(files.paramsPath, params);
-    const fullJsx = await buildJsx(jsxCode, files.paramsPath, files.resultPath);
-    await writeJsx(files.scriptPath, fullJsx);
-    await writeAppleScript(files.runnerPath, files.scriptPath, { activate, appPath: getAppPath() });
-
-    return await executeRunnerAndAwaitResult(
-      'osascript',
-      [files.runnerPath],
-      files.resultPath,
-      timeout,
-      'osascript',
-    );
-  } finally {
-    await cleanupTempFiles(files);
-  }
-}
-
-async function executeViaPowerShell(
-  jsxCode: string,
-  params: unknown,
-  timeout: number,
-  activate: boolean,
-): Promise<JsxResult> {
-  const files = createTempFiles();
-  try {
-    await writeParams(files.paramsPath, params);
-    const fullJsx = await buildJsx(jsxCode, files.paramsPath, files.resultPath);
-    await writeJsx(files.scriptPath, fullJsx);
-    await writePowerShellScript(files.runnerPath, files.scriptPath, { activate, appPath: getAppPath() });
-
-    return await executeRunnerAndAwaitResult(
-      'powershell.exe',
-      ['-ExecutionPolicy', 'Bypass', '-NonInteractive', '-File', files.runnerPath],
-      files.resultPath,
-      timeout,
-      'powershell',
-    );
-  } finally {
-    await cleanupTempFiles(files);
-  }
-}
-
-async function readAndValidateResult(resultPath: string): Promise<JsxResult> {
-  let result: JsxResult;
-  try {
-    result = await readResult(resultPath) as JsxResult;
-  } catch {
-    throw new Error(
-      'JSX terminated without producing a result file. An uncaught exception may have occurred within the JSX script.',
-    );
-  }
-  if (result.error) throw structuredResultError(result);
-  return result;
-}
-
-// ─── 公開 API ────────────────────────────────────────────────────────────────
-
-/**
- * JSX を実行する（排他制御なし — 内部用）
- */
 async function executeJsxRaw(
-  jsxCode: string,
-  params?: unknown,
-  timeout: number = TIMEOUT_NORMAL,
-  activate: boolean = false,
+  jsxCode: string, params: unknown, timeout: number, activate: boolean, business: boolean,
 ): Promise<JsxResult> {
   const transport = getTransport();
-  switch (transport) {
-    case 'osascript':
-      return await executeViaOsascript(jsxCode, params, timeout, activate);
-    case 'powershell':
-      return await executeViaPowerShell(jsxCode, params, timeout, activate);
-    default: {
-      const _: never = transport;
-      throw new Error(`Unknown transport: ${_ as string}`);
+  const result = await executeNative(async dispatch => {
+    const files = dispatchFiles(dispatch.directory, transport);
+    await writeParams(files.paramsPath, params);
+    await writeJsx(files.scriptPath, await buildJsx(jsxCode, dispatch, files.paramsPath, files.resultPath));
+    const options = { activate, appPath: getAppPath() };
+    if (transport === 'osascript') {
+      await writeAppleScript(files.runnerPath, files.scriptPath, options);
+      return { command: 'osascript', args: [files.runnerPath] };
     }
+    await writePowerShellScript(files.runnerPath, files.scriptPath, options);
+    return { command: 'powershell.exe', args: ['-ExecutionPolicy', 'Bypass', '-NonInteractive', '-File', files.runnerPath] };
+  }, timeout, business);
+  if (!result.envelope) {
+    if (result.error) throw new Error(getExecFailureMessage(result.error, result.error.stderr?.toString() ?? '', timeout, transport));
+    throw new Error('JSX terminated without a verified result file.');
   }
+  const value = result.envelope.payload as JsxResult;
+  if (value.error) throw structuredResultError(value);
+  return result.beforeExit && !Array.isArray(value) ? { ...value, transport_result_file_completion: true } : value;
 }
 
 /**
@@ -411,7 +257,7 @@ async function executeJsxRaw(
 export async function executeJsx(
   jsxCode: string,
   params?: unknown,
-  options?: { timeout?: number; activate?: boolean },
+  options?: { timeout?: number; activate?: boolean; business?: boolean },
 ): Promise<JsxResult> {
   pendingCount++;
   try {
@@ -420,6 +266,7 @@ export async function executeJsx(
       params,
       options?.timeout ?? TIMEOUT_NORMAL,
       options?.activate ?? false,
+      options?.business ?? false,
     ));
   } finally {
     pendingCount--;
@@ -435,9 +282,9 @@ export async function executeJsx(
 export async function executeJsxHeavy(
   jsxCode: string,
   params?: unknown,
-  options?: { activate?: boolean },
+  options?: { activate?: boolean; business?: boolean },
 ): Promise<JsxResult> {
-  return executeJsx(jsxCode, params, { timeout: TIMEOUT_HEAVY, activate: options?.activate ?? false });
+  return executeJsx(jsxCode, params, { timeout: TIMEOUT_HEAVY, ...options });
 }
 
 // ─── デバッグ用エクスポート ──────────────────────────────────────────────────

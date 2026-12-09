@@ -1,4 +1,3 @@
-import { randomUUID } from 'crypto';
 import * as fs from 'fs/promises';
 import { rmSync } from 'fs';
 import * as os from 'os';
@@ -8,38 +7,25 @@ let tmpDir: string | null = null;
 
 const BOM = '\uFEFF';
 
-export interface TempFiles {
-  id: string;
-  paramsPath: string;
-  scriptPath: string;
-  /** macOS: AppleScript (.scpt) / Windows: PowerShell (.ps1) */
-  runnerPath: string;
-  resultPath: string;
-}
-
 export async function ensureTmpDir(): Promise<void> {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'illustrator-mcp-'));
 }
 
-export function createTempFiles(): TempFiles {
-  if (!tmpDir) throw new Error('Temp directory not initialized. Call ensureTmpDir() first.');
-  const id = randomUUID();
-  const ext = process.platform === 'win32' ? 'ps1' : 'scpt';
+export function dispatchFiles(directory: string, transport: 'osascript' | 'powershell') {
   return {
-    id,
-    paramsPath: path.join(tmpDir, `params-${id}.json`),
-    scriptPath: path.join(tmpDir, `script-${id}.jsx`),
-    runnerPath: path.join(tmpDir, `run-${id}.${ext}`),
-    resultPath: path.join(tmpDir, `result-${id}.json`),
+    paramsPath: path.join(directory, 'params.json'),
+    scriptPath: path.join(directory, 'script.jsx'),
+    runnerPath: path.join(directory, transport === 'powershell' ? 'run.ps1' : 'run.scpt'),
+    resultPath: path.join(directory, 'result.final'),
   };
 }
 
 export async function writeParams(paramsPath: string, params: unknown): Promise<void> {
-  await fs.writeFile(paramsPath, JSON.stringify(params ?? {}), 'utf-8');
+  await fs.writeFile(paramsPath, JSON.stringify(params ?? {}), { encoding: 'utf8', mode: 0o600 });
 }
 
 export async function writeJsx(scriptPath: string, jsxCode: string): Promise<void> {
-  await fs.writeFile(scriptPath, BOM + jsxCode, 'utf-8');
+  await fs.writeFile(scriptPath, BOM + jsxCode, { encoding: 'utf8', mode: 0o600 });
 }
 
 /** macOS 用 AppleScript 生成 */
@@ -71,7 +57,7 @@ export async function writeAppleScript(
     ].join('\n');
   }
 
-  await fs.writeFile(scptPath, script, 'utf-8');
+  await fs.writeFile(scptPath, script, { encoding: 'utf8', mode: 0o600 });
 }
 
 /** Windows 用 PowerShell スクリプト生成 */
@@ -118,27 +104,7 @@ export async function writePowerShellScript(
     '  exit 1',
     '}',
   ];
-  await fs.writeFile(ps1Path, lines.join('\n'), 'utf-8');
-}
-
-export async function readResult(resultPath: string): Promise<unknown> {
-  const raw = await fs.readFile(resultPath, 'utf-8');
-  return JSON.parse(raw.replace(/^\uFEFF/, ''));
-}
-
-export async function cleanupTempFiles(files: TempFiles): Promise<void> {
-  const paths = [
-    files.paramsPath,
-    files.scriptPath,
-    files.runnerPath,
-    files.resultPath,
-  ];
-  const results = await Promise.allSettled(paths.map((p) => fs.unlink(p)));
-  results.forEach((result, index) => {
-    if (result.status === 'rejected' && !isIgnorableCleanupError(result.reason)) {
-      console.warn('Failed to clean up temp file:', paths[index], result.reason);
-    }
-  });
+  await fs.writeFile(ps1Path, lines.join('\n'), { encoding: 'utf8', mode: 0o600 });
 }
 
 export function cleanupTmpDirSync(): void {
@@ -148,13 +114,4 @@ export function cleanupTmpDirSync(): void {
   } catch (e) {
     console.warn('Failed to clean up temp directory:', tmpDir, e);
   }
-}
-
-function isIgnorableCleanupError(error: unknown): boolean {
-  return (
-    typeof error === 'object'
-    && error !== null
-    && 'code' in error
-    && error.code === 'ENOENT'
-  );
 }
