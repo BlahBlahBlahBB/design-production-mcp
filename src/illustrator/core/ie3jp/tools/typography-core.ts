@@ -1,5 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { objectReferencesSchema, requireBoundObjectReferences } from './object-reference.js';
+import { currentDocumentBinding, documentWriteTargetSchema, SMART_TEXT_BINDING_UNSUPPORTED } from './document-identity.js';
 import { executeToolJsx } from './tool-executor.js';
 import { colorSchema, coerceBoolean, READ_ANNOTATIONS, WRITE_ANNOTATIONS } from './modify/shared.js';
 import { SCRIPT_CLASSIFIER_JSX } from './typography-script-rules.js';
@@ -306,7 +308,9 @@ const writeJsx = `
 var preflight = preflightChecks();
 if (preflight) writeResultFile(RESULT_PATH, preflight);
 else try {
-  var params = readParamsFile(PARAMS_PATH), doc = app.activeDocument;
+  var params = readParamsFile(PARAMS_PATH);
+  var pinned = typeof __dpmBoundDocument !== "undefined" && __dpmBoundDocument;
+  var doc = pinned || app.activeDocument;
   function safeGet(o, p) { try { return o[p]; } catch (_) { return undefined; } }
   ${SCRIPT_CLASSIFIER_JSX}
   function makeColor(c) { if (!c || c.type === 'none') return new NoColor(); if (c.type === 'rgb') { var rgb = new RGBColor(); rgb.red=c.r; rgb.green=c.g; rgb.blue=c.b; return rgb; } if (c.type === 'cmyk') { var cmyk = new CMYKColor(); cmyk.cyan=c.c; cmyk.magenta=c.m; cmyk.yellow=c.y; cmyk.black=c.k; return cmyk; } var gray = new GrayColor(); gray.gray=c.value; return gray; }
@@ -332,6 +336,20 @@ else try {
   var versionKeys = { bunri_kinshi:true, kinsoku_order:true, kurikaeshi_moji_shori:true, mojikumi:true, every_line_composer:true };
   function failureCode(key, isCharacter, message) { if (isCharacter && otKeys[key]) return 'FONT_DEPENDENT'; if (versionKeys[key]) return 'VERSION_DEPENDENT'; if (String(message).indexOf('Enumerated value expected') >= 0 || String(message).indexOf('greater than maximum') >= 0) return 'INVALID_VALUE'; return 'NOT_EXPOSED_BY_CLASSIC_DOM'; }
   function apply(attrs, map, values, isCharacter, log) { for (var k in map) if (values && typeof values[k] !== 'undefined') { var prop = map[k], expected = values[k]; try { attrs[prop] = valueFor(prop, expected); var actual = reportValue(attrs, prop); log.verified_properties.push({ property:k, readback:actual, matches: equality(expected, actual) }); if (!equality(expected, actual)) log.failed_properties.push({ property:k, code:'READBACK_MISMATCH', readback:actual }); } catch (e) { log.unsupported_properties.push({ property:k, code:failureCode(k, isCharacter, e.message), message:e.message }); } } }
+  // Judge character properties after the existing setters finish, preserving intermediate evidence.
+  function verifyFinalCharacterProperties(item, values, log) {
+    log.intermediate_character_evidence = { verified_properties:log.verified_properties.slice(0), failed_properties:log.failed_properties.slice(0) };
+    for (var key in characterMap) if (typeof values[key] !== 'undefined') {
+      var prop=characterMap[key], expected=values[key], actual=reportValue(item.textRange.characterAttributes, prop), matches=equality(expected,actual), mismatches=0;
+      for (var ci=0; ci<item.characters.length; ci++) {
+        if (!equality(expected,reportValue(item.characters[ci].characterAttributes,prop))) { matches=false; mismatches++; }
+      }
+      for (var vi=log.verified_properties.length-1; vi>=0; vi--) if (log.verified_properties[vi].property===key) log.verified_properties.splice(vi,1);
+      for (var fi=log.failed_properties.length-1; fi>=0; fi--) if (log.failed_properties[fi].property===key && log.failed_properties[fi].code==='READBACK_MISMATCH') log.failed_properties.splice(fi,1);
+      log.verified_properties.push({property:key,readback:actual,matches:matches,verification_stage:'FINAL_CHARACTER',characters_checked:item.characters.length,character_mismatches:mismatches});
+      if (!matches) log.failed_properties.push({property:key,code:'READBACK_MISMATCH',readback:actual,verification_stage:'FINAL_CHARACTER',character_mismatches:mismatches});
+    }
+  }
   function applyScriptRule(item, script, rule) {
     var chars = item.characters, indexes = [], states = {}, requestedFont = Boolean(rule.font_name || rule.font_family);
     for (var i = 0; i < chars.length; i++) if (dpmClassifyTextCharacter(chars, i) === script) indexes.push(i);
@@ -410,6 +428,7 @@ else try {
       apply(item.textRange.characterAttributes, characterMap, c, true, log); for (var ci=0; ci<item.characters.length; ci++) apply(item.characters[ci].characterAttributes, characterMap, c, true, {verified_properties:[],failed_properties:[],unsupported_properties:[]});
       if (typeof c.kerning !== 'undefined') { try { for (var ki=0; ki<item.characters.length; ki++) item.characters[ki].kerning=c.kerning; var kr=[]; for (var kj=0; kj<item.characters.length; kj++) kr.push(item.characters[kj].kerning); var ok=true; for (var kk=0; kk<kr.length; kk++) if (String(kr[kk]) !== String(c.kerning)) ok=false; log.verified_properties.push({property:'kerning',readback:kr,matches:ok}); if (!ok) log.failed_properties.push({property:'kerning',code:'READBACK_MISMATCH',readback:kr}); } catch(e) { log.unsupported_properties.push({property:'kerning',code:'NOT_EXPOSED_BY_CLASSIC_DOM',message:e.message}); } }
     }
+    if (c) verifyFinalCharacterProperties(item, c, log);
     if (params.script_rules) {
       log.script_rules = {};
       if (params.script_rules.han) log.script_rules.han = applyScriptRule(item, 'han', params.script_rules.han);
@@ -440,7 +459,12 @@ else try {
       writeResultFile(RESULT_PATH,{success:allSucceeded,details:{requested_count:doc.stories.length,updated_count:results.length,failed_count:failed.length,target_mode:'all_stories',preflight:'PASS'},results:results,failed_objects:failed,story_preflight:storyPreflight});
     }
   } else if (ids.length) {
-    for (var i=0; i<ids.length; i++) applyTarget(findItemByUUID(ids[i]), ids[i], null, false);
+    var resolution = pinned ? dpmResolveWriteTargets(doc, ids) : null;
+    if (resolution && resolution.code) {
+      dpmRejectWriteIdentity(resolution.code, resolution.uuid);
+      return;
+    }
+    for (var i=0; i<ids.length; i++) applyTarget(resolution ? resolution.items[i] : findItemByUUID(ids[i]), ids[i], null, false);
     var allSucceeded2 = failed.length === 0; for (var ri2 = 0; ri2 < results.length; ri2++) if (!results[ri2].success) allSucceeded2 = false;
     writeResultFile(RESULT_PATH,{success:allSucceeded2,details:{requested_count:ids.length,updated_count:results.length,failed_count:failed.length,target_mode:'uuids'},results:results,failed_objects:failed});
   } else {
@@ -460,13 +484,20 @@ export function register(server: McpServer): void {
   server.registerTool('set_typography', {
     title: 'Set Typography',
     description: 'Set explicitly supplied character and paragraph formatting in one background JSX execution. This is the direct tool for ordinary natural-language requests that change fonts, paragraph alignment, or text color across the current/open Illustrator document; for those document-wide requests call this tool with all_stories=true without first inspecting the Illustrator UI, selecting objects, navigating menus, or discovering TextFrame UUIDs. Pass uuids only for explicit TextFrame targets. For document-wide typography, use all_stories=true so the write operates through Story text directly and does not depend on doc.textFrames wrappers or PageItem UUIDs. Before any Story mutation, the Story/TextRange surfaces used by this tool are read-checked in a no-mutation preflight. Story mode intentionally does not dereference story.textFrames because valid documents can expose readable Story text while TextFrame wrappers throw Error 45. Lock/hidden/editable state is not exposed on Story/TextRange; Illustrator write rejection is reported if a Story is not writable. Do not combine target modes. `character` applies target-wide first; optional `script_rules.han` and `.latin` then override only matching Han/Latin characters. CJK/full-width punctuation defaults to Han; ASCII digits and punctuation default to Latin; spaces, tabs, CR/LF, and unclassified characters are left unchanged by script rules. Paragraph formatting remains target-wide. Specify a script font by exact `font_name` or exact `font_family` plus `font_style`; missing fonts do not fall back and are reported per rule/property.',
-    inputSchema: { uuids: uuids.optional(), all_stories: allStories, character: characterSchema.optional(), script_rules: scriptRulesSchema.optional(), paragraph: paragraphSchema.optional() }, annotations: WRITE_ANNOTATIONS,
+    inputSchema: { uuids: uuids.optional(), all_stories: allStories, character: characterSchema.optional(), script_rules: scriptRulesSchema.optional(), paragraph: paragraphSchema.optional(), object_references: objectReferencesSchema, document_target: documentWriteTargetSchema.optional().describe(
+      'Optional active-document constraint for all_stories or explicit UUID writes that do not invoke Smart Text automatic layout. UUIDs are interpreted within the selected document.',
+    ) }, annotations: WRITE_ANNOTATIONS,
   }, async (params) => {
     // Story-wide writes intentionally have no stable TextFrame UUID set, so
     // their established Story-only safety contract remains isolated from B2.
     if (params.all_stories === true || !params.uuids?.length) return executeToolJsx(writeJsx, params);
+    const mutations = mutationsForTypography(params.uuids, params.character, params.paragraph, params.script_rules);
+    if (currentDocumentBinding() && mutations.some(mutation => mutation.layoutAffecting)) {
+      throw new Error(SMART_TEXT_BINDING_UNSUPPORTED);
+    }
+    requireBoundObjectReferences(params.uuids, params.object_references);
     return (await executeSmartTextMutation({
-      mutations: mutationsForTypography(params.uuids, params.character, params.paragraph, params.script_rules),
+      mutations,
       executeMutation: () => executeToolJsx(writeJsx, params, { timeoutMs: SMART_TEXT_OPERATION_TIMEOUT_MS }),
       mutationSucceeded: formattedMutationSucceeded,
       failure: (reason, status) => formatToolResult({ success: false, error: true, message: `set_typography smart auto flow ${status}: ${reason}` }),

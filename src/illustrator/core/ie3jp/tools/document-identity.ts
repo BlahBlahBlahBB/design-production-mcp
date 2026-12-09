@@ -2,34 +2,47 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { isAbsolute } from 'node:path';
 import { z } from 'zod';
+import type { BoundObjectReferences } from './object-reference.js';
 
 export const documentRuntimeKey = randomUUID();
-const token = z.string().regex(/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.[0-9]{1,4}$/).describe('Opaque document_token from list_documents.');
+export const documentTokenSchema = z.string().regex(/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.[0-9]{1,4}$/).describe('Opaque document_token from list_documents.');
 const filePath = z.string().min(1).max(4096)
   .refine(path => isAbsolute(path) && !path.includes('\0'), 'Use the exact absolute file_path from list_documents.');
 
 export const documentWriteTargetSchema = z.object({
-  document_token: token.optional(),
+  document_token: documentTokenSchema.optional(),
   file_path: filePath.optional(),
 }).strict().refine(target => target.document_token !== undefined || target.file_path !== undefined, 'Provide a document token or exact file path.')
   .describe('Optional active-document constraint. A token binds this opening of the document; a path binds the file location.');
 
 export const switchDocumentSchema = z.object({
-  document_token: token.optional(),
+  document_token: documentTokenSchema.optional(),
   file_path: filePath.optional(),
   name: z.string().min(1).max(1024).optional(),
   index: z.number().int().min(0).optional(),
 }).strict();
 
 export const documentTargetTools = ['create_rectangle', 'create_ellipse', 'create_line'] as const;
+export const productionWriteBindingTools = [
+  'modify_objects', 'modify_object', 'set_typography', 'create_text_frame', 'set_appearance',
+] as const;
 export const documentTargetMeta = 'dpm.documentTarget';
 
-type Binding = { target: z.infer<typeof documentWriteTargetSchema>; rejected?: string };
+type Binding = {
+  target: z.infer<typeof documentWriteTargetSchema>;
+  pinPathBetweenStages: boolean;
+  stageToken?: string;
+  objectReferences?: BoundObjectReferences;
+  rejected?: string;
+};
 const current = new AsyncLocalStorage<Binding>();
 export const currentDocumentBinding = () => current.getStore();
-export function withDocumentBinding<T>(target: Binding['target'], invoke: () => T): T {
-  return current.run({ target }, invoke);
+export function withDocumentBinding<T>(target: Binding['target'], invoke: () => T, pinPathBetweenStages = false): T {
+  return current.run({ target, pinPathBetweenStages }, invoke);
 }
+
+export const SMART_TEXT_BINDING_UNSUPPORTED =
+  'DPM_DOCUMENT_BINDING_UNSUPPORTED: This request invokes Smart Text automatic layout, which has no audited document binding.';
 
 export const DOCUMENT_METADATA_JSX = `
 function dpmDocumentValue(doc, key) {
@@ -111,7 +124,7 @@ function dpmTokenDocument(token, runtime, documents) {
     for (var j=0; j<documents.length; j++) {
       if (!dpmSlotMatches(entry,documents[j])) continue;
       var backing=dpmBacking(documents[j]);
-      if (backing.path === entry.path && backing.status === entry.pathStatus) return {doc:documents[j],index:j};
+      if (backing.path === entry.path && backing.status === entry.pathStatus) return {doc:documents[j],index:j,slot:entry};
       break;
     }
     entry.revoked=true;
@@ -155,16 +168,81 @@ function dpmFindOpenDocument(selector, runtime, documents) {
   }
   return result;
 }
-function dpmActiveDocumentCheck(target, runtime) {
+function dpmRejectWriteIdentity(code, uuid) {
+  var failure=dpmError(code, "Cannot uniquely resolve a write target in the verified document.");
+  failure.uuid=uuid;
+  __dpmPreflight=failure;
+  writeResultFile(RESULT_PATH,failure);
+}
+function dpmIssueObjectReference(slot, item, row, candidate) {
+  if (!slot || !candidate) return {code:"OBJECT_REFERENCE_UNAVAILABLE"};
+  var store=slot.objectReferences;
+  if (!store) store=slot.objectReferences={byUuid:{},byHandle:{},count:0};
+  var key="$"+row.uuid;
+  var old=store.byUuid[key];
+  var same=false;
+  try { same=old && dpmSameDocument(old.item,item); } catch (_) {}
+  if (same && old.kind === row.identity_status) {
+    return {handle:old.handle};
+  }
+  if (!old && store.count >= 1024) return {code:"OBJECT_REFERENCE_CAPACITY"};
+  var handle=slot.token+"~"+candidate;
+  if (store.byHandle["$"+handle]) return {code:"OBJECT_REFERENCE_UNAVAILABLE"};
+  if (old) delete store.byHandle["$"+old.handle];
+  else store.count++;
+  var entry={uuid:row.uuid,kind:row.identity_status,item:item,handle:handle};
+  store.byUuid[key]=entry;
+  store.byHandle["$"+handle]=entry;
+  return {handle:handle};
+}
+function dpmResolveWriteTargets(doc, ids) {
+  var lookup=makeReadIdentityLookup(doc, 0, null, true), items=[];
+  var checkReferences=typeof __dpmObjectReferences !== "undefined" && __dpmObjectReferences;
+  var start=checkReferences ? (new Date()).getTime() : 0;
+  for (var i=0; i<ids.length; i++) {
+    var entry=null;
+    if (checkReferences) {
+      var store=__dpmReferenceSlot && __dpmReferenceSlot.objectReferences;
+      entry=store && store.byHandle["$"+__dpmObjectReferences[i]];
+      if (!entry) return {code:"DPM_OBJECT_REFERENCE_INVALID",uuid:ids[i]};
+      if (entry.uuid !== ids[i]) return {code:"DPM_OBJECT_REFERENCE_UUID_MISMATCH",uuid:ids[i]};
+    }
+    var match=lookup(ids[i]);
+    if (!match.item) return {code:match.code,uuid:ids[i]};
+    if (entry) {
+      var identity=readItemIdentity(match.item), same=false;
+      try { same=dpmSameDocument(entry.item,match.item); } catch (_) {}
+      if (!same || identity.uuid !== entry.uuid || identity.identity_status !== entry.kind) {
+        return {code:"DPM_OBJECT_REFERENCE_STALE",uuid:ids[i]};
+      }
+    }
+    items.push(match.item);
+  }
+  if (checkReferences) {
+    __dpmDocumentProof.object_reference_count=ids.length;
+    __dpmDocumentProof.object_reference_elapsed_ms=(new Date()).getTime()-start;
+  }
+  return {items:items};
+}
+
+function dpmActiveDocumentCheck(target, runtime, sourceToken) {
   try {
     var documents=dpmReadOpenedDocuments();
     if (!documents.length) return dpmError("DPM_DOCUMENT_TARGET_UNAVAILABLE","No active document is available.");
     var resolved=dpmFindOpenDocument(target,runtime,documents);
     if (resolved.error) return resolved;
+    var source=null;
+    if (sourceToken) {
+      source=sourceToken === target.document_token ? resolved : dpmTokenDocument(sourceToken,runtime,documents);
+      if (source.error || !source.slot) return dpmError("DPM_OBJECT_REFERENCE_STALE","The referenced document opening is no longer available.");
+      if (!dpmSameDocument(source.doc,resolved.doc)) {
+        return dpmError("DPM_OBJECT_REFERENCE_SOURCE_MISMATCH","The reference originated in a different document.");
+      }
+    }
     if (!dpmSameDocument(app.activeDocument,resolved.doc)) {
       return dpmError("DPM_DOCUMENT_TARGET_MISMATCH","The active document differs from the verified target. No artwork handler ran.");
     }
-    return {doc:resolved.doc};
+    return {doc:resolved.doc,sourceSlot:source ? source.slot : null};
   } catch (_) {
     return dpmError("DPM_DOCUMENT_TARGET_UNAVAILABLE","The active document could not be verified.");
   }

@@ -1,4 +1,5 @@
 import { currentDocumentBinding, documentRuntimeKey, DOCUMENT_IDENTITY_JSX } from '../tools/document-identity.js';
+import { randomUUID } from 'node:crypto';
 import type { ExecFileException } from 'child_process';
 import * as fs from 'fs/promises';
 import { existsSync } from 'fs';
@@ -160,19 +161,31 @@ export interface JsxResult {
 /**
  * osascript / PowerShell COM 用 JSX ビルダー（ファイルベース I/O）
  */
-async function buildJsx(toolScript: string, d: Dispatch, paramsPath: string, resultPath: string): Promise<string> {
+async function buildJsx(toolScript: string, d: Dispatch, paramsPath: string, resultPath: string, business: boolean): Promise<string> {
   const helpers = await getHelpers();
   const binding = currentDocumentBinding();
-  const targetLiteral = binding && JSON.stringify(binding.target).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const selector = binding?.stageToken ? { ...binding.target, document_token: binding.stageToken } : binding?.target;
+  // Preserve a path caller's location contract while keeping its coordinate probe and write in the same opening.
+  const pathStageToken = binding?.pinPathBetweenStages && !business && !selector?.document_token && !binding.objectReferences
+    ? JSON.stringify(randomUUID() + '.0') : 'null';
+  const targetLiteral = selector && JSON.stringify(selector).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const scopedScript = binding ? `
 ${DOCUMENT_IDENTITY_JSX}
 var __dpmDocumentStart=(new Date()).getTime();
-var __dpmDocumentCheck=dpmActiveDocumentCheck(${targetLiteral},${JSON.stringify(documentRuntimeKey)});
+var __dpmObjectReferences=${JSON.stringify(binding.objectReferences?.handles ?? null)};
+var __dpmReferenceSlot;
+var __dpmDocumentCheck=dpmActiveDocumentCheck(${targetLiteral},${JSON.stringify(documentRuntimeKey)},${JSON.stringify(binding.objectReferences?.sourceToken ?? null)});
+if (!__dpmDocumentCheck.error && ${pathStageToken}) {
+  var __dpmStageSlot=dpmRememberOpenDocument(__dpmDocumentCheck.doc,dpmBacking(__dpmDocumentCheck.doc),${JSON.stringify(documentRuntimeKey)},${pathStageToken});
+  if (__dpmStageSlot) __dpmDocumentStageToken=__dpmStageSlot.token;
+  else __dpmDocumentCheck=dpmError("DPM_DOCUMENT_TARGET_UNAVAILABLE","Cannot retain the verified document between native stages.");
+}
 if (__dpmDocumentCheck.error) {
   __dpmPreflight=__dpmDocumentCheck;
   writeResultFile(RESULT_PATH,__dpmDocumentCheck);
 } else {
   __dpmBoundDocument=__dpmDocumentCheck.doc;
+  __dpmReferenceSlot=__dpmDocumentCheck.sourceSlot;
   __dpmDocumentProof={
     scope:${JSON.stringify(binding.target.document_token ? "OPEN_INSTANCE" : "VERIFIED_PATH")},
     validated_in_native_stage:true,elapsed_ms:(new Date()).getTime()-__dpmDocumentStart
@@ -189,11 +202,13 @@ var __dpmResult;
 var __dpmPreflight;
 var __dpmWrites = 0;
 var __dpmDocumentProof;
+var __dpmDocumentStageToken;
 var __dpmBoundDocument;
 function __dpmCaptureResult(value) {
   __dpmWrites++;
   if (__dpmDocumentProof && value && typeof value === "object" && !(value instanceof Array) && !value.error) {
     value.document_target_check=__dpmDocumentProof;
+    if (__dpmDocumentStageToken) value.__dpmDocumentStageToken=__dpmDocumentStageToken;
   }
   __dpmResult = { encoded: jsonStringify(value), type: value === __dpmPreflight ? "preflight" : "returned" };
 }
@@ -258,7 +273,7 @@ async function executeJsxRaw(
   const result = await executeNative(async dispatch => {
     const files = dispatchFiles(dispatch.directory, transport);
     await writeParams(files.paramsPath, params);
-    await writeJsx(files.scriptPath, await buildJsx(jsxCode, dispatch, files.paramsPath, files.resultPath));
+    await writeJsx(files.scriptPath, await buildJsx(jsxCode, dispatch, files.paramsPath, files.resultPath, business));
     const options = { activate, appPath: getAppPath() };
     if (transport === 'osascript') {
       await writeAppleScript(files.runnerPath, files.scriptPath, options);
@@ -274,10 +289,14 @@ async function executeJsxRaw(
   const value = result.envelope.payload as JsxResult;
   if (value.error) {
     const error = structuredResultError(value);
-    if (binding && result.envelope.type === 'preflight' && typeof value.code === 'string' && value.code.startsWith('DPM_DOCUMENT_')) {
+    if (binding && result.envelope.type === 'preflight' && typeof value.code === 'string' && (value.code.startsWith('DPM_DOCUMENT_') || value.code.startsWith('DPM_OBJECT_REFERENCE_'))) {
       binding.rejected = error.message;
     }
     throw error;
+  }
+  if (binding && typeof value.__dpmDocumentStageToken === 'string') {
+    binding.stageToken = value.__dpmDocumentStageToken;
+    delete value.__dpmDocumentStageToken;
   }
   return result.beforeExit && !Array.isArray(value) ? { ...value, transport_result_file_completion: true } : value;
 }

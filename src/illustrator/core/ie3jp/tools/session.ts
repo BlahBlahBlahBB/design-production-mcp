@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { currentDocumentBinding } from './document-identity.js';
 import { executeJsx } from '../executor/jsx-runner.js';
 
 export type WorkflowType = 'web' | 'print' | 'video' | 'unknown';
@@ -56,7 +57,7 @@ try {
   if (app.documents.length === 0) {
     writeResultFile(RESULT_PATH, { error: true, message: "No document open" });
   } else {
-    var doc = app.activeDocument;
+    var doc = __dpmBoundDocument || app.activeDocument;
     var fp = "";
     try { fp = doc.fullName.fsName; } catch (e) {}
     writeResultFile(RESULT_PATH, { documentKey: fp || doc.name });
@@ -73,7 +74,7 @@ try {
   if (preflight) {
     writeResultFile(RESULT_PATH, preflight);
   } else {
-    var doc = app.activeDocument;
+    var doc = __dpmBoundDocument || app.activeDocument;
     var filePath = "";
     try { filePath = doc.fullName.fsName; } catch (e) { filePath = ""; }
 
@@ -115,7 +116,7 @@ try {
  * Auto-detect coordinate system from the active document.
  * Caches result keyed by document; invalidates on document switch.
  */
-async function autoDetectCoordinateSystem(): Promise<CoordinateSystem> {
+async function autoDetectCoordinateSystem(cache = true): Promise<CoordinateSystem> {
   const result = await executeJsx(DETECT_SIGNALS_JSX);
   if (!result || result.error) {
     return 'artboard-web'; // fallback on error
@@ -129,7 +130,7 @@ async function autoDetectCoordinateSystem(): Promise<CoordinateSystem> {
     colorProfile: (result.colorProfile as string) ?? '',
   });
 
-  autoDetectCache = {
+  if (cache) autoDetectCache = {
     documentKey: docKey,
     coordinateSystem: hint.recommendedCoordinateSystem,
     workflow: hint.detectedWorkflow,
@@ -150,6 +151,9 @@ export async function resolveCoordinateSystem(
 ): Promise<CoordinateSystem> {
   if (explicit !== undefined) return explicit;
   if (sessionExplicit) return sessionCoordinateSystem!;
+  if (currentDocumentBinding()?.pinPathBetweenStages) {
+    try { return await autoDetectCoordinateSystem(false); } catch { return 'artboard-web'; }
+  }
 
   // キャッシュがあれば、現在のドキュメントキーと比較して有効性を確認
   if (autoDetectCache) {

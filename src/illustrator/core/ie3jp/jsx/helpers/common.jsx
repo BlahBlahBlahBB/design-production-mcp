@@ -186,8 +186,8 @@ function readItemIdentity(item) {
 }
 
 // Resolves known IDs without writing and rejects ambiguous legacy notes.
-function makeReadIdentityLookup(doc, scanLimit, stats) {
-  var index = null, indexError = null;
+function makeReadIdentityLookup(doc, scanLimit, stats, strictWriteTarget) {
+  var index = null, indexError = null, legacyUnavailable = false;
   function buildIndex() {
     var items = doc.pageItems, length = items.length;
     if (scanLimit && length > scanLimit) {
@@ -198,8 +198,11 @@ function makeReadIdentityLookup(doc, scanLimit, stats) {
     for (var i=0; i<length; i++) {
       if (stats) stats.fallback_objects_inspected++;
       var p=items[i], nativeId=_getNativeUUID(p), id="";
-      if (nativeId) nativeIds["$"+nativeId]=p;
-      try { id=extractUUIDFromNote(p.note || ""); } catch (_) {}
+      if (nativeId) {
+        var nativeKey="$"+nativeId;
+        nativeIds[nativeKey]=strictWriteTarget && nativeIds[nativeKey] !== undefined && nativeIds[nativeKey] !== p ? false : p;
+      }
+      try { id=extractUUIDFromNote(p.note || ""); } catch (_) { legacyUnavailable=true; }
       if (id) legacyIds["$"+id]=legacyIds["$"+id] === undefined ? p : false;
     }
     index={nativeIds:nativeIds,legacyIds:legacyIds};
@@ -208,12 +211,16 @@ function makeReadIdentityLookup(doc, scanLimit, stats) {
     if (index === null && !indexError) {
       try { buildIndex(); }
       catch (e) {
-        if (!stats) throw e;
+        if (!stats && !strictWriteTarget) throw e;
         indexError = "UUID_LOOKUP_UNAVAILABLE";
       }
     }
     if (indexError) return {code:indexError};
-    var found=index.nativeIds["$"+uuid] || index.legacyIds["$"+uuid];
+    var nativeItem=index.nativeIds["$"+uuid];
+    if (nativeItem) return {item:nativeItem};
+    if (nativeItem === false) return {code:"AMBIGUOUS_NATIVE_UUID"};
+    if (strictWriteTarget && legacyUnavailable) return {code:"UUID_LOOKUP_UNAVAILABLE"};
+    var found=index.legacyIds["$"+uuid];
     return found ? {item:found} : {code:found === false ? "AMBIGUOUS_LEGACY_UUID" : "IDENTITY_UNAVAILABLE_OR_NOT_FOUND"};
   }
   function lookup(uuid) {
@@ -221,7 +228,13 @@ function makeReadIdentityLookup(doc, scanLimit, stats) {
       if (doc.getPageItemFromUuid) {
         if (stats) stats.native_lookup_count++;
         var item = doc.getPageItemFromUuid(uuid);
-        if (item && _getNativeUUID(item) === uuid) return { item:item, identity:{uuid:uuid,identity_status:"NATIVE"} };
+        if (item && _getNativeUUID(item) === uuid) {
+          if (!strictWriteTarget) return { item:item, identity:{uuid:uuid,identity_status:"NATIVE"} };
+          // A native proxy must belong to the pinned document. Fall back to its collection if ancestry is unavailable.
+          var owner=item.parent;
+          while (owner && owner.typename !== "Document") owner=owner.parent;
+          if (owner === doc) return {item:item,identity:{uuid:uuid,identity_status:"NATIVE"}};
+        }
       }
     } catch (_) {}
     return fromIndex(uuid);
@@ -363,8 +376,8 @@ function getActiveArtboardRect(pinnedDocument) {
   return doc.artboards[abIdx].artboardRect;
 }
 
-function getArtboardRectByIndex(index) {
-  var rects = _getArtboardRects();
+function getArtboardRectByIndex(index, pinnedDocument) {
+  var rects = _getArtboardRects(pinnedDocument);
   if (index >= 0 && index < rects.length) {
     return rects[index];
   }
@@ -378,10 +391,10 @@ function invalidateArtboardCache() {
   _artboardRectsCache = null;
 }
 
-function _getArtboardRects() {
+function _getArtboardRects(pinnedDocument) {
   if (!_artboardRectsCache) {
     _artboardRectsCache = [];
-    var doc = app.activeDocument;
+    var doc = pinnedDocument || app.activeDocument;
     for (var i = 0; i < doc.artboards.length; i++) {
       _artboardRectsCache.push(doc.artboards[i].artboardRect);
     }

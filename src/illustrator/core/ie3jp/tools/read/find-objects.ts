@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { documentWriteTargetSchema } from '../document-identity.js';
 import { executeToolJsx, formatToolResult } from '../tool-executor.js';
 import { coordinateSystemSchema } from '../session.js';
 import { COLOR_HELPERS_JSX, TEXT_APPEARANCE_HELPERS_JSX, WRITE_IDEMPOTENT_ANNOTATIONS, colorSchema } from '../modify/shared.js';
@@ -13,11 +14,14 @@ ${READ_TREE_JSX}
 var preflight = preflightChecks();
 if (preflight) writeResultFile(RESULT_PATH, preflight);
 else { try {
-  var params = readParamsFile(PARAMS_PATH), doc = app.activeDocument;
+  var params = readParamsFile(PARAMS_PATH);
+  var pinned = typeof __dpmBoundDocument !== "undefined" && __dpmBoundDocument;
+  var doc = pinned || app.activeDocument;
   var coordSystem = params.coordinate_system || "artboard-web";
   ${COLOR_HELPERS_JSX}
   ${TEXT_APPEARANCE_HELPERS_JSX}
   var queryOnly = params.set_properties === undefined;
+  var artboardRects = pinned ? _getArtboardRects(doc) : null;
   var matched = [], results = [], seen = {}, failures = [], skipped = [];
   function colorsMatch(actual, expected) {
     var tol = expected.tolerance !== undefined ? expected.tolerance : 5;
@@ -39,7 +43,7 @@ else { try {
     if (params.name) { try { if ((item.name || "").indexOf(params.name) < 0) return false; } catch (e) { if (queryOnly) throw e; return false; } }
     if (params.text_content) { if (item.typename !== "TextFrame") return false; try { if ((item.contents || "").indexOf(params.text_content) < 0) return false; } catch (e2) { if (queryOnly) throw e2; return false; } }
     if (params.layer_name && getParentLayerName(item) !== params.layer_name) return false;
-    if (params.artboard_index !== undefined && (artboard !== undefined ? artboard : getArtboardIndexForItem(item)) !== params.artboard_index) return false;
+    if (params.artboard_index !== undefined && (artboard !== undefined ? artboard : getArtboardIndexForItem(item, null, artboardRects)) !== params.artboard_index) return false;
     if (params.fill_color && !colorsMatch(itemFillColor(item), params.fill_color)) return false;
     if (params.stroke_color && !colorsMatch(itemStrokeColor(item), params.stroke_color)) return false;
     if (params.font_name) { if (item.typename !== "TextFrame") return false; try { var found = false; for (var tr = 0; tr < item.textRanges.length; tr++) { var font = item.textRanges[tr].characterAttributes.textFont; if ((font.family || "").indexOf(params.font_name) >= 0 || (font.name || "").indexOf(params.font_name) >= 0) { found = true; break; } } if (!found) return false; } catch (e3) { if (queryOnly) throw e3; return false; } }
@@ -69,8 +73,8 @@ else { try {
       else if (field === "bounds") {
         var rect=null;
         if (coordSystem !== "document" || !queryOnly) {
-          if (artboard === undefined) artboard=getArtboardIndexForItem(item);
-          rect=getArtboardRectByIndex(artboard);
+          if (artboard === undefined) artboard=getArtboardIndexForItem(item, null, artboardRects);
+          rect=getArtboardRectByIndex(artboard, pinned);
         }
         result.bounds=getBounds(item,coordSystem,rect,rawBounds);
         if (queryOnly && coordSystem === "artboard-web") {
@@ -141,8 +145,35 @@ else { try {
   if (queryOnly) {
     writeResultFile(RESULT_PATH,runQuery());
   } else {
-  function collect(container) { for (var i = 0; i < container.pageItems.length; i++) { var item = container.pageItems[i], uuid = ensureUUID(item); if (seen[uuid]) continue; seen[uuid] = true; if (matches(item)) matched.push({ item: item, uuid: uuid }); } }
-  for (var li = 0; li < doc.layers.length; li++) collect(doc.layers[li]);
+  var lookup = pinned ? makeReadIdentityLookup(doc, 0, null, true) : null;
+  function collect(container) {
+    for (var i = 0; i < container.pageItems.length; i++) {
+      var item = container.pageItems[i], uuid;
+      if (pinned) {
+        if (!matches(item)) continue;
+        var identity = readItemIdentity(item);
+        uuid = identity.uuid;
+        if (!uuid) return {code:"IDENTITY_UNAVAILABLE_OR_NOT_FOUND",uuid:null};
+        if (identity.identity_status === "LEGACY") {
+          var resolved = lookup.fromIndex(uuid);
+          if (!resolved.item || resolved.item !== item) return {code:resolved.code || "AMBIGUOUS_LEGACY_UUID",uuid:uuid};
+        }
+      } else {
+        uuid = ensureUUID(item);
+      }
+      var key = pinned ? "$"+uuid : uuid;
+      if (seen[key]) continue;
+      seen[key] = true;
+      if (pinned || matches(item)) matched.push({ item: item, uuid: uuid });
+    }
+  }
+  for (var li = 0; li < doc.layers.length; li++) {
+    var rejection = collect(doc.layers[li]);
+    if (rejection) {
+      dpmRejectWriteIdentity(rejection.code, rejection.uuid);
+      return;
+    }
+  }
   var updated = 0; for (var mi = 0; mi < matched.length; mi++) if (applyProperties(matched[mi].item, matched[mi].uuid)) updated++;
   for (var ri = 0; ri < matched.length; ri++) results.push(resultFor(matched[ri].item, matched[ri].uuid));
   var failed = failures.concat(skipped);
@@ -167,6 +198,7 @@ export function register(server: McpServer): void {
       ...pageFields,
       scope: z.enum(['legacy', 'document-tree']).optional().describe('Query scope. Defaults to the original top-level layer collections.'),
       set_properties: setPropertiesSchema.optional().describe('Optional bulk update for every match: fill, stroke, and/or stroke_width.'), coordinate_system: coordinateSystemSchema,
+      document_target: documentWriteTargetSchema.optional().describe('Active-document constraint for set_properties only. Use a token or exact path from list_documents.'),
     }, annotations: WRITE_IDEMPOTENT_ANNOTATIONS,
   }, async (params) => {
     const paged = hasPageOptions(params);

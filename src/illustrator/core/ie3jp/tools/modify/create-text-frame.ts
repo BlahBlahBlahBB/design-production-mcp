@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { documentWriteTargetSchema } from '../document-identity.js';
 import { executeToolJsx } from '../tool-executor.js';
 import { coordinateSystemSchema } from '../session.js';
 import { colorSchema, COLOR_HELPERS_JSX, FONT_HELPERS_JSX, WRITE_ANNOTATIONS } from './shared.js';
@@ -16,7 +17,8 @@ if (preflight) {
 } else {
   try {
     var params = readParamsFile(PARAMS_PATH);
-    var doc = app.activeDocument;
+    var pinned = typeof __dpmBoundDocument !== "undefined" && __dpmBoundDocument;
+    var doc = pinned || app.activeDocument;
     var coordSystem = params.coordinate_system || "artboard-web";
     ${COLOR_HELPERS_JSX}
     ${FONT_HELPERS_JSX}
@@ -25,7 +27,7 @@ if (preflight) {
     var inputY = params.y;
     var kind = params.kind || "point";
 
-    var abRect = (coordSystem === "artboard-web") ? getActiveArtboardRect() : null;
+    var abRect = (coordSystem === "artboard-web") ? getActiveArtboardRect(doc) : null;
     var aiCoords = webToAiPoint(inputX, inputY, coordSystem, abRect);
     var aiX = aiCoords[0];
     var aiY = aiCoords[1];
@@ -81,7 +83,7 @@ if (preflight) {
       charAttrs.fillColor = createColor(params.fill);
     }
 
-    var uuid = ensureUUID(tf);
+    var uuid = pinned ? readItemIdentity(tf).uuid : ensureUUID(tf);
     var resultData = { uuid: uuid, coordinateSystem: coordSystem, verified: verifyItem(tf, coordSystem, abRect) };
     if (fontCandidates !== null) {
       resultData.font_warning = "Font '" + params.font_name + "' not found. Text frame created with default font.";
@@ -117,6 +119,7 @@ export function register(server: McpServer): void {
         layer_name: z.string().optional().describe('Target layer name'),
         name: z.string().optional().describe('Object name'),
         coordinate_system: coordinateSystemSchema,
+        document_target: documentWriteTargetSchema.optional(),
       },
       annotations: WRITE_ANNOTATIONS,
     },

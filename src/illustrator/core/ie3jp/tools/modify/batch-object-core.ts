@@ -5,8 +5,8 @@ export const BATCH_OBJECT_CORE_JSX = `
 ${COLOR_HELPERS_JSX}
 ${FONT_HELPERS_JSX}
 ${TEXT_APPEARANCE_HELPERS_JSX}
-function visualAppearanceForItem(item, coordSystem, abRect) {
-  var state = verifyItem(item, coordSystem, abRect); state.uuid = ensureUUID(item); state.type = item.typename;
+function visualAppearanceForItem(item, coordSystem, abRect, pinned) {
+  var state = verifyItem(item, coordSystem, abRect); state.uuid = pinned ? readItemIdentity(item).uuid : ensureUUID(item); state.type = item.typename;
   state.opacity = item.opacity; state.hidden = item.hidden; state.locked = item.locked;
   if (item.typename === "TextFrame") { var text = readTextAppearance(item); state.fill = text.fill; state.stroke = text.stroke; state.character_count = text.character_count; state.fill_mixed = text.fill_mixed; state.stroke_mixed = text.stroke_mixed; }
   else { try { state.fill = item.filled ? colorToObject(item.fillColor) : { type: "none" }; } catch (ignoreFill) {} try { state.stroke = item.stroked ? colorToObject(item.strokeColor) : { type: "none" }; } catch (ignoreStroke) {} }
@@ -41,8 +41,8 @@ function mutationCompletionForItem(item, props, errors) {
   }
   return completion;
 }
-function modifyOneObject(uuid, props, coordSystem, abRect, smartTextCompletionOnly) {
-  var item = findItemByUUID(uuid); if (!item) return { success: false, uuid: uuid, errors: ["No object found matching UUID: " + uuid] };
+function modifyOneObject(uuid, props, coordSystem, abRect, smartTextCompletionOnly, verifiedItem) {
+  var item = verifiedItem || findItemByUUID(uuid); if (!item) return { success: false, uuid: uuid, errors: ["No object found matching UUID: " + uuid] };
   props = props || {}; var errors = [];
   if (props.locked === false) try { item.locked = false; } catch(e0) { errors.push("locked: " + e0.message); }
   if (typeof props.hidden === "boolean") try { item.hidden = props.hidden; } catch(e1) { errors.push("hidden: " + e1.message); }
@@ -61,11 +61,26 @@ function modifyOneObject(uuid, props, coordSystem, abRect, smartTextCompletionOn
     var completion = mutationCompletionForItem(item, props, errors);
     return { success: errors.length === 0, uuid: uuid, errors: errors, completion: completion };
   }
-  return { success: errors.length === 0, uuid: uuid, errors: errors, verified: visualAppearanceForItem(item, coordSystem, abRect) };
+  return { success: errors.length === 0, uuid: uuid, errors: errors, verified: visualAppearanceForItem(item, coordSystem, abRect, !!verifiedItem) };
 }
 function modifyObjectOperations(operations, coordSystem, smartTextCompletionOnly) {
-  var abRect = coordSystem === "artboard-web" ? getActiveArtboardRect() : null, results = [], failed = [];
-  for (var oi = 0; oi < operations.length; oi++) { var op = operations[oi], result; try { result = modifyOneObject(op.uuid, op.properties, coordSystem, abRect, smartTextCompletionOnly === true); } catch(e) { result = { success: false, uuid: op.uuid, errors: [e.message] }; } results.push(result); if (!result.success) failed.push({ uuid: result.uuid, errors: result.errors }); }
+  var doc = typeof __dpmBoundDocument !== "undefined" && __dpmBoundDocument;
+  var verifiedItems = null;
+  if (doc) {
+    var ids = [];
+    for (var i=0; i<operations.length; i++) ids.push(operations[i].uuid);
+    var resolution = dpmResolveWriteTargets(doc, ids);
+    if (resolution.code) return { identity_rejection:true, code:resolution.code, uuid:resolution.uuid };
+    verifiedItems = resolution.items;
+  }
+  var abRect = coordSystem === "artboard-web" ? getActiveArtboardRect(doc) : null, results = [], failed = [];
+  for (var oi = 0; oi < operations.length; oi++) {
+    var op = operations[oi], result;
+    try { result = modifyOneObject(op.uuid, op.properties, coordSystem, abRect, smartTextCompletionOnly === true, verifiedItems && verifiedItems[oi]); }
+    catch(e) { result = { success: false, uuid: op.uuid, errors: [e.message] }; }
+    results.push(result);
+    if (!result.success) failed.push({ uuid: result.uuid, errors: result.errors });
+  }
   return { success: failed.length === 0, success_count: results.length - failed.length, fail_count: failed.length, failed_objects: failed, results: results, coordinateSystem: coordSystem };
 }
 `;

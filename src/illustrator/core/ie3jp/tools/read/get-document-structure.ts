@@ -1,10 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { executeToolJsx } from '../tool-executor.js';
+import { executeToolJsx, formatToolResult } from '../tool-executor.js';
 import { coordinateSystemSchema } from '../session.js';
 import { READ_ANNOTATIONS } from '../modify/shared.js';
 import { executeReadPage, hasPageOptions, pageFields, READ_PAGE_JSX, READ_TREE_JSX } from './read-page.js';
-import { documentWriteTargetSchema } from '../document-identity.js';
+import { DOCUMENT_IDENTITY_JSX, documentRuntimeKey, documentWriteTargetSchema } from '../document-identity.js';
 import { batchBoundsFields, isBatchBoundsInput } from '../geometry.js';
 import { BATCH_BOUNDS_JSX, validateBatchBoundsOptions } from './batch-bounds.js';
 
@@ -99,10 +100,14 @@ else try {
     writeResultFile(RESULT_PATH,{status:"UNAVAILABLE",code:"INVALID_ARTBOARD_INDEX",coordinateSystem:coord,returned_count:0,remaining_results:null,next_cursor:null});
   } else if (params._bounded_read) {
     var page=dpmReadPage(doc,params,coord), wanted=params.fields || defaultFields;
+    var issuer=typeof __dpmObjectReferenceIssuer !== "undefined" && __dpmObjectReferenceIssuer;
+    // Keep host references out of both the projection and the paging checkpoint.
+    var projected=issuer ? {} : null;
     function project(item,type,path,parent) {
       var row=itemFields(item,type,wanted);
       if (!row) return null;
       row.kind="object"; row.location=path; row.parent_location=parent;
+      if (projected) projected[path]=item;
       if (type === "group") {
         try { row.children_status=item.pageItems.length === 0 ? "EMPTY" : "PRESENT"; }
         catch (_) { row.children_status="UNAVAILABLE"; if (params.uuids) page.issue(path,"ITEM_COLLECTION_UNAVAILABLE"); }
@@ -129,7 +134,41 @@ else try {
       }
     });
     var result=page.result(), rows=result.rows, objects=0;
-    for (var j=0; j<rows.length; j++) if (rows[j].kind === "object") objects++;
+    var slot=null, legacyLookup=null;
+    if (issuer && rows.length) {
+      try {
+        var backing=dpmBacking(doc);
+        if (backing.status !== "UNAVAILABLE") {
+          slot=dpmRememberOpenDocument(doc,backing,issuer.runtime,issuer.documentSeed);
+        }
+      } catch (_) {}
+    }
+    for (var j=0; j<rows.length; j++) {
+      var row=rows[j];
+      if (row.kind !== "object") continue;
+      objects++;
+      if (!issuer) continue;
+      var item=projected[row.location], identity=readItemIdentity(item);
+      row.uuid=identity.uuid;
+      row.identity_status=identity.identity_status;
+      if (!row.uuid) {
+        row.object_reference_status="IDENTITY_UNAVAILABLE_OR_NOT_FOUND";
+        continue;
+      }
+      if (identity.identity_status === "LEGACY") {
+        if (!legacyLookup) legacyLookup=makeReadIdentityLookup(doc,params.scan_limit || 2000,null,true);
+        var resolved=legacyLookup.fromIndex(row.uuid);
+        if (!resolved.item || !dpmSameDocument(resolved.item,item)) {
+          row.object_reference_status=resolved.code || "OBJECT_REFERENCE_IDENTITY_CONFLICT";
+          continue;
+        }
+      }
+      var issued=dpmIssueObjectReference(slot,item,row,issuer.candidates[j]);
+      if (issued.handle) {
+        row.object_reference=issued.handle;
+        row.object_reference_status="ISSUED";
+      } else row.object_reference_status=issued.code;
+    }
     result.objects=rows; result.returned_object_count=objects;
     delete result.rows;
     writeResultFile(RESULT_PATH,result);
@@ -160,12 +199,26 @@ export function register(server: McpServer): void {
       coordinate_system: coordinateSystemSchema,
       ...pageFields,
       uuids: z.array(z.string().min(1)).min(1).max(500).optional().describe('Read only these objects, without descendants.'),
-      fields: z.array(z.enum(['uuid', 'name', 'type', 'zIndex', 'bounds', 'visible', 'locked', 'clipped', ...batchBoundsFields])).min(1).optional()
+      fields: z.array(z.enum(['uuid', 'name', 'type', 'zIndex', 'bounds', 'visible', 'locked', 'clipped', ...batchBoundsFields, 'object_reference'])).min(1).optional()
         .describe('Object fields in the bounded row response. Selecting geometric_bounds or visible_bounds opts into batch bounds: 1–100 UUIDs (each at most 128 characters), optional uuid/type and scan_limit, no tree filters or paging.'),
       document_target: documentWriteTargetSchema.optional().describe('Active-document constraint for batch bounds only. Use a token or exact path from list_documents.'),
     },
     annotations: READ_ANNOTATIONS,
   }, async (params) => {
+    if (params.fields?.includes('object_reference')) {
+      if (params.uuids || isBatchBoundsInput(params)) {
+        return formatToolResult({ status: 'UNAVAILABLE', code: 'OBJECT_REFERENCE_REQUIRES_DISCOVERY' });
+      }
+      const issuer = {
+        runtime: documentRuntimeKey,
+        documentSeed: randomUUID() + '.0',
+        candidates: Array.from({ length: params.limit ?? 100 }, () => randomUUID()),
+      };
+      const referenceJsx = `var __dpmObjectReferenceIssuer=${JSON.stringify(issuer)};
+${DOCUMENT_IDENTITY_JSX}
+${documentStructureJsx}`;
+      return executeReadPage('get_document_structure', referenceJsx, params, true);
+    }
     if (isBatchBoundsInput(params)) {
       const issue = validateBatchBoundsOptions(params);
       if (issue) return { isError: true, content: [{ type: 'text', text: issue }] };

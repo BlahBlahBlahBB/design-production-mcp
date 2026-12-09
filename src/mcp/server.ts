@@ -1,9 +1,9 @@
-import type { CallToolResult, RequestId } from "@modelcontextprotocol/sdk/types.js";
+import { CallToolRequestSchema, type CallToolResult, type RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { coordinateCall, isRecord } from "../executor/execution-coordinator.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalIllustratorBridge } from "../executor/local-illustrator-bridge.js";
 import {
-  documentTargetMeta, documentTargetTools, documentWriteTargetSchema, withDocumentBinding,
+  documentTargetMeta, documentTargetTools, documentWriteTargetSchema, productionWriteBindingTools, withDocumentBinding,
 } from "../illustrator/core/ie3jp/tools/document-identity.js";
 import { isBatchBoundsInput } from "../illustrator/core/ie3jp/tools/geometry.js";
 import { registerAlexanderTools } from "../illustrator/core/alexander-tools.js";
@@ -26,6 +26,20 @@ export function createDesignProductionMcpServer(
 ): McpServer {
   const server = new McpServer({ name: "design-production-mcp", version: "0.3.1" });
   const seen = new Set<RequestId>();
+  // The SDK strips arguments outside a tool's published schema. Preserve the
+  // safety arguments before that step so an unsupported tool never ignores them.
+  const rawArguments = new WeakMap<AbortSignal, { target: unknown; objectReferences: unknown }>();
+  const setRequestHandler = server.server.setRequestHandler.bind(server.server);
+  server.server.setRequestHandler = (schema, handler) => {
+    if (!Object.is(schema, CallToolRequestSchema)) return setRequestHandler(schema, handler);
+    const callHandler = handler as Parameters<typeof setRequestHandler<typeof CallToolRequestSchema>>[1];
+    setRequestHandler(CallToolRequestSchema, (request, context) => {
+      const target = request.params.arguments?.document_target;
+      const objectReferences = request.params.arguments?.object_references;
+      if (target !== undefined || objectReferences !== undefined) rawArguments.set(context.signal, { target, objectReferences });
+      return callHandler(request, context);
+    });
+  };
   let lastSettled: { executionId: string; outcome: string } | undefined;
   const register = server.registerTool.bind(server);
   server.registerTool = ((name: string, config: Parameters<typeof register>[1], handler: (...args: unknown[]) => Promise<CallToolResult>) =>
@@ -36,15 +50,29 @@ export function createDesignProductionMcpServer(
       }
       seen.add(context.requestId);
       const input = args.length > 1 ? args[0] : undefined;
-      const argumentTarget = isRecord(input) ? input.document_target : undefined;
+      const raw = rawArguments.get(context.signal);
+      const argumentTarget = raw?.target;
       const metadataTarget = context._meta?.[documentTargetMeta];
+      if (context._meta?.['dpm.objectReferences'] !== undefined) {
+        return targetRejected('DPM_OBJECT_REFERENCE_ARGUMENT_REQUIRED', 'Supply references via the object_references tool argument.');
+      }
+      if (raw?.objectReferences !== undefined) {
+        const explicitWrite = name === 'modify_object' || name === 'modify_objects' || name === 'set_appearance'
+          || (name === 'set_typography' && isRecord(input) && input.all_stories !== true && Array.isArray(input.uuids));
+        if (!explicitWrite || (argumentTarget === undefined && metadataTarget === undefined)) {
+          return targetRejected('DPM_OBJECT_REFERENCE_BINDING_UNSUPPORTED', 'Object references require a supported explicit UUID mode and document target.');
+        }
+      }
       const invoke = () => coordinateCall(name, input, context.signal, () => handler(...args),
         (executionId, outcome) => { lastSettled = { executionId, outcome }; });
       let result;
       if (argumentTarget === undefined && metadataTarget === undefined) {
         result = await invoke();
       } else {
-        if (!(documentTargetTools as readonly string[]).includes(name) && !(name === "get_document_structure" && isBatchBoundsInput(input))) {
+        const productionWrite = (productionWriteBindingTools as readonly string[]).includes(name)
+          || (name === "find_objects" && isRecord(input) && input.set_properties !== undefined);
+        if (!productionWrite && !(documentTargetTools as readonly string[]).includes(name)
+          && !(name === "get_document_structure" && isBatchBoundsInput(input))) {
           return targetRejected("DPM_DOCUMENT_BINDING_UNSUPPORTED", "This tool has no audited document target constraint.");
         }
         if (argumentTarget !== undefined && metadataTarget !== undefined) {
@@ -52,7 +80,7 @@ export function createDesignProductionMcpServer(
         }
         const parsed = documentWriteTargetSchema.safeParse(argumentTarget ?? metadataTarget);
         if (!parsed.success) return targetRejected("DPM_DOCUMENT_BINDING_INVALID", "Use a current token or an exact absolute path from list_documents.");
-        result = await withDocumentBinding(parsed.data, invoke);
+        result = await withDocumentBinding(parsed.data, invoke, productionWrite);
       }
       return name === "illustrator_status" && lastSettled
         ? { ...result, _meta: { ...result._meta, "dpm.lastReconciled": lastSettled } } : result;
@@ -61,5 +89,6 @@ export function createDesignProductionMcpServer(
   registerAlexanderTools(server);
   registerCreoldTools(server);
   registerDpmProductionTools(server, production);
+  server.server.setRequestHandler = setRequestHandler;
   return server;
 }
