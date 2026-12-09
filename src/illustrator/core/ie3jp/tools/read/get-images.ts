@@ -30,7 +30,7 @@ if (preflight) {
     // Linked images (PlacedItems)
     for (var i = 0; i < doc.placedItems.length; i++) {
       var item = doc.placedItems[i];
-      var uuid = ensureUUID(item);
+      var uuid = (readItemIdentity(item).uuid);
       var zIdx = getZIndex(item);
       var abIndex = getArtboardIndexForItem(item);
       var artboardRect = getArtboardRectByIndex(abIndex);
@@ -89,7 +89,7 @@ if (preflight) {
     // Embedded / raster images (RasterItems)
     for (var j = 0; j < doc.rasterItems.length; j++) {
       var rItem = doc.rasterItems[j];
-      var rUuid = ensureUUID(rItem);
+      var rUuid = (readItemIdentity(rItem).uuid);
       var rZIdx = getZIndex(rItem);
       var rAbIndex = getArtboardIndexForItem(rItem);
       var rArtboardRect = getArtboardRectByIndex(rAbIndex);

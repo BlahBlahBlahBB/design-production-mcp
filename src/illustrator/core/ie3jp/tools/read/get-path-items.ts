@@ -89,7 +89,7 @@ if (preflight) {
       var artboardRect = getArtboardRectByIndex(abIndex);
 
       var bounds = getBounds(item, coordSystem, artboardRect);
-      var uuid = ensureUUID(item);
+      var uuid = (readItemIdentity(item).uuid);
       var zIdx = getZIndex(item);
 
       var info = {

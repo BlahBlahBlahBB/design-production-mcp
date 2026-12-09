@@ -21,7 +21,7 @@ if (preflight) {
       try { strokeOP = pathItem.strokeOverprint; } catch(e) {}
       if (!fillOP && !strokeOP) return;
 
-      var uuid = ensureUUID(pathItem);
+      var uuid = (readItemIdentity(pathItem).uuid);
       var objName = "";
       try { objName = pathItem.name || ""; } catch(e) {}
       var fillColorObj = null;

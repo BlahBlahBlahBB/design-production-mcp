@@ -29,7 +29,7 @@ if (preflight) {
         try {
           var b = item.geometricBounds;
           var info = {
-            uuid: ensureUUID(item),
+            uuid: (readItemIdentity(item).uuid),
             name: item.name || "",
             type: getItemType(item),
             bounds: { left: b[0], top: b[1], right: b[2], bottom: b[3] },
@@ -48,7 +48,7 @@ if (preflight) {
         try {
           var tb = tf.geometricBounds;
           var tInfo = {
-            uuid: ensureUUID(tf),
+            uuid: (readItemIdentity(tf).uuid),
             name: tf.name || tf.contents.substring(0, 30),
             type: "text",
             bounds: { left: tb[0], top: tb[1], right: tb[2], bottom: tb[3] },

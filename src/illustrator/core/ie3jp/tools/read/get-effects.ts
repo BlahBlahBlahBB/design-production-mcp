@@ -40,7 +40,7 @@ if (preflight) {
     }
 
     function getEffectInfo(item, coordSys) {
-      var uuid = ensureUUID(item);
+      var uuid = (readItemIdentity(item).uuid);
       var zIdx = getZIndex(item);
       var itemType = getItemType(item);
       var abIndex = getArtboardIndexForItem(item);
@@ -114,11 +114,13 @@ if (preflight) {
 
     if (targetUuid) {
       // Find specific item by UUID
-      var targetItem = findItemByUUID(targetUuid);
+      var resolvedTarget = makeReadIdentityLookup(doc)(targetUuid);
+      var targetItem = resolvedTarget.item;
       if (targetItem) {
         items.push(getEffectInfo(targetItem, coordSystem));
       } else {
-        writeResultFile(RESULT_PATH, { error: true, message: "Item not found with UUID: " + targetUuid });
+        var lookupCode = resolvedTarget.code || "IDENTITY_UNAVAILABLE_OR_NOT_FOUND";
+        writeResultFile(RESULT_PATH, { error: true, code: lookupCode, message: lookupCode + ": Item not found with UUID: " + targetUuid });
       }
     } else if (selectionOnly) {
       var sel = doc.selection;

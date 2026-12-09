@@ -25,7 +25,7 @@ if (preflight) {
 
       for (var i = 0; i < sel.length; i++) {
         var item = sel[i];
-        var uuid = ensureUUID(item);
+        var uuid = (readItemIdentity(item).uuid);
         var zIdx = getZIndex(item);
         var itemType = getItemType(item);
 

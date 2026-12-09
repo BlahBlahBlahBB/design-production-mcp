@@ -1,0 +1,22 @@
+{
+  "baseline_commit": "cc5c22c3ae3a8c1477a875267708c16a494bcd78",
+  "branch": "codex/r5-a-read-only-hardening",
+  "public_tool_count": 97,
+  "schema_diff": "NONE",
+  "target_tools": 10,
+  "real_mcp_calls": 20,
+  "all_success": true,
+  "native_snapshot_unchanged": true,
+  "selected_count_before_after": [
+    1,
+    1
+  ],
+  "full_automated_tests": {
+    "passed": 382,
+    "failed": 0,
+    "skipped": 0
+  },
+  "selection_anomaly": "NOT_REPRODUCED; historical cause UNKNOWN",
+  "jev_review": "NOT_COMPLETED request_format_error invalid_question_field",
+  "freeze_ready": false
+}

@@ -200,7 +200,7 @@ if (preflight) {
 
       // メッシュアイテム検出 (document-wide)
       for (var mi = 0; mi < doc.meshItems.length; mi++) {
-        meshItems.push(ensureUUID(doc.meshItems[mi]));
+        meshItems.push((readItemIdentity(doc.meshItems[mi]).uuid));
       }
 
       // 特色使用箇所数を spots に追加

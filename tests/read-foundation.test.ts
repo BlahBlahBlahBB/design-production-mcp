@@ -32,7 +32,9 @@ function guarded(obj, property, get) {
 }
 function node(parent, tags) {
   const { name, uuid, note, x=10, broken, type='PathItem', hidden=false, locked=false }=tags;
-  const item={parent,typename:type,zOrderPosition:1,filled:false,stroked:false,opacity:100,clipped:tags.clipped===true};
+  const item={parent,typename:type,zOrderPosition:1,filled:false,stroked:false,opacity:100,clipped:tags.clipped===true,
+    fillOverprint:tags.fillOverprint===true,strokeOverprint:false,strokeWidth:1,strokeDashes:[],closed:true,
+    pathPoints:[],matrix:{mValueA:1,mValueB:0,mValueC:0,mValueD:1},direct:[]};
   for (const [key,value] of Object.entries({name,note,uuid,hidden,locked,selected:tags.selected===true})) {
     guarded(item,key,()=>value);
   }
@@ -49,7 +51,7 @@ function node(parent, tags) {
 const layer={typename:'Layer',name:'top',visible:true,locked:false,zOrderPosition:1,layers:[]};
 const sub={typename:'Layer',name:'nested layer',visible:false,locked:true,zOrderPosition:1,layers:[]};
 layer.layers.push(sub);
-const a=node(layer,{name:'native',uuid:'native-id',note:'unchanged text',selected:true});
+const a=node(layer,{name:'native',uuid:'native-id',note:'unchanged text',selected:true,fillOverprint:true});
 const b=node(layer,{name:'legacy',note:spec.legacy});
 const c=node(layer,{name:'missing-id'});
 const g=node(layer,{name:'clipping group',uuid:'group-id',type:'GroupItem',clipped:true});
@@ -60,22 +62,37 @@ e.direct=[];
 const off=node(sub,{name:'second artboard',uuid:'second-id',locked:true,x:120});
 sub.pageItems=[off];
 layer.pageItems=[a,b,c,g,nested,e,off]; // Aggregate exposure also includes nested objects.
+if (spec.duplicateLegacy) layer.pageItems.push(node(layer,{name:'legacy-duplicate',note:spec.legacy}));
 if (spec.reordered) layer.pageItems.splice(0,2,b,a);
 if (spec.broken) layer.pageItems.push(node(layer,{name:'broken',uuid:'broken-id',type:'GroupItem',broken:'children'}));
 if (spec.badBounds) layer.pageItems.push(node(layer,{name:'unreadable',uuid:'unreadable-id',broken:'bounds'}));
 if (spec.offArtboard) layer.pageItems.push(node(layer,{name:'off artboard',uuid:'off-id',x:240}));
 const all=layer.pageItems.slice();
+const placed=node(layer,{name:'placed-test-image',uuid:spec.assets?'placed-id':undefined,type:'PlacedItem'});
+placed.file={fsName:'/fixture/image.png'};
+const raster=node(layer,{name:'raster-test-image',uuid:'raster-id',type:'RasterItem'});
+raster.embedded=true; raster.width=4; raster.height=3; raster.imageColorSpace='RGB';
+const symbolItem=node(layer,{name:'symbol-test',uuid:'symbol-id',type:'SymbolItem'});
+symbolItem.symbol={name:'fixture-symbol'};
 const artboards=[{name:'one',artboardRect:[0,100,100,0]},{name:'two',artboardRect:[110,100,210,0]}];
 artboards.getActiveArtboardIndex=()=>spec.activeArtboard||0;
 artboards.setActiveArtboardIndex=()=>{ throw Error('unexpected activation') };
 const doc={layers:[layer],artboards,pageItems:all,saved:!spec.dirty,
+  pathItems:all.filter(o=>o.typename==='PathItem'),textFrames:[],meshItems:spec.assets?[c]:[],swatches:[],gradients:[],patterns:[],spots:[],
+  groupItems:[g,e],compoundPathItems:[],placedItems:[],rasterItems:[],symbolItems:[],symbols:[],
+  documentColorSpace:'RGB',
   fullName:{fsName:spec.doc||'/fixture/synthetic.ai',exists:true,modified:new Date(spec.modified||1234),length:4096},
   getPageItemFromUuid(id){ if (!spec.withoutNativeLookup) return all.find(o=>o.uuid===id); },
   save(){ throw Error('unexpected save') }};
-guarded(doc,'selection',()=>[a]);
+if(spec.assets){doc.placedItems=[placed];doc.rasterItems=[raster];doc.symbolItems=[symbolItem];doc.symbols=[{name:'fixture-symbol'}];}
+guarded(doc,'selection',()=>spec.selectionAll ? [a,b,c] : [a]);
 const app={version:'30.8.1',documents:[doc]};
 guarded(app,'activeDocument',()=>doc);
-const context=vm.createContext({app,File});
+const context=vm.createContext({app,File,
+  DocumentColorSpace:{CMYK:'CMYK'},ImageColorSpace:{RGB:'RGB',CMYK:'CMYK',Grayscale:'Grayscale'},
+  BlendModes:{NORMAL:0,MULTIPLY:1,SCREEN:2,OVERLAY:3,SOFTLIGHT:4,HARDLIGHT:5,COLORDODGE:6,COLORBURN:7,DARKEN:8,LIGHTEN:9,DIFFERENCE:10,EXCLUSION:11,HUE:12,SATURATIONBLEND:13,COLORBLEND:14,LUMINOSITY:15},
+  SpotColorKind:{SpotCMYK:0,SpotRGB:1,SpotLAB:2},StrokeCap:{BUTTENDCAP:0,ROUNDENDCAP:1,PROJECTINGENDCAP:2},
+  StrokeJoin:{MITERENDJOIN:0,ROUNDENDJOIN:1,BEVELENDJOIN:2},PointType:{SMOOTH:0,CORNER:1}});
 vm.runInContext('Array.prototype.indexOf=undefined;',context);
 const script=fs.readFileSync(path.join(path.dirname(process.argv[2]),'script.jsx'),'utf8');
 vm.runInContext(script,context,{timeout:2000});
@@ -116,7 +133,7 @@ async function fixture(t: TestContext) {
     if (reply.isError) return { error: content };
     return JSON.parse(content);
   }
-  return { call, set, state };
+  return { call, set, state, writes };
 }
 
 test('legacy shape and all identity modes are read-only through the actual bridge', async t => {
@@ -135,6 +152,53 @@ test('legacy shape and all identity modes are read-only through the actual bridg
   assert.equal(target.returned_object_count, 1);
   assert.equal(target.objects[0].name, 'legacy');
   assert.equal(Object.hasOwn(target.objects[0], 'bounds'), false);
+});
+test('ten hardened readers execute actual handlers and JSX across identity modes without writes', async t => {
+  const { call, set, writes } = await fixture(t);
+  await set({ assets: true, duplicateLegacy: true, selectionAll: true });
+  const calls = [
+    ['check_contrast', { auto_detect: true }],
+    ['get_colors', { include_swatches: false, include_used_colors: true }],
+    ['get_effects', { selection_only: true }],
+    ['get_groups', { depth: 3 }],
+    ['get_images', {}],
+    ['get_layers', { include_sublayers: true, include_items: true, coordinate_system: 'document' }],
+    ['get_overprint_info', {}],
+    ['get_path_items', { selection_only: true, coordinate_system: 'document' }],
+    ['get_selection', {}],
+    ['get_symbols', { coordinate_system: 'document' }],
+  ] as const;
+  const results = new Map<string, any>();
+  for (const [name, args] of calls) {
+    const result = await call(name, args as Record<string, unknown>);
+    assert.equal(result.error, undefined, `${name}: ${JSON.stringify(result)}`);
+    results.set(name, result);
+  }
+  const selectionRows = results.get('get_selection').items;
+  assert.deepEqual(selectionRows.slice(0, 3).map((row: { uuid: string | null }) => row.uuid), [
+    'native-id', legacy, null,
+  ]);
+  assert.equal(results.get('get_images').images.find((row: { type: string }) => row.type === 'linked').uuid, 'placed-id');
+  assert.equal(results.get('get_images').images.find((row: { type: string }) => row.type === 'embedded').uuid, 'raster-id');
+  assert.equal(results.get('get_symbols').instances[0].uuid, 'symbol-id');
+  assert.deepEqual(results.get('get_colors').meshGradient.meshItemUUIDs, [null]);
+  assert.ok(results.get('get_overprint_info').overprintCount > 0);
+  await assert.rejects(readFile(writes), { code: 'ENOENT' });
+});
+test('get_effects target lookup supports native and unique legacy IDs and rejects duplicate legacy IDs', async t => {
+  const { call, set, writes } = await fixture(t);
+  const native = await call('get_effects', { target: 'native-id' });
+  assert.equal(native.error, undefined, JSON.stringify(native));
+  assert.equal(native.items[0].uuid, 'native-id');
+  const old = await call('get_effects', { target: legacy });
+  assert.equal(old.error, undefined, JSON.stringify(old));
+  assert.equal(old.items[0].uuid, legacy);
+  const missing = await call('get_effects', { target: 'missing-target' });
+  assert.match(missing.error, /IDENTITY_UNAVAILABLE_OR_NOT_FOUND/);
+  await set({ duplicateLegacy: true });
+  const ambiguous = await call('get_effects', { target: legacy });
+  assert.match(ambiguous.error, /AMBIGUOUS_LEGACY_UUID/);
+  await assert.rejects(readFile(writes), { code: 'ENOENT' });
 });
 test('reconstructs a clipped and nested tree across bounded pages without duplicate locations or objects', async t => {
   const { call } = await fixture(t);

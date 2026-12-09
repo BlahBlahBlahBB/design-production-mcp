@@ -39,7 +39,7 @@ if (preflight) {
       for (var i = 0; i < layer.pageItems.length; i++) {
         var item = layer.pageItems[i];
         items.push({
-          uuid: ensureUUID(item),
+          uuid: (readItemIdentity(item).uuid),
           name: item.name || "",
           type: getItemType(item),
           bounds: getBounds(item, coordSystem, artboardRect)

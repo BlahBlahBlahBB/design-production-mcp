@@ -48,7 +48,7 @@ if (preflight) {
     var instances = [];
     for (var k = 0; k < doc.symbolItems.length; k++) {
       var sItem = doc.symbolItems[k];
-      var uuid = ensureUUID(sItem);
+      var uuid = (readItemIdentity(sItem).uuid);
       var zIdx = getZIndex(sItem);
       var abIndex = getArtboardIndexForItem(sItem);
       var artboardRect = getArtboardRectByIndex(abIndex);

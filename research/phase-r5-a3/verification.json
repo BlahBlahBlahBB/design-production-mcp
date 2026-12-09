@@ -1,0 +1,25 @@
+{
+  "uuid_handler_level_tests": "PASS: ten actual production handlers and JSX via controlled DOM fixture",
+  "get_effects_target_resolution": {
+    "native": "PASS",
+    "unique_legacy": "PASS",
+    "duplicate_legacy": "AMBIGUOUS_LEGACY_UUID",
+    "unknown": "IDENTITY_UNAVAILABLE_OR_NOT_FOUND",
+    "note_write_attempts": 0
+  },
+  "unknown_allowlist_verified": true,
+  "production_code_changed": true,
+  "automated_tests": {
+    "passed": 384,
+    "failed": 0,
+    "skipped": 0
+  },
+  "jev_request_format_valid": true,
+  "jev_model": "jev-1.14.0",
+  "jev_review_status": "PASS_6_OF_6_ADEQUATE",
+  "parallel_work_preserved": true,
+  "public_tool_count": 97,
+  "schema_diff": "NONE",
+  "real_illustrator_repeated": false,
+  "ready_for_r5_a_freeze": true
+}

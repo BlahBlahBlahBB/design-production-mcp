@@ -25,7 +25,7 @@ if (preflight) {
       if (currentDepth >= maxDepth) { return children; }
       for (var i = 0; i < container.pageItems.length; i++) {
         var child = container.pageItems[i];
-        var childUuid = ensureUUID(child);
+        var childUuid = (readItemIdentity(child).uuid);
         var childType = getItemType(child);
         var abIdx = getArtboardIndexForItem(child);
         var abRect = getArtboardRectByIndex(abIdx);
@@ -73,7 +73,7 @@ if (preflight) {
     var groupSource = sourceLayer ? sourceLayer.groupItems : doc.groupItems;
     for (var g = 0; g < groupSource.length; g++) {
       var group = groupSource[g];
-      var uuid = ensureUUID(group);
+      var uuid = (readItemIdentity(group).uuid);
       var zIdx = getZIndex(group);
       var abIndex = getArtboardIndexForItem(group);
       var artboardRect = getArtboardRectByIndex(abIndex);
@@ -105,7 +105,7 @@ if (preflight) {
     var cpSource = sourceLayer ? sourceLayer.compoundPathItems : doc.compoundPathItems;
     for (var c = 0; c < cpSource.length; c++) {
       var cp = cpSource[c];
-      var cpUuid = ensureUUID(cp);
+      var cpUuid = (readItemIdentity(cp).uuid);
       var cpZIdx = getZIndex(cp);
       var cpAbIndex = getArtboardIndexForItem(cp);
       var cpAbRect = getArtboardRectByIndex(cpAbIndex);
@@ -123,7 +123,7 @@ if (preflight) {
       try {
         for (var pi = 0; pi < cp.pathItems.length; pi++) {
           var pathChild = cp.pathItems[pi];
-          var pcUuid = ensureUUID(pathChild);
+          var pcUuid = (readItemIdentity(pathChild).uuid);
           var pcAbIdx = getArtboardIndexForItem(pathChild);
           var pcAbRect = getArtboardRectByIndex(pcAbIdx);
           var pcBounds = getBounds(pathChild, coordSystem, pcAbRect);

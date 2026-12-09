@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "model": "jev-1.14.0",
+  "answers": {
+    "hidden_writes": {
+      "type": "choice",
+      "choice": "adequate",
+      "confidence": 0.89,
+      "probabilities": {
+        "adequate": 0.93,
+        "material_gap": 0.05,
+        "insufficient_evidence": 0.02
+      }
+    },
+    "uuid_identity": {
+      "type": "choice",
+      "choice": "adequate",
+      "confidence": 0.97,
+      "probabilities": {
+        "adequate": 0.98,
+        "material_gap": 0.02,
+        "insufficient_evidence": 0.0
+      }
+    },
+    "unknown_admission": {
+      "type": "choice",
+      "choice": "adequate",
+      "confidence": 0.98,
+      "probabilities": {
+        "adequate": 0.99,
+        "material_gap": 0.0,
+        "insufficient_evidence": 0.01
+      }
+    },
+    "selection_conclusion": {
+      "type": "choice",
+      "choice": "adequate",
+      "confidence": 1.0,
+      "probabilities": {
+        "adequate": 1.0,
+        "material_gap": 0.0,
+        "insufficient_evidence": 0.0
+      }
+    },
+    "safety_compatibility": {
+      "type": "choice",
+      "choice": "adequate",
+      "confidence": 0.91,
+      "probabilities": {
+        "adequate": 0.94,
+        "material_gap": 0.02,
+        "insufficient_evidence": 0.04
+      }
+    },
+    "implementation_scope": {
+      "type": "choice",
+      "choice": "adequate",
+      "confidence": 1.0,
+      "probabilities": {
+        "adequate": 1.0,
+        "material_gap": 0.0,
+        "insufficient_evidence": 0.0
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 1517,
+    "output_tokens": 295
+  }
+}

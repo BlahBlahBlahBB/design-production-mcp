@@ -1,0 +1,95 @@
+{
+  "runtime": "isolated production source built from R5-A worktree; stdio MCP + JSX transport",
+  "host": "Illustrator 31.0.0; same account; one disposable unsaved document; formal DPM stopped; isolated state/cwd",
+  "passes": 2,
+  "mcp_calls_per_pass": 10,
+  "calls": [
+    {
+      "tool": "check_contrast",
+      "ok": true,
+      "elapsed_ms": 184,
+      "text_payload_bytes": 35,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_colors",
+      "ok": true,
+      "elapsed_ms": 200,
+      "text_payload_bytes": 20693,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_effects",
+      "ok": true,
+      "elapsed_ms": 368,
+      "text_payload_bytes": 1239,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_groups",
+      "ok": true,
+      "elapsed_ms": 355,
+      "text_payload_bytes": 904,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_images",
+      "ok": true,
+      "elapsed_ms": 354,
+      "text_payload_bytes": 437,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_layers",
+      "ok": true,
+      "elapsed_ms": 356,
+      "text_payload_bytes": 1622,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_overprint_info",
+      "ok": true,
+      "elapsed_ms": 177,
+      "text_payload_bytes": 402,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_path_items",
+      "ok": true,
+      "elapsed_ms": 342,
+      "text_payload_bytes": 2436,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_selection",
+      "ok": true,
+      "elapsed_ms": 349,
+      "text_payload_bytes": 1039,
+      "output_shape": "text JSON"
+    },
+    {
+      "tool": "get_symbols",
+      "ok": true,
+      "elapsed_ms": 352,
+      "text_payload_bytes": 1647,
+      "output_shape": "text JSON"
+    }
+  ],
+  "snapshot_before_after_identical": true,
+  "snapshot_sha256_before": "8e2e9a2630fc6577330c13e2ff6bfa28602fa810e0b9f731287e1188f9cb7e91",
+  "snapshot_sha256_after": "8e2e9a2630fc6577330c13e2ff6bfa28602fa810e0b9f731287e1188f9cb7e91",
+  "fixture_objects": 5,
+  "selected_object_count_before": 1,
+  "selected_object_count_after": 1,
+  "active_document_unchanged": true,
+  "saved_state_unchanged": true,
+  "active_artboard_unchanged": true,
+  "legacy_note_fixture_present": true,
+  "native_uuid_prevailed_over_note": true,
+  "limitations": [
+    "Illustrator exposed native UUID for every live object; missing native UUID branch was helper-level only.",
+    "No duplicate legacy note ambiguity could be safely created on the live fixture.",
+    "Each tool was exercised in one representative mode; not every optional parameter combination.",
+    "Historical R4-C selection loss not reproduced; root cause remains unknown."
+  ]
+}

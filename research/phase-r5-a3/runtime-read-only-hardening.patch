@@ -1,0 +1,379 @@
+diff --git a/src/executor/execution-coordinator.ts b/src/executor/execution-coordinator.ts
+index 16ce716..9a06cad 100644
+--- a/src/executor/execution-coordinator.ts
++++ b/src/executor/execution-coordinator.ts
+@@ -16,6 +16,8 @@ const SAFE = new Set([
+   "illustrator_status", "observe_artwork", "get_artboards", "get_document_info", "list_documents",
+   "get_document_structure", "get_visual_appearance",
+   "get_typography_metrics", "get_text_frame_detail", "list_text_frames",
++  "check_contrast", "get_colors", "get_effects", "get_groups", "get_images",
++  "get_layers", "get_overprint_info", "get_path_items", "get_selection", "get_symbols",
+ ]);
+ function isVerifiedRead(tool: string, input: unknown): boolean {
+   return SAFE.has(tool) || (tool === "find_objects" && isRecord(input) && input.set_properties === undefined);
+diff --git a/src/illustrator/core/ie3jp/tools/read/check-contrast.ts b/src/illustrator/core/ie3jp/tools/read/check-contrast.ts
+index dfbe5a0..90e7460 100644
+--- a/src/illustrator/core/ie3jp/tools/read/check-contrast.ts
++++ b/src/illustrator/core/ie3jp/tools/read/check-contrast.ts
+@@ -29,7 +29,7 @@ if (preflight) {
+         try {
+           var b = item.geometricBounds;
+           var info = {
+-            uuid: ensureUUID(item),
++            uuid: (readItemIdentity(item).uuid),
+             name: item.name || "",
+             type: getItemType(item),
+             bounds: { left: b[0], top: b[1], right: b[2], bottom: b[3] },
+@@ -48,7 +48,7 @@ if (preflight) {
+         try {
+           var tb = tf.geometricBounds;
+           var tInfo = {
+-            uuid: ensureUUID(tf),
++            uuid: (readItemIdentity(tf).uuid),
+             name: tf.name || tf.contents.substring(0, 30),
+             type: "text",
+             bounds: { left: tb[0], top: tb[1], right: tb[2], bottom: tb[3] },
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-colors.ts b/src/illustrator/core/ie3jp/tools/read/get-colors.ts
+index 6f86228..afafd18 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-colors.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-colors.ts
+@@ -200,7 +200,7 @@ if (preflight) {
+ 
+       // メッシュアイテム検出 (document-wide)
+       for (var mi = 0; mi < doc.meshItems.length; mi++) {
+-        meshItems.push(ensureUUID(doc.meshItems[mi]));
++        meshItems.push((readItemIdentity(doc.meshItems[mi]).uuid));
+       }
+ 
+       // 特色使用箇所数を spots に追加
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-effects.ts b/src/illustrator/core/ie3jp/tools/read/get-effects.ts
+index 4fc94e5..f292f0d 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-effects.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-effects.ts
+@@ -40,7 +40,7 @@ if (preflight) {
+     }
+ 
+     function getEffectInfo(item, coordSys) {
+-      var uuid = ensureUUID(item);
++      var uuid = (readItemIdentity(item).uuid);
+       var zIdx = getZIndex(item);
+       var itemType = getItemType(item);
+       var abIndex = getArtboardIndexForItem(item);
+@@ -114,11 +114,13 @@ if (preflight) {
+ 
+     if (targetUuid) {
+       // Find specific item by UUID
+-      var targetItem = findItemByUUID(targetUuid);
++      var resolvedTarget = makeReadIdentityLookup(doc)(targetUuid);
++      var targetItem = resolvedTarget.item;
+       if (targetItem) {
+         items.push(getEffectInfo(targetItem, coordSystem));
+       } else {
+-        writeResultFile(RESULT_PATH, { error: true, message: "Item not found with UUID: " + targetUuid });
++        var lookupCode = resolvedTarget.code || "IDENTITY_UNAVAILABLE_OR_NOT_FOUND";
++        writeResultFile(RESULT_PATH, { error: true, code: lookupCode, message: lookupCode + ": Item not found with UUID: " + targetUuid });
+       }
+     } else if (selectionOnly) {
+       var sel = doc.selection;
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-groups.ts b/src/illustrator/core/ie3jp/tools/read/get-groups.ts
+index fdb34e9..6e06f3b 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-groups.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-groups.ts
+@@ -25,7 +25,7 @@ if (preflight) {
+       if (currentDepth >= maxDepth) { return children; }
+       for (var i = 0; i < container.pageItems.length; i++) {
+         var child = container.pageItems[i];
+-        var childUuid = ensureUUID(child);
++        var childUuid = (readItemIdentity(child).uuid);
+         var childType = getItemType(child);
+         var abIdx = getArtboardIndexForItem(child);
+         var abRect = getArtboardRectByIndex(abIdx);
+@@ -73,7 +73,7 @@ if (preflight) {
+     var groupSource = sourceLayer ? sourceLayer.groupItems : doc.groupItems;
+     for (var g = 0; g < groupSource.length; g++) {
+       var group = groupSource[g];
+-      var uuid = ensureUUID(group);
++      var uuid = (readItemIdentity(group).uuid);
+       var zIdx = getZIndex(group);
+       var abIndex = getArtboardIndexForItem(group);
+       var artboardRect = getArtboardRectByIndex(abIndex);
+@@ -105,7 +105,7 @@ if (preflight) {
+     var cpSource = sourceLayer ? sourceLayer.compoundPathItems : doc.compoundPathItems;
+     for (var c = 0; c < cpSource.length; c++) {
+       var cp = cpSource[c];
+-      var cpUuid = ensureUUID(cp);
++      var cpUuid = (readItemIdentity(cp).uuid);
+       var cpZIdx = getZIndex(cp);
+       var cpAbIndex = getArtboardIndexForItem(cp);
+       var cpAbRect = getArtboardRectByIndex(cpAbIndex);
+@@ -123,7 +123,7 @@ if (preflight) {
+       try {
+         for (var pi = 0; pi < cp.pathItems.length; pi++) {
+           var pathChild = cp.pathItems[pi];
+-          var pcUuid = ensureUUID(pathChild);
++          var pcUuid = (readItemIdentity(pathChild).uuid);
+           var pcAbIdx = getArtboardIndexForItem(pathChild);
+           var pcAbRect = getArtboardRectByIndex(pcAbIdx);
+           var pcBounds = getBounds(pathChild, coordSystem, pcAbRect);
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-images.ts b/src/illustrator/core/ie3jp/tools/read/get-images.ts
+index 446b43f..f5ce64f 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-images.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-images.ts
+@@ -30,7 +30,7 @@ if (preflight) {
+     // Linked images (PlacedItems)
+     for (var i = 0; i < doc.placedItems.length; i++) {
+       var item = doc.placedItems[i];
+-      var uuid = ensureUUID(item);
++      var uuid = (readItemIdentity(item).uuid);
+       var zIdx = getZIndex(item);
+       var abIndex = getArtboardIndexForItem(item);
+       var artboardRect = getArtboardRectByIndex(abIndex);
+@@ -89,7 +89,7 @@ if (preflight) {
+     // Embedded / raster images (RasterItems)
+     for (var j = 0; j < doc.rasterItems.length; j++) {
+       var rItem = doc.rasterItems[j];
+-      var rUuid = ensureUUID(rItem);
++      var rUuid = (readItemIdentity(rItem).uuid);
+       var rZIdx = getZIndex(rItem);
+       var rAbIndex = getArtboardIndexForItem(rItem);
+       var rArtboardRect = getArtboardRectByIndex(rAbIndex);
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-layers.ts b/src/illustrator/core/ie3jp/tools/read/get-layers.ts
+index 3a14719..fdc0199 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-layers.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-layers.ts
+@@ -39,7 +39,7 @@ if (preflight) {
+       for (var i = 0; i < layer.pageItems.length; i++) {
+         var item = layer.pageItems[i];
+         items.push({
+-          uuid: ensureUUID(item),
++          uuid: (readItemIdentity(item).uuid),
+           name: item.name || "",
+           type: getItemType(item),
+           bounds: getBounds(item, coordSystem, artboardRect)
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts b/src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts
+index 8a26435..2199365 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts
+@@ -21,7 +21,7 @@ if (preflight) {
+       try { strokeOP = pathItem.strokeOverprint; } catch(e) {}
+       if (!fillOP && !strokeOP) return;
+ 
+-      var uuid = ensureUUID(pathItem);
++      var uuid = (readItemIdentity(pathItem).uuid);
+       var objName = "";
+       try { objName = pathItem.name || ""; } catch(e) {}
+       var fillColorObj = null;
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-path-items.ts b/src/illustrator/core/ie3jp/tools/read/get-path-items.ts
+index f5000d2..4d7ca16 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-path-items.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-path-items.ts
+@@ -89,7 +89,7 @@ if (preflight) {
+       var artboardRect = getArtboardRectByIndex(abIndex);
+ 
+       var bounds = getBounds(item, coordSystem, artboardRect);
+-      var uuid = ensureUUID(item);
++      var uuid = (readItemIdentity(item).uuid);
+       var zIdx = getZIndex(item);
+ 
+       var info = {
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-selection.ts b/src/illustrator/core/ie3jp/tools/read/get-selection.ts
+index 291e160..e074088 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-selection.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-selection.ts
+@@ -25,7 +25,7 @@ if (preflight) {
+ 
+       for (var i = 0; i < sel.length; i++) {
+         var item = sel[i];
+-        var uuid = ensureUUID(item);
++        var uuid = (readItemIdentity(item).uuid);
+         var zIdx = getZIndex(item);
+         var itemType = getItemType(item);
+ 
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-symbols.ts b/src/illustrator/core/ie3jp/tools/read/get-symbols.ts
+index 83765fe..fc71592 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-symbols.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-symbols.ts
+@@ -48,7 +48,7 @@ if (preflight) {
+     var instances = [];
+     for (var k = 0; k < doc.symbolItems.length; k++) {
+       var sItem = doc.symbolItems[k];
+-      var uuid = ensureUUID(sItem);
++      var uuid = (readItemIdentity(sItem).uuid);
+       var zIdx = getZIndex(sItem);
+       var abIndex = getArtboardIndexForItem(sItem);
+       var artboardRect = getArtboardRectByIndex(abIndex);
+diff --git a/tests/read-foundation.test.ts b/tests/read-foundation.test.ts
+index 5d2f4bb..e02f52a 100644
+--- a/tests/read-foundation.test.ts
++++ b/tests/read-foundation.test.ts
+@@ -32,7 +32,9 @@ function guarded(obj, property, get) {
+ }
+ function node(parent, tags) {
+   const { name, uuid, note, x=10, broken, type='PathItem', hidden=false, locked=false }=tags;
+-  const item={parent,typename:type,zOrderPosition:1,filled:false,stroked:false,opacity:100,clipped:tags.clipped===true};
++  const item={parent,typename:type,zOrderPosition:1,filled:false,stroked:false,opacity:100,clipped:tags.clipped===true,
++    fillOverprint:tags.fillOverprint===true,strokeOverprint:false,strokeWidth:1,strokeDashes:[],closed:true,
++    pathPoints:[],matrix:{mValueA:1,mValueB:0,mValueC:0,mValueD:1},direct:[]};
+   for (const [key,value] of Object.entries({name,note,uuid,hidden,locked,selected:tags.selected===true})) {
+     guarded(item,key,()=>value);
+   }
+@@ -49,7 +51,7 @@ function node(parent, tags) {
+ const layer={typename:'Layer',name:'top',visible:true,locked:false,zOrderPosition:1,layers:[]};
+ const sub={typename:'Layer',name:'nested layer',visible:false,locked:true,zOrderPosition:1,layers:[]};
+ layer.layers.push(sub);
+-const a=node(layer,{name:'native',uuid:'native-id',note:'unchanged text',selected:true});
++const a=node(layer,{name:'native',uuid:'native-id',note:'unchanged text',selected:true,fillOverprint:true});
+ const b=node(layer,{name:'legacy',note:spec.legacy});
+ const c=node(layer,{name:'missing-id'});
+ const g=node(layer,{name:'clipping group',uuid:'group-id',type:'GroupItem',clipped:true});
+@@ -60,22 +62,37 @@ e.direct=[];
+ const off=node(sub,{name:'second artboard',uuid:'second-id',locked:true,x:120});
+ sub.pageItems=[off];
+ layer.pageItems=[a,b,c,g,nested,e,off]; // Aggregate exposure also includes nested objects.
++if (spec.duplicateLegacy) layer.pageItems.push(node(layer,{name:'legacy-duplicate',note:spec.legacy}));
+ if (spec.reordered) layer.pageItems.splice(0,2,b,a);
+ if (spec.broken) layer.pageItems.push(node(layer,{name:'broken',uuid:'broken-id',type:'GroupItem',broken:'children'}));
+ if (spec.badBounds) layer.pageItems.push(node(layer,{name:'unreadable',uuid:'unreadable-id',broken:'bounds'}));
+ if (spec.offArtboard) layer.pageItems.push(node(layer,{name:'off artboard',uuid:'off-id',x:240}));
+ const all=layer.pageItems.slice();
++const placed=node(layer,{name:'placed-test-image',uuid:spec.assets?'placed-id':undefined,type:'PlacedItem'});
++placed.file={fsName:'/fixture/image.png'};
++const raster=node(layer,{name:'raster-test-image',uuid:'raster-id',type:'RasterItem'});
++raster.embedded=true; raster.width=4; raster.height=3; raster.imageColorSpace='RGB';
++const symbolItem=node(layer,{name:'symbol-test',uuid:'symbol-id',type:'SymbolItem'});
++symbolItem.symbol={name:'fixture-symbol'};
+ const artboards=[{name:'one',artboardRect:[0,100,100,0]},{name:'two',artboardRect:[110,100,210,0]}];
+ artboards.getActiveArtboardIndex=()=>spec.activeArtboard||0;
+ artboards.setActiveArtboardIndex=()=>{ throw Error('unexpected activation') };
+ const doc={layers:[layer],artboards,pageItems:all,saved:!spec.dirty,
++  pathItems:all.filter(o=>o.typename==='PathItem'),textFrames:[],meshItems:spec.assets?[c]:[],swatches:[],gradients:[],patterns:[],spots:[],
++  groupItems:[g,e],compoundPathItems:[],placedItems:[],rasterItems:[],symbolItems:[],symbols:[],
++  documentColorSpace:'RGB',
+   fullName:{fsName:spec.doc||'/fixture/synthetic.ai',exists:true,modified:new Date(spec.modified||1234),length:4096},
+   getPageItemFromUuid(id){ if (!spec.withoutNativeLookup) return all.find(o=>o.uuid===id); },
+   save(){ throw Error('unexpected save') }};
+-guarded(doc,'selection',()=>[a]);
++if(spec.assets){doc.placedItems=[placed];doc.rasterItems=[raster];doc.symbolItems=[symbolItem];doc.symbols=[{name:'fixture-symbol'}];}
++guarded(doc,'selection',()=>spec.selectionAll ? [a,b,c] : [a]);
+ const app={version:'30.8.1',documents:[doc]};
+ guarded(app,'activeDocument',()=>doc);
+-const context=vm.createContext({app,File});
++const context=vm.createContext({app,File,
++  DocumentColorSpace:{CMYK:'CMYK'},ImageColorSpace:{RGB:'RGB',CMYK:'CMYK',Grayscale:'Grayscale'},
++  BlendModes:{NORMAL:0,MULTIPLY:1,SCREEN:2,OVERLAY:3,SOFTLIGHT:4,HARDLIGHT:5,COLORDODGE:6,COLORBURN:7,DARKEN:8,LIGHTEN:9,DIFFERENCE:10,EXCLUSION:11,HUE:12,SATURATIONBLEND:13,COLORBLEND:14,LUMINOSITY:15},
++  SpotColorKind:{SpotCMYK:0,SpotRGB:1,SpotLAB:2},StrokeCap:{BUTTENDCAP:0,ROUNDENDCAP:1,PROJECTINGENDCAP:2},
++  StrokeJoin:{MITERENDJOIN:0,ROUNDENDJOIN:1,BEVELENDJOIN:2},PointType:{SMOOTH:0,CORNER:1}});
+ vm.runInContext('Array.prototype.indexOf=undefined;',context);
+ const script=fs.readFileSync(path.join(path.dirname(process.argv[2]),'script.jsx'),'utf8');
+ vm.runInContext(script,context,{timeout:2000});
+@@ -116,7 +133,7 @@ async function fixture(t: TestContext) {
+     if (reply.isError) return { error: content };
+     return JSON.parse(content);
+   }
+-  return { call, set, state };
++  return { call, set, state, writes };
+ }
+ 
+ test('legacy shape and all identity modes are read-only through the actual bridge', async t => {
+@@ -136,6 +153,53 @@ test('legacy shape and all identity modes are read-only through the actual bridg
+   assert.equal(target.objects[0].name, 'legacy');
+   assert.equal(Object.hasOwn(target.objects[0], 'bounds'), false);
+ });
++test('ten hardened readers execute actual handlers and JSX across identity modes without writes', async t => {
++  const { call, set, writes } = await fixture(t);
++  await set({ assets: true, duplicateLegacy: true, selectionAll: true });
++  const calls = [
++    ['check_contrast', { auto_detect: true }],
++    ['get_colors', { include_swatches: false, include_used_colors: true }],
++    ['get_effects', { selection_only: true }],
++    ['get_groups', { depth: 3 }],
++    ['get_images', {}],
++    ['get_layers', { include_sublayers: true, include_items: true, coordinate_system: 'document' }],
++    ['get_overprint_info', {}],
++    ['get_path_items', { selection_only: true, coordinate_system: 'document' }],
++    ['get_selection', {}],
++    ['get_symbols', { coordinate_system: 'document' }],
++  ] as const;
++  const results = new Map<string, any>();
++  for (const [name, args] of calls) {
++    const result = await call(name, args as Record<string, unknown>);
++    assert.equal(result.error, undefined, `${name}: ${JSON.stringify(result)}`);
++    results.set(name, result);
++  }
++  const selectionRows = results.get('get_selection').items;
++  assert.deepEqual(selectionRows.slice(0, 3).map((row: { uuid: string | null }) => row.uuid), [
++    'native-id', legacy, null,
++  ]);
++  assert.equal(results.get('get_images').images.find((row: { type: string }) => row.type === 'linked').uuid, 'placed-id');
++  assert.equal(results.get('get_images').images.find((row: { type: string }) => row.type === 'embedded').uuid, 'raster-id');
++  assert.equal(results.get('get_symbols').instances[0].uuid, 'symbol-id');
++  assert.deepEqual(results.get('get_colors').meshGradient.meshItemUUIDs, [null]);
++  assert.ok(results.get('get_overprint_info').overprintCount > 0);
++  await assert.rejects(readFile(writes), { code: 'ENOENT' });
++});
++test('get_effects target lookup supports native and unique legacy IDs and rejects duplicate legacy IDs', async t => {
++  const { call, set, writes } = await fixture(t);
++  const native = await call('get_effects', { target: 'native-id' });
++  assert.equal(native.error, undefined, JSON.stringify(native));
++  assert.equal(native.items[0].uuid, 'native-id');
++  const old = await call('get_effects', { target: legacy });
++  assert.equal(old.error, undefined, JSON.stringify(old));
++  assert.equal(old.items[0].uuid, legacy);
++  const missing = await call('get_effects', { target: 'missing-target' });
++  assert.match(missing.error, /IDENTITY_UNAVAILABLE_OR_NOT_FOUND/);
++  await set({ duplicateLegacy: true });
++  const ambiguous = await call('get_effects', { target: legacy });
++  assert.match(ambiguous.error, /AMBIGUOUS_LEGACY_UUID/);
++  await assert.rejects(readFile(writes), { code: 'ENOENT' });
++});
+ test('reconstructs a clipped and nested tree across bounded pages without duplicate locations or objects', async t => {
+   const { call } = await fixture(t);
+   const args = { limit: 2, scan_limit: 4, coordinate_system: 'document', fields: ['uuid', 'name', 'clipped'] };
+diff --git a/tests/read-only-identity-hardening.test.ts b/tests/read-only-identity-hardening.test.ts
+new file mode 100644
+index 0000000..e0d5c07
+--- /dev/null
++++ b/tests/read-only-identity-hardening.test.ts
+@@ -0,0 +1,42 @@
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { test } from 'node:test';
++import { runInNewContext } from 'node:vm';
++const coordinator = readFileSync('src/executor/execution-coordinator.ts', 'utf8');
++
++const common = readFileSync(new URL('../src/illustrator/core/ie3jp/jsx/helpers/common.jsx', import.meta.url), 'utf8');
++const readers = [
++  'check-contrast', 'get-colors', 'get-effects', 'get-groups', 'get-images',
++  'get-layers', 'get-overprint-info', 'get-path-items', 'get-selection', 'get-symbols',
++];
++const legacy = '11111111-2222-4333-8444-555555555555';
++
++test('all ten audited read entrypoints use the non-writing identity helper', () => {
++  for (const tool of readers) {
++    const source = readFileSync(`src/illustrator/core/ie3jp/tools/read/${tool}.ts`, 'utf8');
++    assert.match(source, /readItemIdentity\(/, tool);
++    assert.doesNotMatch(source, /ensureUUID\(/, tool);
++  }
++});
++
++test('readItemIdentity prefers native ids and only reads legacy notes without writing', () => {
++  let noteWrites = 0;
++  const item = { uuid: 'native-1', get note() { return legacy; }, set note(_) { noteWrites++; } };
++  const result = runInNewContext(common + '\nJSON.stringify(readItemIdentity(item))', { item });
++  assert.deepEqual(JSON.parse(result), { uuid: 'native-1', identity_status: 'NATIVE' });
++  assert.equal(noteWrites, 0);
++  const old = { get uuid() { throw Error('not available'); }, note: legacy };
++  const oldResult = runInNewContext(common + '\nJSON.stringify(readItemIdentity(item))', { item: old });
++  assert.deepEqual(JSON.parse(oldResult), { uuid: legacy, identity_status: 'LEGACY' });
++  const missing = { get uuid() { return null; }, note: '' };
++  const missingResult = runInNewContext(common + '\nJSON.stringify(readItemIdentity(item))', { item: missing });
++  assert.deepEqual(JSON.parse(missingResult), { uuid: null, identity_status: 'UNAVAILABLE' });
++});
++
++test('the UNKNOWN read allowlist is limited to the ten audited tools', () => {
++  for (const name of readers) assert.match(coordinator, new RegExp(`"${name.replaceAll('-', '_')}"`), name);
++  for (const name of ['capture_preview', 'create_rectangle', 'switch_document']) {
++    assert.doesNotMatch(coordinator, new RegExp(`"${name}"`), name);
++  }
++  assert.match(coordinator, /tool === "find_objects" && isRecord\(input\) && input\.set_properties === undefined/);
++});

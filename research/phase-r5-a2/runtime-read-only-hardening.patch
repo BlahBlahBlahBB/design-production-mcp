@@ -1,0 +1,236 @@
+diff --git a/src/executor/execution-coordinator.ts b/src/executor/execution-coordinator.ts
+index 16ce716..9a06cad 100644
+--- a/src/executor/execution-coordinator.ts
++++ b/src/executor/execution-coordinator.ts
+@@ -16,6 +16,8 @@ const SAFE = new Set([
+   "illustrator_status", "observe_artwork", "get_artboards", "get_document_info", "list_documents",
+   "get_document_structure", "get_visual_appearance",
+   "get_typography_metrics", "get_text_frame_detail", "list_text_frames",
++  "check_contrast", "get_colors", "get_effects", "get_groups", "get_images",
++  "get_layers", "get_overprint_info", "get_path_items", "get_selection", "get_symbols",
+ ]);
+ function isVerifiedRead(tool: string, input: unknown): boolean {
+   return SAFE.has(tool) || (tool === "find_objects" && isRecord(input) && input.set_properties === undefined);
+diff --git a/src/illustrator/core/ie3jp/tools/read/check-contrast.ts b/src/illustrator/core/ie3jp/tools/read/check-contrast.ts
+index dfbe5a0..90e7460 100644
+--- a/src/illustrator/core/ie3jp/tools/read/check-contrast.ts
++++ b/src/illustrator/core/ie3jp/tools/read/check-contrast.ts
+@@ -29,7 +29,7 @@ if (preflight) {
+         try {
+           var b = item.geometricBounds;
+           var info = {
+-            uuid: ensureUUID(item),
++            uuid: (readItemIdentity(item).uuid),
+             name: item.name || "",
+             type: getItemType(item),
+             bounds: { left: b[0], top: b[1], right: b[2], bottom: b[3] },
+@@ -48,7 +48,7 @@ if (preflight) {
+         try {
+           var tb = tf.geometricBounds;
+           var tInfo = {
+-            uuid: ensureUUID(tf),
++            uuid: (readItemIdentity(tf).uuid),
+             name: tf.name || tf.contents.substring(0, 30),
+             type: "text",
+             bounds: { left: tb[0], top: tb[1], right: tb[2], bottom: tb[3] },
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-colors.ts b/src/illustrator/core/ie3jp/tools/read/get-colors.ts
+index 6f86228..afafd18 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-colors.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-colors.ts
+@@ -200,7 +200,7 @@ if (preflight) {
+ 
+       // メッシュアイテム検出 (document-wide)
+       for (var mi = 0; mi < doc.meshItems.length; mi++) {
+-        meshItems.push(ensureUUID(doc.meshItems[mi]));
++        meshItems.push((readItemIdentity(doc.meshItems[mi]).uuid));
+       }
+ 
+       // 特色使用箇所数を spots に追加
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-effects.ts b/src/illustrator/core/ie3jp/tools/read/get-effects.ts
+index 4fc94e5..eaffb02 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-effects.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-effects.ts
+@@ -40,7 +40,7 @@ if (preflight) {
+     }
+ 
+     function getEffectInfo(item, coordSys) {
+-      var uuid = ensureUUID(item);
++      var uuid = (readItemIdentity(item).uuid);
+       var zIdx = getZIndex(item);
+       var itemType = getItemType(item);
+       var abIndex = getArtboardIndexForItem(item);
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-groups.ts b/src/illustrator/core/ie3jp/tools/read/get-groups.ts
+index fdb34e9..6e06f3b 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-groups.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-groups.ts
+@@ -25,7 +25,7 @@ if (preflight) {
+       if (currentDepth >= maxDepth) { return children; }
+       for (var i = 0; i < container.pageItems.length; i++) {
+         var child = container.pageItems[i];
+-        var childUuid = ensureUUID(child);
++        var childUuid = (readItemIdentity(child).uuid);
+         var childType = getItemType(child);
+         var abIdx = getArtboardIndexForItem(child);
+         var abRect = getArtboardRectByIndex(abIdx);
+@@ -73,7 +73,7 @@ if (preflight) {
+     var groupSource = sourceLayer ? sourceLayer.groupItems : doc.groupItems;
+     for (var g = 0; g < groupSource.length; g++) {
+       var group = groupSource[g];
+-      var uuid = ensureUUID(group);
++      var uuid = (readItemIdentity(group).uuid);
+       var zIdx = getZIndex(group);
+       var abIndex = getArtboardIndexForItem(group);
+       var artboardRect = getArtboardRectByIndex(abIndex);
+@@ -105,7 +105,7 @@ if (preflight) {
+     var cpSource = sourceLayer ? sourceLayer.compoundPathItems : doc.compoundPathItems;
+     for (var c = 0; c < cpSource.length; c++) {
+       var cp = cpSource[c];
+-      var cpUuid = ensureUUID(cp);
++      var cpUuid = (readItemIdentity(cp).uuid);
+       var cpZIdx = getZIndex(cp);
+       var cpAbIndex = getArtboardIndexForItem(cp);
+       var cpAbRect = getArtboardRectByIndex(cpAbIndex);
+@@ -123,7 +123,7 @@ if (preflight) {
+       try {
+         for (var pi = 0; pi < cp.pathItems.length; pi++) {
+           var pathChild = cp.pathItems[pi];
+-          var pcUuid = ensureUUID(pathChild);
++          var pcUuid = (readItemIdentity(pathChild).uuid);
+           var pcAbIdx = getArtboardIndexForItem(pathChild);
+           var pcAbRect = getArtboardRectByIndex(pcAbIdx);
+           var pcBounds = getBounds(pathChild, coordSystem, pcAbRect);
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-images.ts b/src/illustrator/core/ie3jp/tools/read/get-images.ts
+index 446b43f..f5ce64f 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-images.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-images.ts
+@@ -30,7 +30,7 @@ if (preflight) {
+     // Linked images (PlacedItems)
+     for (var i = 0; i < doc.placedItems.length; i++) {
+       var item = doc.placedItems[i];
+-      var uuid = ensureUUID(item);
++      var uuid = (readItemIdentity(item).uuid);
+       var zIdx = getZIndex(item);
+       var abIndex = getArtboardIndexForItem(item);
+       var artboardRect = getArtboardRectByIndex(abIndex);
+@@ -89,7 +89,7 @@ if (preflight) {
+     // Embedded / raster images (RasterItems)
+     for (var j = 0; j < doc.rasterItems.length; j++) {
+       var rItem = doc.rasterItems[j];
+-      var rUuid = ensureUUID(rItem);
++      var rUuid = (readItemIdentity(rItem).uuid);
+       var rZIdx = getZIndex(rItem);
+       var rAbIndex = getArtboardIndexForItem(rItem);
+       var rArtboardRect = getArtboardRectByIndex(rAbIndex);
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-layers.ts b/src/illustrator/core/ie3jp/tools/read/get-layers.ts
+index 3a14719..fdc0199 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-layers.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-layers.ts
+@@ -39,7 +39,7 @@ if (preflight) {
+       for (var i = 0; i < layer.pageItems.length; i++) {
+         var item = layer.pageItems[i];
+         items.push({
+-          uuid: ensureUUID(item),
++          uuid: (readItemIdentity(item).uuid),
+           name: item.name || "",
+           type: getItemType(item),
+           bounds: getBounds(item, coordSystem, artboardRect)
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts b/src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts
+index 8a26435..2199365 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts
+@@ -21,7 +21,7 @@ if (preflight) {
+       try { strokeOP = pathItem.strokeOverprint; } catch(e) {}
+       if (!fillOP && !strokeOP) return;
+ 
+-      var uuid = ensureUUID(pathItem);
++      var uuid = (readItemIdentity(pathItem).uuid);
+       var objName = "";
+       try { objName = pathItem.name || ""; } catch(e) {}
+       var fillColorObj = null;
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-path-items.ts b/src/illustrator/core/ie3jp/tools/read/get-path-items.ts
+index f5000d2..4d7ca16 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-path-items.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-path-items.ts
+@@ -89,7 +89,7 @@ if (preflight) {
+       var artboardRect = getArtboardRectByIndex(abIndex);
+ 
+       var bounds = getBounds(item, coordSystem, artboardRect);
+-      var uuid = ensureUUID(item);
++      var uuid = (readItemIdentity(item).uuid);
+       var zIdx = getZIndex(item);
+ 
+       var info = {
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-selection.ts b/src/illustrator/core/ie3jp/tools/read/get-selection.ts
+index 291e160..e074088 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-selection.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-selection.ts
+@@ -25,7 +25,7 @@ if (preflight) {
+ 
+       for (var i = 0; i < sel.length; i++) {
+         var item = sel[i];
+-        var uuid = ensureUUID(item);
++        var uuid = (readItemIdentity(item).uuid);
+         var zIdx = getZIndex(item);
+         var itemType = getItemType(item);
+ 
+diff --git a/src/illustrator/core/ie3jp/tools/read/get-symbols.ts b/src/illustrator/core/ie3jp/tools/read/get-symbols.ts
+index 83765fe..fc71592 100644
+--- a/src/illustrator/core/ie3jp/tools/read/get-symbols.ts
++++ b/src/illustrator/core/ie3jp/tools/read/get-symbols.ts
+@@ -48,7 +48,7 @@ if (preflight) {
+     var instances = [];
+     for (var k = 0; k < doc.symbolItems.length; k++) {
+       var sItem = doc.symbolItems[k];
+-      var uuid = ensureUUID(sItem);
++      var uuid = (readItemIdentity(sItem).uuid);
+       var zIdx = getZIndex(sItem);
+       var abIndex = getArtboardIndexForItem(sItem);
+       var artboardRect = getArtboardRectByIndex(abIndex);
+diff --git a/tests/read-only-identity-hardening.test.ts b/tests/read-only-identity-hardening.test.ts
+new file mode 100644
+index 0000000..e0d5c07
+--- /dev/null
++++ b/tests/read-only-identity-hardening.test.ts
+@@ -0,0 +1,42 @@
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { test } from 'node:test';
++import { runInNewContext } from 'node:vm';
++const coordinator = readFileSync('src/executor/execution-coordinator.ts', 'utf8');
++
++const common = readFileSync(new URL('../src/illustrator/core/ie3jp/jsx/helpers/common.jsx', import.meta.url), 'utf8');
++const readers = [
++  'check-contrast', 'get-colors', 'get-effects', 'get-groups', 'get-images',
++  'get-layers', 'get-overprint-info', 'get-path-items', 'get-selection', 'get-symbols',
++];
++const legacy = '11111111-2222-4333-8444-555555555555';
++
++test('all ten audited read entrypoints use the non-writing identity helper', () => {
++  for (const tool of readers) {
++    const source = readFileSync(`src/illustrator/core/ie3jp/tools/read/${tool}.ts`, 'utf8');
++    assert.match(source, /readItemIdentity\(/, tool);
++    assert.doesNotMatch(source, /ensureUUID\(/, tool);
++  }
++});
++
++test('readItemIdentity prefers native ids and only reads legacy notes without writing', () => {
++  let noteWrites = 0;
++  const item = { uuid: 'native-1', get note() { return legacy; }, set note(_) { noteWrites++; } };
++  const result = runInNewContext(common + '\nJSON.stringify(readItemIdentity(item))', { item });
++  assert.deepEqual(JSON.parse(result), { uuid: 'native-1', identity_status: 'NATIVE' });
++  assert.equal(noteWrites, 0);
++  const old = { get uuid() { throw Error('not available'); }, note: legacy };
++  const oldResult = runInNewContext(common + '\nJSON.stringify(readItemIdentity(item))', { item: old });
++  assert.deepEqual(JSON.parse(oldResult), { uuid: legacy, identity_status: 'LEGACY' });
++  const missing = { get uuid() { return null; }, note: '' };
++  const missingResult = runInNewContext(common + '\nJSON.stringify(readItemIdentity(item))', { item: missing });
++  assert.deepEqual(JSON.parse(missingResult), { uuid: null, identity_status: 'UNAVAILABLE' });
++});
++
++test('the UNKNOWN read allowlist is limited to the ten audited tools', () => {
++  for (const name of readers) assert.match(coordinator, new RegExp(`"${name.replaceAll('-', '_')}"`), name);
++  for (const name of ['capture_preview', 'create_rectangle', 'switch_document']) {
++    assert.doesNotMatch(coordinator, new RegExp(`"${name}"`), name);
++  }
++  assert.match(coordinator, /tool === "find_objects" && isRecord\(input\) && input\.set_properties === undefined/);
++});

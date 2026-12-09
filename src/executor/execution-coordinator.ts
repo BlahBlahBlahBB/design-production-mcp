@@ -16,6 +16,8 @@ const SAFE = new Set([
   "illustrator_status", "observe_artwork", "get_artboards", "get_document_info", "list_documents",
   "get_document_structure", "get_visual_appearance",
   "get_typography_metrics", "get_text_frame_detail", "list_text_frames",
+  "check_contrast", "get_colors", "get_effects", "get_groups", "get_images",
+  "get_layers", "get_overprint_info", "get_path_items", "get_selection", "get_symbols",
 ]);
 function isVerifiedRead(tool: string, input: unknown): boolean {
   return SAFE.has(tool) || (tool === "find_objects" && isRecord(input) && input.set_properties === undefined);

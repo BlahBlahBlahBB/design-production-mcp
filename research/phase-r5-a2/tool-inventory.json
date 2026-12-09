@@ -1,0 +1,393 @@
+{
+  "count": 97,
+  "tools": [
+    {
+      "name": "align_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "apply_graphic_style",
+      "schema_changed": false
+    },
+    {
+      "name": "apply_text_style",
+      "schema_changed": false
+    },
+    {
+      "name": "assign_color_profile",
+      "schema_changed": false
+    },
+    {
+      "name": "auto_fit_text",
+      "schema_changed": false
+    },
+    {
+      "name": "capture_preview",
+      "schema_changed": false
+    },
+    {
+      "name": "check_contrast",
+      "schema_changed": false
+    },
+    {
+      "name": "check_text_consistency",
+      "schema_changed": false
+    },
+    {
+      "name": "close_document",
+      "schema_changed": false
+    },
+    {
+      "name": "convert_coordinate",
+      "schema_changed": false
+    },
+    {
+      "name": "convert_to_outlines",
+      "schema_changed": false
+    },
+    {
+      "name": "create_crop_marks",
+      "schema_changed": false
+    },
+    {
+      "name": "create_document",
+      "schema_changed": false
+    },
+    {
+      "name": "create_ellipse",
+      "schema_changed": false
+    },
+    {
+      "name": "create_gradient",
+      "schema_changed": false
+    },
+    {
+      "name": "create_line",
+      "schema_changed": false
+    },
+    {
+      "name": "create_path",
+      "schema_changed": false
+    },
+    {
+      "name": "create_path_text",
+      "schema_changed": false
+    },
+    {
+      "name": "create_rectangle",
+      "schema_changed": false
+    },
+    {
+      "name": "create_text_frame",
+      "schema_changed": false
+    },
+    {
+      "name": "create_work_copy",
+      "schema_changed": false
+    },
+    {
+      "name": "delete_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "dpm_save_work_copy",
+      "schema_changed": false
+    },
+    {
+      "name": "duplicate_active_artboard",
+      "schema_changed": false
+    },
+    {
+      "name": "duplicate_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "expand_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "export",
+      "schema_changed": false
+    },
+    {
+      "name": "export_pdf",
+      "schema_changed": false
+    },
+    {
+      "name": "extract_design_tokens",
+      "schema_changed": false
+    },
+    {
+      "name": "find_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "fit_artboard_to_selection",
+      "schema_changed": false
+    },
+    {
+      "name": "generate_template_variants",
+      "schema_changed": false
+    },
+    {
+      "name": "get_artboards",
+      "schema_changed": false
+    },
+    {
+      "name": "get_colors",
+      "schema_changed": false
+    },
+    {
+      "name": "get_document_info",
+      "schema_changed": false
+    },
+    {
+      "name": "get_document_structure",
+      "schema_changed": false
+    },
+    {
+      "name": "get_effects",
+      "schema_changed": false
+    },
+    {
+      "name": "get_groups",
+      "schema_changed": false
+    },
+    {
+      "name": "get_guidelines",
+      "schema_changed": false
+    },
+    {
+      "name": "get_images",
+      "schema_changed": false
+    },
+    {
+      "name": "get_layers",
+      "schema_changed": false
+    },
+    {
+      "name": "get_overprint_info",
+      "schema_changed": false
+    },
+    {
+      "name": "get_path_items",
+      "schema_changed": false
+    },
+    {
+      "name": "get_selection",
+      "schema_changed": false
+    },
+    {
+      "name": "get_separation_info",
+      "schema_changed": false
+    },
+    {
+      "name": "get_symbols",
+      "schema_changed": false
+    },
+    {
+      "name": "get_text_frame_detail",
+      "schema_changed": false
+    },
+    {
+      "name": "get_typography_metrics",
+      "schema_changed": false
+    },
+    {
+      "name": "get_visual_appearance",
+      "schema_changed": false
+    },
+    {
+      "name": "group_object_sets",
+      "schema_changed": false
+    },
+    {
+      "name": "group_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "illustrator_status",
+      "schema_changed": false
+    },
+    {
+      "name": "image_trace_selection",
+      "schema_changed": false
+    },
+    {
+      "name": "import_svg_as_editable",
+      "schema_changed": false
+    },
+    {
+      "name": "layout_vertical_flow",
+      "schema_changed": false
+    },
+    {
+      "name": "list_documents",
+      "schema_changed": false
+    },
+    {
+      "name": "list_fonts",
+      "schema_changed": false
+    },
+    {
+      "name": "list_graphic_styles",
+      "schema_changed": false
+    },
+    {
+      "name": "list_text_frames",
+      "schema_changed": false
+    },
+    {
+      "name": "list_text_styles",
+      "schema_changed": false
+    },
+    {
+      "name": "manage_artboards",
+      "schema_changed": false
+    },
+    {
+      "name": "manage_datasets",
+      "schema_changed": false
+    },
+    {
+      "name": "manage_layers",
+      "schema_changed": false
+    },
+    {
+      "name": "manage_linked_images",
+      "schema_changed": false
+    },
+    {
+      "name": "manage_swatches",
+      "schema_changed": false
+    },
+    {
+      "name": "modify_object",
+      "schema_changed": false
+    },
+    {
+      "name": "modify_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "move_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "move_to_layer",
+      "schema_changed": false
+    },
+    {
+      "name": "observe_artwork",
+      "schema_changed": false
+    },
+    {
+      "name": "open_document",
+      "schema_changed": false
+    },
+    {
+      "name": "pathfinder_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "place_color_chips",
+      "schema_changed": false
+    },
+    {
+      "name": "place_image",
+      "schema_changed": false
+    },
+    {
+      "name": "place_images",
+      "schema_changed": false
+    },
+    {
+      "name": "place_style_guide",
+      "schema_changed": false
+    },
+    {
+      "name": "place_symbol",
+      "schema_changed": false
+    },
+    {
+      "name": "preflight_check",
+      "schema_changed": false
+    },
+    {
+      "name": "reconcile_work_copy",
+      "schema_changed": false
+    },
+    {
+      "name": "rename_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "repeat_layout",
+      "schema_changed": false
+    },
+    {
+      "name": "replace_color",
+      "schema_changed": false
+    },
+    {
+      "name": "replace_formatted_text",
+      "schema_changed": false
+    },
+    {
+      "name": "replace_item",
+      "schema_changed": false
+    },
+    {
+      "name": "resize_for_variation",
+      "schema_changed": false
+    },
+    {
+      "name": "rotate_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "save_document",
+      "schema_changed": false
+    },
+    {
+      "name": "scale_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "select_objects",
+      "schema_changed": false
+    },
+    {
+      "name": "set_appearance",
+      "schema_changed": false
+    },
+    {
+      "name": "set_illustrator_version",
+      "schema_changed": false
+    },
+    {
+      "name": "set_typography",
+      "schema_changed": false
+    },
+    {
+      "name": "set_workflow",
+      "schema_changed": false
+    },
+    {
+      "name": "set_z_order",
+      "schema_changed": false
+    },
+    {
+      "name": "switch_document",
+      "schema_changed": false
+    },
+    {
+      "name": "undo",
+      "schema_changed": false
+    },
+    {
+      "name": "ungroup_objects",
+      "schema_changed": false
+    }
+  ]
+}
