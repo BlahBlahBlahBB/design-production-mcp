@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { documentWriteTargetSchema } from '../document-identity.js';
 import { coordinateSystemSchema } from '../session.js';
 import { executeToolJsx } from '../tool-executor.js';
 import { colorSchema, strokeSchema, COLOR_HELPERS_JSX, WRITE_ANNOTATIONS } from './shared.js';
@@ -16,7 +17,7 @@ if (preflight) {
 } else {
   try {
     var params = readParamsFile(PARAMS_PATH);
-    var doc = app.activeDocument;
+    var doc = typeof __dpmBoundDocument !== "undefined" && __dpmBoundDocument ? __dpmBoundDocument : app.activeDocument;
     var coordSystem = params.coordinate_system || "artboard-web";
     ${COLOR_HELPERS_JSX}
 
@@ -26,7 +27,7 @@ if (preflight) {
     var h = params.height;
     var cornerRadius = params.corner_radius || 0;
 
-    var abRect = (coordSystem === "artboard-web") ? getActiveArtboardRect() : null;
+    var abRect = (coordSystem === "artboard-web") ? getActiveArtboardRect(doc) : null;
     var pos = webToAiPoint(inputX, inputY, coordSystem, abRect);
     var left = pos[0];
     var top = pos[1];
@@ -72,6 +73,7 @@ export function register(server: McpServer): void {
         layer_name: z.string().optional().describe('Target layer name'),
         name: z.string().optional().describe('Object name'),
         coordinate_system: coordinateSystemSchema,
+        document_target: documentWriteTargetSchema.optional(),
       },
       annotations: WRITE_ANNOTATIONS,
     },

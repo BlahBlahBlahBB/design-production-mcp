@@ -1,3 +1,4 @@
+import { currentDocumentBinding, documentRuntimeKey, DOCUMENT_IDENTITY_JSX } from '../tools/document-identity.js';
 import type { ExecFileException } from 'child_process';
 import * as fs from 'fs/promises';
 import { existsSync } from 'fs';
@@ -161,6 +162,24 @@ export interface JsxResult {
  */
 async function buildJsx(toolScript: string, d: Dispatch, paramsPath: string, resultPath: string): Promise<string> {
   const helpers = await getHelpers();
+  const binding = currentDocumentBinding();
+  const targetLiteral = binding && JSON.stringify(binding.target).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const scopedScript = binding ? `
+${DOCUMENT_IDENTITY_JSX}
+var __dpmDocumentStart=(new Date()).getTime();
+var __dpmDocumentCheck=dpmActiveDocumentCheck(${targetLiteral},${JSON.stringify(documentRuntimeKey)});
+if (__dpmDocumentCheck.error) {
+  __dpmPreflight=__dpmDocumentCheck;
+  writeResultFile(RESULT_PATH,__dpmDocumentCheck);
+} else {
+  __dpmBoundDocument=__dpmDocumentCheck.doc;
+  __dpmDocumentProof={
+    scope:${JSON.stringify(binding.target.document_token ? "OPEN_INSTANCE" : "VERIFIED_PATH")},
+    validated_in_native_stage:true,elapsed_ms:(new Date()).getTime()-__dpmDocumentStart
+  };
+  ${toolScript}
+}
+` : toolScript;
   return `(function() {
 ${helpers}
 ${publishJsx(d)}
@@ -169,12 +188,17 @@ var RESULT_PATH = ${JSON.stringify(resultPath)};
 var __dpmResult;
 var __dpmPreflight;
 var __dpmWrites = 0;
+var __dpmDocumentProof;
+var __dpmBoundDocument;
 function __dpmCaptureResult(value) {
   __dpmWrites++;
+  if (__dpmDocumentProof && value && typeof value === "object" && !(value instanceof Array) && !value.error) {
+    value.document_target_check=__dpmDocumentProof;
+  }
   __dpmResult = { encoded: jsonStringify(value), type: value === __dpmPreflight ? "preflight" : "returned" };
 }
 (function() {
-${toolScript}
+${scopedScript}
 })();
 if (__dpmWrites !== 1) throw new Error("DPM_EXPECTED_ONE_FINAL_RESULT");
 __dpmPublish(__dpmResult.type, __dpmResult.encoded);
@@ -228,6 +252,8 @@ function structuredResultError(result: JsxResult): Error {
 async function executeJsxRaw(
   jsxCode: string, params: unknown, timeout: number, activate: boolean, business: boolean,
 ): Promise<JsxResult> {
+  const binding = currentDocumentBinding();
+  if (binding?.rejected) throw new Error(binding.rejected);
   const transport = getTransport();
   const result = await executeNative(async dispatch => {
     const files = dispatchFiles(dispatch.directory, transport);
@@ -246,7 +272,13 @@ async function executeJsxRaw(
     throw new Error('JSX terminated without a verified result file.');
   }
   const value = result.envelope.payload as JsxResult;
-  if (value.error) throw structuredResultError(value);
+  if (value.error) {
+    const error = structuredResultError(value);
+    if (binding && result.envelope.type === 'preflight' && typeof value.code === 'string' && value.code.startsWith('DPM_DOCUMENT_')) {
+      binding.rejected = error.message;
+    }
+    throw error;
+  }
   return result.beforeExit && !Array.isArray(value) ? { ...value, transport_result_file_completion: true } : value;
 }
 

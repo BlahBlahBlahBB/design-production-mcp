@@ -61,11 +61,11 @@ vm.runInNewContext(code, { File });
 const sdkOutput = { ok: true, value: 1 };
 function quote(t: string) { return { content: [{ type: "text" as const, text: t }] }; }
 
-test("registers 95 unique public tools without invoking the native bridge", async t => {
+test("registers 97 unique public tools without invoking the native bridge", async t => {
   const { client } = await connect(t);
   const list = (await client.listTools()).tools;
-  assert.equal(list.length, 95);
-  assert.equal(new Set(list.map(x => x.name)).size, 95);
+  assert.equal(list.length, 97);
+  assert.equal(new Set(list.map(x => x.name)).size, 97);
 });
 
 test("same SDK session and request ID cannot dispatch the same tool twice", async t => {

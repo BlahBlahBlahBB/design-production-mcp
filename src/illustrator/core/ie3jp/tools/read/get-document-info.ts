@@ -7,6 +7,7 @@ import {
   resolveCoordinateSystem,
   detectWorkflow,
 } from '../session.js';
+import { DOCUMENT_METADATA_JSX } from '../document-identity.js';
 import { READ_ANNOTATIONS } from '../modify/shared.js';
 /**
  * get_document_info — ドキュメントの基本情報取得
@@ -15,6 +16,7 @@ import { READ_ANNOTATIONS } from '../modify/shared.js';
  * 注意: Document.colorProfileName はリファレンスに記載がないが実際は動作する。
  */
 const jsxCode = `
+${DOCUMENT_METADATA_JSX}
 var preflight = preflightChecks();
 if (preflight) {
   writeResultFile(RESULT_PATH, preflight);
@@ -26,26 +28,14 @@ if (preflight) {
 
     // ファイル名・パス
     var fileName = doc.name;
-    var filePath = "";
-    try {
-      filePath = doc.fullName.fsName;
-    } catch (e) {
-      // 未保存ドキュメントの場合 fullName がエラーになる
-      filePath = "";
-    }
+    var filePath = dpmRawDocumentPath(doc);
 
     // ドキュメントサイズ（pt）
     var docWidth = doc.width;
     var docHeight = doc.height;
 
     // カラーモード
-    var colorSpace = doc.documentColorSpace;
-    var colorMode = "unknown";
-    if (colorSpace === DocumentColorSpace.CMYK) {
-      colorMode = "CMYK";
-    } else if (colorSpace === DocumentColorSpace.RGB) {
-      colorMode = "RGB";
-    }
+    var colorMode = dpmDocumentColor(doc) || "unknown";
 
     // カラープロファイル
     var colorProfile = "";

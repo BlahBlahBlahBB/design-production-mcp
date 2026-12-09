@@ -13,7 +13,7 @@ export type RecordValue = Record<string, unknown>;
 export const isRecord = (v: unknown): v is RecordValue => !!v && typeof v === "object" && !Array.isArray(v);
 export const isId = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
 const SAFE = new Set([
-  "illustrator_status", "observe_artwork", "get_artboards", "get_document_info",
+  "illustrator_status", "observe_artwork", "get_artboards", "get_document_info", "list_documents",
   "get_document_structure", "get_visual_appearance",
   "get_typography_metrics", "get_text_frame_detail", "list_text_frames",
 ]);

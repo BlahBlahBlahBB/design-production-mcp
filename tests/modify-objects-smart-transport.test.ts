@@ -35,7 +35,7 @@ test('public modify_objects schema and tool count remain unchanged', () => {
     'name', 'hidden', 'locked', 'contents', 'font_name', 'font_size',
   ]);
   const registered = (createDesignProductionMcpServer() as unknown as { _registeredTools: Record<string, unknown> })._registeredTools;
-  assert.equal(Object.keys(registered).length, 95);
+  assert.equal(Object.keys(registered).length, 97);
   assert.ok(registered.modify_objects);
 });
 

@@ -27,7 +27,7 @@ test('layout_vertical_flow is registered exactly once, preserves its tool surfac
   const registered = (createDesignProductionMcpServer() as unknown as { _registeredTools: Record<string, unknown> })._registeredTools;
   assert.ok(registered.layout_vertical_flow);
   assert.equal(Object.keys(registered).filter((name) => name === 'layout_vertical_flow').length, 1);
-  assert.equal(Object.keys(registered).length, 95);
+  assert.equal(Object.keys(registered).length, 97);
   assert.deepEqual(Object.keys(layoutVerticalFlowSchema.shape), ['item_uuids']);
   assert.equal(layoutVerticalFlowSchema.safeParse({ item_uuids: ['first'] }).success, true);
 });

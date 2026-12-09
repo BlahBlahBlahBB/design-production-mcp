@@ -337,8 +337,8 @@ function getBounds(item, coordSystem, artboardRect, bounds) {
 
 // --- アートボード関連 ---
 
-function getActiveArtboardRect() {
-  var doc = app.activeDocument;
+function getActiveArtboardRect(pinnedDocument) {
+  var doc = pinnedDocument || app.activeDocument;
   var abIdx = doc.artboards.getActiveArtboardIndex();
   return doc.artboards[abIdx].artboardRect;
 }
