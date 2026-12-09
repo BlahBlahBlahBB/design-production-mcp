@@ -186,28 +186,48 @@ function readItemIdentity(item) {
 }
 
 // Resolves known IDs without writing and rejects ambiguous legacy notes.
-function makeReadIdentityLookup(doc, scanLimit) {
-  var index = null;
-  return function(uuid) {
-    try {
-      var item = doc.getPageItemFromUuid && doc.getPageItemFromUuid(uuid);
-      if (item && _getNativeUUID(item) === uuid) return { item:item };
-    } catch (_) {}
-    if (index === null) {
-      var items = doc.pageItems;
-      if (scanLimit && items.length > scanLimit) return {code:"UUID_LOOKUP_BUDGET_EXCEEDED"};
-      var nativeIds={}, legacyIds={};
-      for (var i=0; i<items.length; i++) {
-        var p=items[i], nativeId=_getNativeUUID(p), id="";
-        if (nativeId) nativeIds["$"+nativeId]=p;
-        try { id=extractUUIDFromNote(p.note || ""); } catch (_) {}
-        if (id) legacyIds["$"+id]=legacyIds["$"+id] === undefined ? p : false;
-      }
-      index={nativeIds:nativeIds,legacyIds:legacyIds};
+function makeReadIdentityLookup(doc, scanLimit, stats) {
+  var index = null, indexError = null;
+  function buildIndex() {
+    var items = doc.pageItems, length = items.length;
+    if (scanLimit && length > scanLimit) {
+      indexError = "UUID_LOOKUP_BUDGET_EXCEEDED";
+      return;
     }
+    var nativeIds={}, legacyIds={};
+    for (var i=0; i<length; i++) {
+      if (stats) stats.fallback_objects_inspected++;
+      var p=items[i], nativeId=_getNativeUUID(p), id="";
+      if (nativeId) nativeIds["$"+nativeId]=p;
+      try { id=extractUUIDFromNote(p.note || ""); } catch (_) {}
+      if (id) legacyIds["$"+id]=legacyIds["$"+id] === undefined ? p : false;
+    }
+    index={nativeIds:nativeIds,legacyIds:legacyIds};
+  }
+  function fromIndex(uuid) {
+    if (index === null && !indexError) {
+      try { buildIndex(); }
+      catch (e) {
+        if (!stats) throw e;
+        indexError = "UUID_LOOKUP_UNAVAILABLE";
+      }
+    }
+    if (indexError) return {code:indexError};
     var found=index.nativeIds["$"+uuid] || index.legacyIds["$"+uuid];
     return found ? {item:found} : {code:found === false ? "AMBIGUOUS_LEGACY_UUID" : "IDENTITY_UNAVAILABLE_OR_NOT_FOUND"};
-  };
+  }
+  function lookup(uuid) {
+    try {
+      if (doc.getPageItemFromUuid) {
+        if (stats) stats.native_lookup_count++;
+        var item = doc.getPageItemFromUuid(uuid);
+        if (item && _getNativeUUID(item) === uuid) return { item:item, identity:{uuid:uuid,identity_status:"NATIVE"} };
+      }
+    } catch (_) {}
+    return fromIndex(uuid);
+  }
+  lookup.fromIndex=fromIndex;
+  return lookup;
 }
 
 function _writeLegacyNoteUUID(pageItem, oldNote) {
@@ -370,8 +390,8 @@ function _getArtboardRects() {
 }
 
 // アイテムがどのアートボードに属するか判定（中心座標ベース）
-function getArtboardIndexForItem(item, bounds) {
-  var rects = _getArtboardRects();
+function getArtboardIndexForItem(item, bounds, artboardRects) {
+  var rects = artboardRects || _getArtboardRects();
   var b = bounds || item.geometricBounds;
   var cx = (b[0] + b[2]) / 2;
   var cy = (b[1] + b[3]) / 2;

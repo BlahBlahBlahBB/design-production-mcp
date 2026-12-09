@@ -4,6 +4,11 @@ import { executeToolJsx } from '../tool-executor.js';
 import { coordinateSystemSchema } from '../session.js';
 import { READ_ANNOTATIONS } from '../modify/shared.js';
 import { executeReadPage, hasPageOptions, pageFields, READ_PAGE_JSX, READ_TREE_JSX } from './read-page.js';
+import { documentWriteTargetSchema } from '../document-identity.js';
+import { batchBoundsFields, isBatchBoundsInput } from '../geometry.js';
+import { BATCH_BOUNDS_JSX, validateBatchBoundsOptions } from './batch-bounds.js';
+
+const MAX_BATCH_BOUNDS_TEXT_BYTES = 512 * 1024;
 
 export const documentStructureJsx = `
 ${READ_PAGE_JSX}
@@ -155,11 +160,24 @@ export function register(server: McpServer): void {
       coordinate_system: coordinateSystemSchema,
       ...pageFields,
       uuids: z.array(z.string().min(1)).min(1).max(500).optional().describe('Read only these objects, without descendants.'),
-      fields: z.array(z.enum(['uuid', 'name', 'type', 'zIndex', 'bounds', 'visible', 'locked', 'clipped'])).min(1).optional()
-        .describe('Object fields in the bounded row response. Structural locators and group child state are retained.'),
+      fields: z.array(z.enum(['uuid', 'name', 'type', 'zIndex', 'bounds', 'visible', 'locked', 'clipped', ...batchBoundsFields])).min(1).optional()
+        .describe('Object fields in the bounded row response. Selecting geometric_bounds or visible_bounds opts into batch bounds: 1–100 UUIDs (each at most 128 characters), optional uuid/type and scan_limit, no tree filters or paging.'),
+      document_target: documentWriteTargetSchema.optional().describe('Active-document constraint for batch bounds only. Use a token or exact path from list_documents.'),
     },
     annotations: READ_ANNOTATIONS,
-  }, async (params) => hasPageOptions(params) || params.uuids || params.fields
-    ? executeReadPage('get_document_structure', documentStructureJsx, params, true)
-    : executeToolJsx(documentStructureJsx, params, { resolveCoordinate: true }));
+  }, async (params) => {
+    if (isBatchBoundsInput(params)) {
+      const issue = validateBatchBoundsOptions(params);
+      if (issue) return { isError: true, content: [{ type: 'text', text: issue }] };
+      const { uuids, fields, scan_limit, coordinate_system } = params;
+      const result = await executeToolJsx(BATCH_BOUNDS_JSX, { uuids, fields, scan_limit, coordinate_system }, { resolveCoordinate: true });
+      if (Buffer.byteLength(result.content[0].text, 'utf8') > MAX_BATCH_BOUNDS_TEXT_BYTES) {
+        return { isError: true, content: [{ type: 'text', text: 'DPM_BATCH_BOUNDS_RESPONSE_LIMIT: Response exceeds 512 KiB. Split the UUIDs into smaller batches.' }] };
+      }
+      return result;
+    }
+    return hasPageOptions(params) || params.uuids || params.fields
+      ? executeReadPage('get_document_structure', documentStructureJsx, params, true)
+      : executeToolJsx(documentStructureJsx, params, { resolveCoordinate: true });
+  });
 }

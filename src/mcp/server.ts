@@ -5,6 +5,7 @@ import { LocalIllustratorBridge } from "../executor/local-illustrator-bridge.js"
 import {
   documentTargetMeta, documentTargetTools, documentWriteTargetSchema, withDocumentBinding,
 } from "../illustrator/core/ie3jp/tools/document-identity.js";
+import { isBatchBoundsInput } from "../illustrator/core/ie3jp/tools/geometry.js";
 import { registerAlexanderTools } from "../illustrator/core/alexander-tools.js";
 import { registerCreoldTools } from "../illustrator/core/creold-tools.js";
 import { registerAllTools as registerIe3jpCoreTools } from "../illustrator/core/ie3jp/tools/registry.js";
@@ -43,7 +44,7 @@ export function createDesignProductionMcpServer(
       if (argumentTarget === undefined && metadataTarget === undefined) {
         result = await invoke();
       } else {
-        if (!(documentTargetTools as readonly string[]).includes(name)) {
+        if (!(documentTargetTools as readonly string[]).includes(name) && !(name === "get_document_structure" && isBatchBoundsInput(input))) {
           return targetRejected("DPM_DOCUMENT_BINDING_UNSUPPORTED", "This tool has no audited document target constraint.");
         }
         if (argumentTarget !== undefined && metadataTarget !== undefined) {

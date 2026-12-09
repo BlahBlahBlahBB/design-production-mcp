@@ -25,3 +25,11 @@ function dpmBoundsMatch(first, second, tolerance) {
     Math.abs(first.right-second.right) <= limit && Math.abs(first.bottom-second.bottom) <= limit;
 }
 `;
+
+export const batchBoundsFields = ['geometric_bounds', 'visible_bounds'] as const;
+
+export function isBatchBoundsInput(input: unknown): boolean {
+  if (!input || typeof input !== 'object' || !('fields' in input)) return false;
+  const { fields } = input;
+  return Array.isArray(fields) && batchBoundsFields.some(field => fields.includes(field));
+}
