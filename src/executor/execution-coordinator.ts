@@ -12,7 +12,13 @@ export type Outcome = "SUCCESS" | "FAILED" | "PARTIAL" | "UNKNOWN";
 export type RecordValue = Record<string, unknown>;
 export const isRecord = (v: unknown): v is RecordValue => !!v && typeof v === "object" && !Array.isArray(v);
 export const isId = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
-const SAFE = new Set(["illustrator_status", "observe_artwork", "get_artboards", "get_document_info"]);
+const SAFE = new Set([
+  "illustrator_status", "observe_artwork", "get_artboards", "get_document_info",
+  "get_document_structure", "get_visual_appearance",
+]);
+function isVerifiedRead(tool: string, input: unknown): boolean {
+  return SAFE.has(tool) || (tool === "find_objects" && isRecord(input) && input.set_properties === undefined);
+}
 const RECOVERY = "Do not retry the previous write. Inspect the original document or outputs without editing. After the original Runtime, native runner and Illustrator have stopped, run node dist/src/executor/recover-execution.js --execution-id <id> --document-reviewed with the original Runtime state directory.";
 
 interface Pending {
@@ -154,7 +160,7 @@ export async function coordinateCall(
   reportLate: CallState["reportLate"] = () => undefined,
 ): Promise<CallToolResult> {
   if (signal.aborted) return executionError("DPM_EXECUTION_CANCELLED");
-  if (SAFE.has(tool)) {
+  if (isVerifiedRead(tool, input)) {
     if (tool !== "illustrator_status") return invoke();
     let pending: Pending | null = null;
     let available = true;

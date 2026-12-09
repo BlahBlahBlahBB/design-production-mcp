@@ -3,116 +3,163 @@ import { z } from 'zod';
 import { executeToolJsx } from '../tool-executor.js';
 import { coordinateSystemSchema } from '../session.js';
 import { READ_ANNOTATIONS } from '../modify/shared.js';
-/**
- * get_document_structure — レイヤー・グループ・オブジェクトのツリー構造取得
- * @see https://ai-scripting.docsforadobe.dev/jsobjref/Document/ — layers
- * @see https://ai-scripting.docsforadobe.dev/jsobjref/Layer/ — pageItems, layers (sublayers)
- * @see https://ai-scripting.docsforadobe.dev/jsobjref/PageItem/ — typename, name, geometricBounds
- */
-const jsxCode = `
+import { executeReadPage, hasPageOptions, pageFields, READ_PAGE_JSX, READ_TREE_JSX } from './read-page.js';
+
+export const documentStructureJsx = `
+${READ_PAGE_JSX}
+${READ_TREE_JSX}
 var preflight = preflightChecks();
-if (preflight) {
-  writeResultFile(RESULT_PATH, preflight);
-} else {
-  try {
-    var params = readParamsFile(PARAMS_PATH);
-    var maxDepth = (params.depth !== undefined) ? params.depth : 999;
-    var filterArtboard = (params.artboard_index !== undefined) ? params.artboard_index : -1;
-    var coordSystem = params.coordinate_system || "artboard-web";
-    var doc = app.activeDocument;
+if (preflight) writeResultFile(RESULT_PATH, preflight);
+else try {
+  var params = readParamsFile(PARAMS_PATH), doc = app.activeDocument;
+  var maxDepth = params.depth !== undefined ? params.depth : 999;
+  var filterArtboard = params.artboard_index !== undefined ? params.artboard_index : -1;
+  var coord = params.coordinate_system || "artboard-web";
+  var unread=[], failures=0, count=0, traversed=0, depthLimited=false;
 
-    function shouldIncludeItem(item) {
-      if (filterArtboard < 0) { return true; }
-      var abIdx = getArtboardIndexForItem(item);
-      return abIdx === filterArtboard;
-    }
-
-    function traverseItems(container, currentDepth) {
-      var children = [];
-      if (currentDepth >= maxDepth) { return children; }
-      for (var i = 0; i < container.pageItems.length; i++) {
-        var item = container.pageItems[i];
-        if (!shouldIncludeItem(item)) { continue; }
-        var itemType = getItemType(item);
-        var abRect = getArtboardRectByIndex(getArtboardIndexForItem(item));
-        var child = {
-          uuid: ensureUUID(item),
-          name: "",
-          type: itemType,
-          zIndex: getZIndex(item),
-          bounds: getBounds(item, coordSystem, abRect)
-        };
-        try { child.name = item.name || ""; } catch (e) {}
-        if (itemType === "group") {
-          try {
-            child.children = traverseItems(item, currentDepth + 1);
-          } catch (e) {
-            child.children = [];
-          }
-        }
-        children.push(child);
-      }
-      return children;
-    }
-
-    function traverseLayer(layer, currentDepth) {
-      var info = {
-        name: layer.name,
-        visible: layer.visible,
-        locked: layer.locked,
-        zIndex: 0,
-        children: []
-      };
-      try { info.zIndex = layer.zOrderPosition; } catch (e) {}
-
-      if (currentDepth < maxDepth) {
-        info.children = traverseItems(layer, currentDepth);
-
-        // Include sublayers as nested layers
-        for (var s = 0; s < layer.layers.length; s++) {
-          info.children.push(traverseLayer(layer.layers[s], currentDepth + 1));
-        }
-      }
-
-      return info;
-    }
-
-    var layers = [];
-    for (var i = 0; i < doc.layers.length; i++) {
-      layers.push(traverseLayer(doc.layers[i], 0));
-    }
-
-    writeResultFile(RESULT_PATH, {
-      coordinateSystem: coordSystem,
-      layers: layers
-    });
-  } catch (e) {
-    writeResultFile(RESULT_PATH, { error: true, message: "get_document_structure: " + e.message, line: e.line });
+  function issue(path,code) {
+    failures++;
+    if (unread.length < 64) unread.push({location:path,code:code});
   }
+  function itemFields(item,type,fields) {
+    var out={}, ab=-1, bounds;
+    if (filterArtboard >= 0 || dpmHasField(fields,"bounds")) bounds=item.geometricBounds;
+    if (filterArtboard >= 0 || (bounds && coord !== "document")) ab=getArtboardIndexForItem(item,bounds);
+    if (filterArtboard >= 0 && ab !== filterArtboard) return null;
+    for (var f=0; f<fields.length; f++) {
+      var key=fields[f];
+      if (key === "uuid") {
+        var identity=readItemIdentity(item);
+        out.uuid=identity.uuid; out.identity_status=identity.identity_status;
+      } else if (key === "name") out.name=item.name || "";
+      else if (key === "type") out.type=type;
+      else if (key === "zIndex") out.zIndex=getZIndex(item);
+      else if (key === "bounds") {
+        var rect=coord === "document" ? null : getArtboardRectByIndex(ab);
+        out.bounds=getBounds(item,coord,rect,bounds);
+        if (coord === "artboard-web") {
+          out.bounds_space=rect ? "artboard-web" : "document-web";
+          out.bounds_artboard_index=rect ? ab : null;
+        }
+      }
+      else if (key === "visible") out.visible=!item.hidden;
+      else if (key === "locked") out.locked=item.locked;
+      else if (key === "clipped" && type === "group") out.clipped=item.clipped === true;
+    }
+    return out;
+  }
+  var defaultFields=["uuid","name","type","zIndex","bounds"];
+
+  function items(container,depth,path,node) {
+    var list, length, children=[];
+    try { list=container.pageItems; length=list.length; }
+    catch (_) { issue(path,"ITEM_COLLECTION_UNAVAILABLE"); node.children_status="UNAVAILABLE"; return; }
+    node.children=children;
+    if (depth >= maxDepth) {
+      if (length > 0) { depthLimited=true; node.children_status="TRUNCATED"; }
+      return;
+    }
+    for (var i=0; i<length; i++) {
+      var at=path+"/items/"+i;
+      traversed++;
+      try {
+        var item=list[i], type=getItemType(item), child=itemFields(item,type,defaultFields);
+        if (!child) continue;
+        count++;
+        if (type === "group") items(item,depth+1,at,child);
+        children.push(child);
+      } catch (_) { issue(at,"OBJECT_READ_FAILED"); node.children_status="PARTIAL"; }
+    }
+  }
+  function layers(container,depth,path,dest,parent) {
+    var list, length;
+    try { list=container.layers; length=list.length; }
+    catch (_) { issue(path,"LAYER_COLLECTION_UNAVAILABLE"); parent.children_status="PARTIAL"; return; }
+    for (var i=0; i<length; i++) {
+      var at=path+"/layers/"+i;
+      try {
+        var layer=list[i], out={name:layer.name,visible:layer.visible,locked:layer.locked,zIndex:0};
+        try { out.zIndex=layer.zOrderPosition; } catch (_) {}
+        items(layer,depth,at,out);
+        if (depth < maxDepth) {
+          if (!out.children) out.children=[];
+          layers(layer,depth+1,at,out.children,out);
+        } else if (layer.layers.length) { depthLimited=true; out.children_status="TRUNCATED"; }
+        dest.push(out);
+      } catch (_) { issue(at,"LAYER_READ_FAILED"); }
+    }
+  }
+
+  if (params._bounded_read && params.artboard_index !== undefined && (filterArtboard < 0 || filterArtboard >= doc.artboards.length || Math.floor(filterArtboard) !== filterArtboard)) {
+    writeResultFile(RESULT_PATH,{status:"UNAVAILABLE",code:"INVALID_ARTBOARD_INDEX",coordinateSystem:coord,returned_count:0,remaining_results:null,next_cursor:null});
+  } else if (params._bounded_read) {
+    var page=dpmReadPage(doc,params,coord), wanted=params.fields || defaultFields;
+    function project(item,type,path,parent) {
+      var row=itemFields(item,type,wanted);
+      if (!row) return null;
+      row.kind="object"; row.location=path; row.parent_location=parent;
+      if (type === "group") {
+        try { row.children_status=item.pageItems.length === 0 ? "EMPTY" : "PRESENT"; }
+        catch (_) { row.children_status="UNAVAILABLE"; if (params.uuids) page.issue(path,"ITEM_COLLECTION_UNAVAILABLE"); }
+      }
+      return row;
+    }
+    if (params.uuids) {
+      var lookup=makeReadIdentityLookup(doc,params.scan_limit || 2000);
+      var requested={};
+      for (var i=0; i<params.uuids.length && page.active(); i++) (function(index){
+        var path="/uuids/"+index, uuid=params.uuids[index];
+        if (requested["$"+uuid]) return;
+        requested["$"+uuid]=true;
+        page.visit(path,function() {
+          var found=lookup(uuid);
+          if (!found.item) { page.issue(path,found.code); return null; }
+          return project(found.item,getItemType(found.item),path,null);
+        },function(){return uuid;},true);
+      })(i);
+    } else dpmWalkReadTree(doc,page,{
+      depth:maxDepth, descendGroups:true, item:project,
+      layer:function(layer,path,parent) {
+        return {kind:"layer",location:path,parent_location:parent || null,name:layer.name,visible:layer.visible,locked:layer.locked,zIndex:layer.zOrderPosition};
+      }
+    });
+    var result=page.result(), rows=result.rows, objects=0;
+    for (var j=0; j<rows.length; j++) if (rows[j].kind === "object") objects++;
+    result.objects=rows; result.returned_object_count=objects;
+    delete result.rows;
+    writeResultFile(RESULT_PATH,result);
+  } else {
+    var tree=[], root={};
+    layers(doc,0,"",tree,root);
+    var status="COMPLETE";
+    if (depthLimited) status="TRUNCATED";
+    else if (failures) status="PARTIAL";
+    writeResultFile(RESULT_PATH,{
+      coordinateSystem:coord,layers:tree,returned_count:count,returned_object_count:count,traversed_count:traversed,inspected_object_count:traversed,
+      status:status,
+      depth_limited:depthLimited,remaining_results:false,next_cursor:null,unread_ranges:unread,unread_range_count:failures
+    });
+  }
+} catch (e) {
+  writeResultFile(RESULT_PATH,{error:true,message:"get_document_structure: "+e.message,line:e.line});
 }
 `;
 
 export function register(server: McpServer): void {
-  server.registerTool(
-    'get_document_structure',
-    {
-      title: 'Get Document Structure',
-      description: 'Get tree structure of layers, groups, and objects',
-      inputSchema: {
-        depth: z
-          .number()
-          .optional()
-          .describe('Maximum traversal depth (unlimited if omitted)'),
-        artboard_index: z
-          .number()
-          .optional()
-          .describe('Filter by artboard index (0-based integer)'),
-        coordinate_system: coordinateSystemSchema,
-      },
-      annotations: READ_ANNOTATIONS,
+  server.registerTool('get_document_structure', {
+    title: 'Get Document Structure',
+    description: 'Get tree structure of layers, groups, and objects. Bounded or projected requests return located rows.',
+    inputSchema: {
+      depth: z.number().optional().describe('Maximum traversal depth (unlimited if omitted)'),
+      artboard_index: z.number().optional().describe('Filter by artboard index (0-based integer)'),
+      coordinate_system: coordinateSystemSchema,
+      ...pageFields,
+      uuids: z.array(z.string().min(1)).min(1).max(500).optional().describe('Read only these objects, without descendants.'),
+      fields: z.array(z.enum(['uuid', 'name', 'type', 'zIndex', 'bounds', 'visible', 'locked', 'clipped'])).min(1).optional()
+        .describe('Object fields in the bounded row response. Structural locators and group child state are retained.'),
     },
-    async (params) => {
-      return executeToolJsx(jsxCode, params, { resolveCoordinate: true });
-    },
-  );
+    annotations: READ_ANNOTATIONS,
+  }, async (params) => hasPageOptions(params) || params.uuids || params.fields
+    ? executeReadPage('get_document_structure', documentStructureJsx, params, true)
+    : executeToolJsx(documentStructureJsx, params, { resolveCoordinate: true }));
 }

@@ -176,6 +176,40 @@ function _getNativeUUID(pageItem) {
   return "";
 }
 
+// Read paths never allocate or persist an identity.
+function readItemIdentity(item) {
+  var nativeId = _getNativeUUID(item);
+  if (nativeId) return { uuid:nativeId, identity_status:"NATIVE" };
+  var legacy = "";
+  try { legacy = extractUUIDFromNote(item.note || ""); } catch (_) {}
+  return { uuid:legacy || null, identity_status:legacy ? "LEGACY" : "UNAVAILABLE" };
+}
+
+// Resolves known IDs without writing and rejects ambiguous legacy notes.
+function makeReadIdentityLookup(doc, scanLimit) {
+  var index = null;
+  return function(uuid) {
+    try {
+      var item = doc.getPageItemFromUuid && doc.getPageItemFromUuid(uuid);
+      if (item && _getNativeUUID(item) === uuid) return { item:item };
+    } catch (_) {}
+    if (index === null) {
+      var items = doc.pageItems;
+      if (scanLimit && items.length > scanLimit) return {code:"UUID_LOOKUP_BUDGET_EXCEEDED"};
+      var nativeIds={}, legacyIds={};
+      for (var i=0; i<items.length; i++) {
+        var p=items[i], nativeId=_getNativeUUID(p), id="";
+        if (nativeId) nativeIds["$"+nativeId]=p;
+        try { id=extractUUIDFromNote(p.note || ""); } catch (_) {}
+        if (id) legacyIds["$"+id]=legacyIds["$"+id] === undefined ? p : false;
+      }
+      index={nativeIds:nativeIds,legacyIds:legacyIds};
+    }
+    var found=index.nativeIds["$"+uuid] || index.legacyIds["$"+uuid];
+    return found ? {item:found} : {code:found === false ? "AMBIGUOUS_LEGACY_UUID" : "IDENTITY_UNAVAILABLE_OR_NOT_FOUND"};
+  };
+}
+
 function _writeLegacyNoteUUID(pageItem, oldNote) {
   var uuid = generateUUID();
   var note = oldNote || "";
@@ -261,8 +295,8 @@ function colorToObject(color) {
 // --- バウンディングボックス ---
 
 // デフォルト: アートボード相対・Y軸下向き正（Web座標系）
-function getBoundsWebCoord(item, artboardRect) {
-  var b = item.geometricBounds; // [left, top, right, bottom] （Illustrator座標: Y軸上向き正）
+function getBoundsWebCoord(item, artboardRect, bounds) {
+  var b = bounds || item.geometricBounds; // [left, top, right, bottom] （Illustrator座標: Y軸上向き正）
   if (artboardRect) {
     // アートボード相対座標に変換
     var abLeft = artboardRect[0];
@@ -284,8 +318,8 @@ function getBoundsWebCoord(item, artboardRect) {
 }
 
 // ドキュメント座標（Illustratorネイティブ）
-function getBoundsDocCoord(item) {
-  var b = item.geometricBounds;
+function getBoundsDocCoord(item, bounds) {
+  var b = bounds || item.geometricBounds;
   return {
     x: b[0],
     y: b[1],
@@ -294,11 +328,11 @@ function getBoundsDocCoord(item) {
   };
 }
 
-function getBounds(item, coordSystem, artboardRect) {
+function getBounds(item, coordSystem, artboardRect, bounds) {
   if (coordSystem === "document") {
-    return getBoundsDocCoord(item);
+    return getBoundsDocCoord(item, bounds);
   }
-  return getBoundsWebCoord(item, artboardRect);
+  return getBoundsWebCoord(item, artboardRect, bounds);
 }
 
 // --- アートボード関連 ---
@@ -336,9 +370,9 @@ function _getArtboardRects() {
 }
 
 // アイテムがどのアートボードに属するか判定（中心座標ベース）
-function getArtboardIndexForItem(item) {
+function getArtboardIndexForItem(item, bounds) {
   var rects = _getArtboardRects();
-  var b = item.geometricBounds;
+  var b = bounds || item.geometricBounds;
   var cx = (b[0] + b[2]) / 2;
   var cy = (b[1] + b[3]) / 2;
 
