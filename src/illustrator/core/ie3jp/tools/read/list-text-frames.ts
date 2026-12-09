@@ -2,13 +2,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { executeToolJsx } from '../tool-executor.js';
 import { coordinateSystemSchema } from '../session.js';
+import { TYPOGRAPHY_READ_JSX } from '../typography-read.js';
 import { READ_ANNOTATIONS, coerceBoolean } from '../modify/shared.js';
 /**
  * list_text_frames — テキストフレーム一覧の取得
  * @see https://ai-scripting.docsforadobe.dev/jsobjref/TextFrameItems/ — TextFrameItems collection
  * @see https://ai-scripting.docsforadobe.dev/jsobjref/TextFrameItem/ — contents, kind, textRange
  */
-const jsxCode = `
+export const listTextFramesJsx = `
+${TYPOGRAPHY_READ_JSX}
 var preflight = preflightChecks();
 if (preflight) {
   writeResultFile(RESULT_PATH, preflight);
@@ -16,6 +18,7 @@ if (preflight) {
   try {
     var params = readParamsFile(PARAMS_PATH);
     var doc = app.activeDocument;
+    var stats=dpmTypographyDiagnostics(), readFont=dpmFontReader(stats);
     var coordSystem = (params && params.coordinate_system) ? params.coordinate_system : "artboard-web";
     var filterLayer = (params && params.layer_name) ? params.layer_name : null;
     var filterArtboard = (params && typeof params.artboard_index === "number") ? params.artboard_index : null;
@@ -67,7 +70,8 @@ if (preflight) {
           var tf = sourceFrames[i];
 
           // アートボードインデックスを取得
-          var itemArtboardIndex = getArtboardIndexForItem(tf);
+          var rawBounds=tf.geometricBounds;
+          var itemArtboardIndex = getArtboardIndexForItem(tf,rawBounds);
 
           // アートボードフィルタリング
           if (filterArtboard !== null) {
@@ -80,9 +84,11 @@ if (preflight) {
             if (paramLimit !== null && earlyCollected >= paramLimit) break;
           }
 
+          var identity=readItemIdentity(tf);
           if (contentsOnly) {
             var contentsItem = {
-              uuid: ensureUUID(tf),
+              uuid: identity.uuid,
+              identity_status: identity.identity_status,
               contents: tf.contents,
               artboardIndex: itemArtboardIndex
             };
@@ -91,7 +97,7 @@ if (preflight) {
               if (coordSystem === "artboard-web" && itemArtboardIndex >= 0) {
                 sortAbRect = getArtboardRectByIndex(itemArtboardIndex);
               }
-              var sortBounds = getBounds(tf, coordSystem, sortAbRect);
+              var sortBounds = getBounds(tf, coordSystem, sortAbRect,rawBounds);
               contentsItem.x = sortBounds.x;
               contentsItem.y = sortBounds.y;
             }
@@ -110,49 +116,24 @@ if (preflight) {
             }
           }
 
-          var bounds = getBounds(tf, coordSystem, boundsAbRect);
+          var bounds = getBounds(tf, coordSystem, boundsAbRect,rawBounds);
 
-          // フォント情報（先頭 textRange）
-          var fontFamily = null;
-          var fontSize = null;
-          try {
-            if (tf.textRanges.length > 0) {
-              var firstRange = tf.textRanges[0];
-              fontFamily = firstRange.characterAttributes.textFont.family;
-              fontSize = firstRange.characterAttributes.size;
-            }
-          } catch (e) {
-            // フォント情報が取得できない場合は null のまま
-          }
+          // Summarize a single known position; this is not a frame-wide assertion.
+          var range=dpmReadValue(tf,"textRange"), chars=dpmReadValue(tf,"characters");
+          var count=dpmNumber(dpmReadValue(chars,"length"));
+          var source=count === 0 ? range : count > 0 ? dpmReadCharacter(chars,0,stats) : null;
+          var attrs=dpmReadValue(source,"characterAttributes"), fontSize=dpmNumber(dpmReadValue(attrs,"size"));
+          var font=readFont(attrs,false);
+          var fontFamily=font ? font.font_family : null, fontStyle=font ? font.font_style : null;
+          var fontScope="unavailable";
+          if (source) fontScope=count === 0 ? "insertion" : "first_character";
 
-          // 段落スタイル名
-          var paragraphStyleName = "";
-          try {
-            if (tf.textRanges.length > 0) {
-              var pStyle = tf.textRanges[0].paragraphAttributes.paragraphStyle;
-              if (pStyle) {
-                paragraphStyleName = pStyle.name || "";
-              }
-            }
-          } catch (e) {
-            // 段落スタイルが未設定の場合
-          }
-
-          // 文字スタイル名
-          var characterStyleName = "";
-          try {
-            if (tf.textRanges.length > 0) {
-              var cStyle = tf.textRanges[0].characterAttributes.characterStyle;
-              if (cStyle) {
-                characterStyleName = cStyle.name || "";
-              }
-            }
-          } catch (e) {
-            // 文字スタイルが未設定の場合
-          }
-
+          var paragraphStyleName=dpmString(dpmReadValue(dpmReadValue(dpmReadValue(range,"paragraphAttributes"),"paragraphStyle"),"name"));
+          var characterStyleName=dpmString(dpmReadValue(dpmReadValue(dpmReadValue(range,"characterAttributes"),"characterStyle"),"name"));
+          var overflow=dpmOverflow(tf);
           var info = {
-            uuid: ensureUUID(tf),
+            uuid: identity.uuid,
+            identity_status: identity.identity_status,
             zIndex: getZIndex(tf),
             contents: tf.contents,
             artboardIndex: itemArtboardIndex,
@@ -163,8 +144,19 @@ if (preflight) {
             textKind: textKind,
             fontFamily: fontFamily,
             fontSize: fontSize,
-            paragraphStyle: paragraphStyleName,
-            characterStyle: characterStyleName
+            fontStyle: fontStyle,
+            font_summary_scope:fontScope,
+            paragraphStyle:paragraphStyleName || "",
+            characterStyle:characterStyleName || "",
+            has_text_overflow:overflow.value,overflow_source:overflow.source,
+            field_status:{
+              fontFamily:fontFamily == null ? "UNAVAILABLE" : "UNIFORM",
+              fontStyle:fontStyle == null ? "UNAVAILABLE" : "UNIFORM",
+              fontSize:fontSize == null ? "UNAVAILABLE" : "UNIFORM",
+              paragraphStyle:paragraphStyleName == null ? "UNAVAILABLE" : "UNIFORM",
+              characterStyle:characterStyleName == null ? "UNAVAILABLE" : "UNIFORM",
+              has_text_overflow:overflow.value === undefined ? "UNAVAILABLE" : "UNIFORM"
+            }
           };
 
           textFrames.push(info);
@@ -207,7 +199,7 @@ if (preflight) {
           }
         }
 
-        var payload = { totalCount: totalCount, count: textFrames.length, textFrames: textFrames };
+        var payload = { totalCount: totalCount, count: textFrames.length, textFrames: textFrames, read_stats:stats };
         if (!contentsOnly) { payload.coordinateSystem = coordSystem; }
         if (paramOffset > 0 || paramLimit !== null) { payload.offset = paramOffset; }
         writeResultFile(RESULT_PATH, payload);
@@ -237,7 +229,7 @@ export function register(server: McpServer): void {
       annotations: READ_ANNOTATIONS,
     },
     async (params) => {
-      return executeToolJsx(jsxCode, params, { resolveCoordinate: true });
+      return executeToolJsx(listTextFramesJsx, params, { resolveCoordinate: true });
     },
   );
 }

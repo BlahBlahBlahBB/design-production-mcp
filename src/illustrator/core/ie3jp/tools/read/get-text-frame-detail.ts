@@ -6,6 +6,7 @@ import {
   coordinateSystemSchema,
   resolveCoordinateSystem,
 } from '../session.js';
+import { TYPOGRAPHY_READ_JSX } from '../typography-read.js';
 import { READ_ANNOTATIONS } from '../modify/shared.js';
 /**
  * get_text_frame_detail — テキストフレームの詳細情報取得
@@ -17,211 +18,93 @@ import { READ_ANNOTATIONS } from '../modify/shared.js';
  * the latter on a paragraph object; use get_typography_metrics for batch-safe
  * canonical typography metrics.
  */
-const jsxCode = `
+export const textFrameDetailJsx = `
 var preflight = preflightChecks();
-if (preflight) {
-  writeResultFile(RESULT_PATH, preflight);
-} else {
-  try {
-    var params = readParamsFile(PARAMS_PATH);
-    var doc = app.activeDocument;
-    var coordSystem = (params && params.coordinate_system) ? params.coordinate_system : "artboard-web";
-    var targetUUID = params.uuid;
-
-    if (!targetUUID) {
-      writeResultFile(RESULT_PATH, { error: true, message: "uuid parameter is required" });
-    } else {
-      // textFrames を走査して UUID が一致するテキストフレームを探す
-      var found = null;
-      for (var i = 0; i < doc.textFrames.length; i++) {
-        var item = doc.textFrames[i];
-        var itemUUID = ensureUUID(item);
-        if (itemUUID === targetUUID) {
-          found = item;
-          break;
-        }
+if (preflight) writeResultFile(RESULT_PATH, preflight);
+else try {
+  ${TYPOGRAPHY_READ_JSX}
+  var params=readParamsFile(PARAMS_PATH), doc=app.activeDocument;
+  var coord=params.coordinate_system || "artboard-web", uuid=params.uuid;
+  var resolved=makeReadIdentityLookup(doc)(uuid), tf=resolved.item;
+  if (!tf || tf.typename !== "TextFrame") {
+    writeResultFile(RESULT_PATH,{error:true,message:"No text frame found matching UUID: "+uuid,code:resolved.code});
+  } else {
+    var stats=dpmTypographyDiagnostics(), readFont=dpmFontReader(stats);
+    var rawBounds=tf.geometricBounds, artboard=getArtboardIndexForItem(tf,rawBounds);
+    var rect=coord === "artboard-web" ? getArtboardRectByIndex(artboard) : null;
+    var bounds=getBounds(tf,coord,rect,rawBounds);
+    var paragraphFields=[
+      ["autoLeadingAmount","autoLeadingAmount",dpmNumber],["leadingType","leadingType",dpmLeadingType],
+      ["firstLineIndent","firstLineIndent",dpmNumber],["leftIndent","leftIndent",dpmNumber],["rightIndent","rightIndent",dpmNumber],
+      ["spaceBefore","spaceBefore",dpmNumber],["spaceAfter","spaceAfter",dpmNumber],
+      ["justification","justification",dpmJustify],["hyphenation","hyphenation",dpmBoolean]
+    ];
+    var characterFields=[
+      ["fontSize","size",dpmNumber],["color","fillColor",dpmColor],["tracking","tracking",dpmNumber],
+      ["kerningMethod","kerningMethod",dpmKern],["akiLeft","akiLeft",dpmNumber],["akiRight","akiRight",dpmNumber],
+      ["tsume","Tsume",dpmNumber],["proportionalMetrics","proportionalMetrics",dpmBoolean],
+      ["baselineShift","baselineShift",dpmNumber],["horizontalScale","horizontalScale",dpmNumber],
+      ["verticalScale","verticalScale",dpmNumber],["rotation","rotation",dpmNumber],
+      ["leading","leading",dpmNumber],["autoLeading","autoLeading",dpmBoolean]
+    ];
+    function annotate(info) {
+      var states={};
+      for (var key in info) {
+        if (info[key] == null) { info[key]=null; states[key]="UNAVAILABLE"; }
+        else states[key]="UNIFORM";
       }
-
-      if (!found) {
-        writeResultFile(RESULT_PATH, {
-          error: true,
-          message: "No text frame found matching UUID: " + targetUUID
-        });
-      } else {
-        var tf = found;
-
-        var textKind = getTextKind(tf);
-
-        // 座標
-        var itemAbIdx = getArtboardIndexForItem(tf);
-        var boundsAbRect = null;
-        if (coordSystem === "artboard-web") {
-          boundsAbRect = getArtboardRectByIndex(itemAbIdx);
-        }
-        var bounds = getBounds(tf, coordSystem, boundsAbRect);
-
-        // 段落属性（各段落ごと）
-        var paraAttrs = [];
-        for (var pi = 0; pi < tf.paragraphs.length; pi++) {
-          var para = tf.paragraphs[pi];
-          var pa = para.paragraphAttributes;
-          var paraInfo = {
-            text: para.contents,
-            autoLeadingAmount: null,
-            leadingType: null,
-            firstLineIndent: 0,
-            leftIndent: 0,
-            rightIndent: 0,
-            spaceBefore: 0,
-            spaceAfter: 0,
-            justification: "left",
-            hyphenation: false,
-            paragraphStyle: ""
-          };
-
-          try { paraInfo.autoLeadingAmount = pa.autoLeadingAmount; } catch (e) {}
-          try { paraInfo.leadingType = pa.leadingType; } catch (e) {}
-          try { paraInfo.firstLineIndent = pa.firstLineIndent; } catch (e) {}
-          try { paraInfo.leftIndent = pa.leftIndent; } catch (e) {}
-          try { paraInfo.rightIndent = pa.rightIndent; } catch (e) {}
-          try { paraInfo.spaceBefore = pa.spaceBefore; } catch (e) {}
-          try { paraInfo.spaceAfter = pa.spaceAfter; } catch (e) {}
-          try {
-            var j = pa.justification;
-            if (j === Justification.LEFT) paraInfo.justification = "left";
-            else if (j === Justification.CENTER) paraInfo.justification = "center";
-            else if (j === Justification.RIGHT) paraInfo.justification = "right";
-            else if (j === Justification.FULLJUSTIFYLASTLINELEFT) paraInfo.justification = "justify_last_left";
-            else if (j === Justification.FULLJUSTIFYLASTLINECENTER) paraInfo.justification = "justify_last_center";
-            else if (j === Justification.FULLJUSTIFYLASTLINERIGHT) paraInfo.justification = "justify_last_right";
-            else if (j === Justification.FULLJUSTIFY) paraInfo.justification = "justify_all";
-            else paraInfo.justification = j.toString();
-          } catch (e) {}
-          try { paraInfo.hyphenation = pa.hyphenation; } catch (e) {}
-          try {
-            if (pa.paragraphStyle) {
-              paraInfo.paragraphStyle = pa.paragraphStyle.name || "";
-            }
-          } catch (e) {}
-
-          paraAttrs.push(paraInfo);
-        }
-
-        // 文字単位走査: 同一属性の連続文字はランにまとめる
-        var chars = tf.characters;
-        var runs = [];
-        var prevKey = "";
-        var currentRun = null;
-
-        for (var ci = 0; ci < chars.length; ci++) {
-          var ch = chars[ci];
-          var cca = ch.characterAttributes;
-          var info = {
-            fontFamily: "",
-            fontStyle: "",
-            fontSize: 0,
-            color: { type: "none" },
-            tracking: 0,
-            kerningMethod: "auto",
-            akiLeft: -1,
-            akiRight: -1,
-            tsume: 0,
-            proportionalMetrics: false,
-            baselineShift: 0,
-            horizontalScale: 100,
-            verticalScale: 100,
-            rotation: 0
-          };
-
-          try { info.fontFamily = cca.textFont.family; } catch (e2) {}
-          try { info.fontStyle = cca.textFont.style; } catch (e2) {}
-          try { info.fontSize = cca.size; } catch (e2) {}
-          try { info.color = colorToObject(cca.fillColor); } catch (e2) {}
-          try { info.tracking = cca.tracking; } catch (e2) {}
-          try {
-            var km2 = cca.kerningMethod;
-            if (km2 === AutoKernType.AUTO) info.kerningMethod = "auto";
-            else if (km2 === AutoKernType.OPTICAL) info.kerningMethod = "optical";
-            else if (km2 === AutoKernType.METRICSROMANONLY) info.kerningMethod = "metrics";
-            else if (km2 === AutoKernType.NOAUTOKERN) info.kerningMethod = "none";
-            else info.kerningMethod = String(km2);
-          } catch (e2) {}
-          try { info.proportionalMetrics = cca.proportionalMetrics; } catch (e2) {}
-          try { info.akiLeft = cca.akiLeft; } catch (e2) {}
-          try { info.akiRight = cca.akiRight; } catch (e2) {}
-          try { info.tsume = cca.Tsume; } catch (e2) {}
-          try { info.baselineShift = cca.baselineShift; } catch (e2) {}
-          try { info.horizontalScale = cca.horizontalScale; } catch (e2) {}
-          try { info.verticalScale = cca.verticalScale; } catch (e2) {}
-          try { info.rotation = cca.rotation; } catch (e2) {}
-
-          // ランキー生成: 属性が同一なら前のランに結合
-          var key = info.fontFamily + "|" + info.fontStyle + "|" + info.fontSize
-            + "|" + info.tracking + "|" + info.kerningMethod
-            + "|" + info.akiLeft + "|" + info.akiRight + "|" + info.tsume + "|" + info.proportionalMetrics
-            + "|" + info.baselineShift + "|" + info.horizontalScale + "|" + info.verticalScale
-            + "|" + info.rotation
-            + "|" + (info.color.type === "rgb" ? info.color.r + "," + info.color.g + "," + info.color.b
-                   : info.color.type === "cmyk" ? info.color.c + "," + info.color.m + "," + info.color.y + "," + info.color.k
-                   : info.color.type);
-
-          if (key === prevKey && currentRun) {
-            currentRun.text += ch.contents;
-          } else {
-            currentRun = {
-              text: ch.contents,
-              fontFamily: info.fontFamily,
-              fontStyle: info.fontStyle,
-              fontSize: info.fontSize,
-              color: info.color,
-              tracking: info.tracking,
-              kerningMethod: info.kerningMethod,
-              akiLeft: info.akiLeft,
-              akiRight: info.akiRight,
-              tsume: info.tsume,
-              proportionalMetrics: info.proportionalMetrics,
-              baselineShift: info.baselineShift,
-              horizontalScale: info.horizontalScale,
-              verticalScale: info.verticalScale,
-              rotation: info.rotation
-            };
-            runs.push(currentRun);
-            prevKey = key;
-          }
-        }
-
-        // 文字ペア間のカーニング値を収集 (TextRange.kerning — 手動設定がない位置では例外)
-        var kerningPairs = [];
-        for (var ki = 0; ki < chars.length; ki++) {
-          var kVal = null;
-          try { kVal = chars[ki].kerning; } catch (ek) { /* no manual kerning */ }
-          if (kVal !== null) {
-            var left = chars[ki].contents;
-            var right = (ki + 1 < chars.length) ? chars[ki + 1].contents : "";
-            kerningPairs.push({ index: ki, left: left, right: right, value: kVal });
-          }
-        }
-
-        writeResultFile(RESULT_PATH, {
-          uuid: targetUUID,
-          contents: tf.contents,
-          x: bounds.x,
-          y: bounds.y,
-          width: bounds.width,
-          height: bounds.height,
-          textKind: textKind,
-          zIndex: getZIndex(tf),
-          artboardIndex: itemAbIdx,
-          coordinateSystem: coordSystem,
-          characterRuns: runs,
-          kerningPairs: kerningPairs,
-          paragraphAttributes: paraAttrs
-        });
+      info.field_status=states;
+      return info;
+    }
+    var paragraphs=dpmReadValue(tf,"paragraphs"), paraCount=dpmNumber(dpmReadValue(paragraphs,"length")), paraAttrs=[];
+    for (var pi=0; pi<paraCount; pi++) {
+      var para=dpmReadValue(paragraphs,pi), pa=dpmReadValue(para,"paragraphAttributes");
+      var info=dpmTypographyFields(pa,paragraphFields);
+      info.text=dpmString(dpmReadValue(para,"contents"));
+      info.paragraphStyle=dpmString(dpmReadValue(dpmReadValue(pa,"paragraphStyle"),"name"));
+      paraAttrs.push(annotate(info));
+    }
+    var chars=dpmReadValue(tf,"characters"), count=dpmNumber(dpmReadValue(chars,"length"));
+    var runs=[], lastKey=null, current=null, kerningPairs=[], previousPair=null;
+    for (var ci=0; ci<count; ci++) {
+      var ch=dpmReadCharacter(chars,ci,stats), ca=dpmReadValue(ch,"characterAttributes");
+      var contents=dpmString(dpmReadValue(ch,"contents"));
+      var info=dpmTypographyFields(ca,characterFields), font=readFont(ca,false);
+      info.fontFamily=font ? font.font_family : null;
+      info.fontStyle=font ? font.font_style : null;
+      info.fontName=font ? font.font_name : null;
+      annotate(info);
+      info.field_status.text=contents === undefined ? "UNAVAILABLE" : "UNIFORM";
+      var key=jsonStringify(info);
+      if (current && key === lastKey) current.text+=contents || "";
+      else {
+        current=info; current.text=contents || ""; current.start=ci;
+        runs.push(current); lastKey=key;
+      }
+      current.end=ci+1;
+      if (previousPair) previousPair.right=contents === undefined ? null : contents;
+      var value=dpmNumber(dpmReadValue(ch,"kerning"));
+      previousPair=null;
+      if (value !== undefined) {
+        previousPair={index:ci,left:contents === undefined ? null : contents,right:"",value:value};
+        kerningPairs.push(previousPair);
       }
     }
-  } catch (e) {
-    writeResultFile(RESULT_PATH, { error: true, message: "Failed to get text frame detail: " + e.message, line: e.line });
+    var overflow=dpmOverflow(tf);
+    var payload={
+      uuid:uuid,identity_status:readItemIdentity(tf).identity_status,contents:tf.contents,
+      x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height,
+      textKind:getTextKind(tf),zIndex:getZIndex(tf),artboardIndex:artboard,coordinateSystem:coord,
+      characterRuns:runs,kerningPairs:kerningPairs,paragraphAttributes:paraAttrs,
+      characterCount:count,paragraphCount:paraCount,has_text_overflow:overflow.value,overflow_source:overflow.source,
+      field_status:{has_text_overflow:overflow.value === undefined ? "UNAVAILABLE" : "UNIFORM"},
+      manual_kerning_status:kerningPairs.length ? "OBSERVED_PAIRS" : "NO_READABLE_MANUAL_PAIRS",
+      read_stats:stats
+    };
+    writeResultFile(RESULT_PATH,payload);
   }
+} catch (e) {
+  writeResultFile(RESULT_PATH,{error:true,message:"Failed to get text frame detail: "+e.message,line:e.line});
 }
 `;
 
@@ -240,7 +123,7 @@ export function register(server: McpServer): void {
     },
     async (params) => {
       const resolvedParams = { ...params, coordinate_system: await resolveCoordinateSystem(params.coordinate_system) };
-      const result = (await executeJsx(jsxCode, resolvedParams)) as Record<string, unknown>;
+      const result = (await executeJsx(textFrameDetailJsx, resolvedParams)) as Record<string, unknown>;
 
       if (result.error) {
         return formatToolResult(result);
@@ -256,7 +139,7 @@ export function register(server: McpServer): void {
         const css: Record<string, string> = {};
 
         const tracking = run.tracking as number;
-        if (tracking !== 0) {
+        if (typeof tracking === 'number' && tracking !== 0) {
           css['letter-spacing'] = `${(tracking / 1000).toFixed(3)}em`;
         }
 
@@ -270,7 +153,7 @@ export function register(server: McpServer): void {
         }
 
         const baselineShift = run.baselineShift as number;
-        if (baselineShift !== 0) {
+        if (typeof baselineShift === 'number' && baselineShift !== 0) {
           css['vertical-align'] = `${baselineShift}pt`;
         }
 
@@ -278,10 +161,10 @@ export function register(server: McpServer): void {
         const vScale = run.verticalScale as number;
         const rotation = run.rotation as number;
         const transforms: string[] = [];
-        if (hScale !== 100 || vScale !== 100) {
+        if (typeof hScale === 'number' && typeof vScale === 'number' && (hScale !== 100 || vScale !== 100)) {
           transforms.push(`scale(${(hScale / 100).toFixed(2)}, ${(vScale / 100).toFixed(2)})`);
         }
-        if (rotation !== 0) {
+        if (typeof rotation === 'number' && rotation !== 0) {
           transforms.push(`rotate(${rotation}deg)`);
         }
         if (transforms.length > 0) {
@@ -302,20 +185,20 @@ export function register(server: McpServer): void {
 
       // --- 自然言語サマリを生成 ---
       // フォント情報
-      const fontSet = new Set(runs.map((r) => `${r.fontFamily} ${r.fontStyle}`));
-      const fontSize = runs.length > 0 ? (runs[0].fontSize as number) : 0;
-      cssRules.push(`font-family: "${runs[0]?.fontFamily ?? ''}", sans-serif`);
-      cssRules.push(`font-size: ${fontSize}pt`);
+      const fontSet = new Set(runs.filter(r => r.fontFamily).map(r => [r.fontFamily, r.fontStyle].filter(Boolean).join(' ')));
+      const fontSize = runs[0]?.fontSize as number | null | undefined;
+      if (runs[0]?.fontFamily) cssRules.push(`font-family: "${runs[0].fontFamily}", sans-serif`);
+      if (typeof fontSize === 'number') cssRules.push(`font-size: ${fontSize}pt`);
 
       // tracking → letter-spacing
       const trackingVal = runs.length > 0 ? (runs[0].tracking as number) : 0;
-      if (trackingVal !== 0) {
+      if (typeof trackingVal === 'number' && trackingVal !== 0) {
         cssRules.push(`letter-spacing: ${(trackingVal / 1000).toFixed(3)}em`);
       }
 
       // kerning method
       const kernMethod = runs.length > 0 ? (runs[0].kerningMethod as string) : 'auto';
-      if (kernMethod !== 'none') {
+      if (kernMethod === 'auto' || kernMethod === 'optical' || kernMethod === 'metrics') {
         cssRules.push('font-kerning: auto');
       }
 
@@ -329,7 +212,7 @@ export function register(server: McpServer): void {
             'Web再現するには各文字を<span>で囲み個別にletter-spacingを設定。',
         );
       } else {
-        notes.push('手動カーニングなし。フォント内蔵のメトリクスカーニングのみ（font-kerning: auto で再現）。');
+        notes.push('読み取れる手動カーニング値はありません。');
       }
 
       // 文字単位の特殊設定を検出
@@ -337,13 +220,13 @@ export function register(server: McpServer): void {
         const diffs: string[] = [];
         for (const run of runs) {
           const parts: string[] = [];
-          if ((run.horizontalScale as number) !== 100 || (run.verticalScale as number) !== 100) {
+          if (typeof run.horizontalScale === 'number' && typeof run.verticalScale === 'number' && (run.horizontalScale !== 100 || run.verticalScale !== 100)) {
             parts.push(`transform: scale(${((run.horizontalScale as number) / 100).toFixed(2)}, ${((run.verticalScale as number) / 100).toFixed(2)})`);
           }
-          if ((run.baselineShift as number) !== 0) {
+          if (typeof run.baselineShift === 'number' && run.baselineShift !== 0) {
             parts.push(`ベースラインシフト: ${run.baselineShift}pt`);
           }
-          if ((run.rotation as number) !== 0) {
+          if (typeof run.rotation === 'number' && run.rotation !== 0) {
             parts.push(`回転: ${run.rotation}°`);
           }
           if (parts.length > 0) {
@@ -371,7 +254,7 @@ export function register(server: McpServer): void {
           cssRules.push(`text-align: ${para.justification}`);
         }
         const leading = para.leading as number;
-        if (leading > 0 && fontSize > 0) {
+        if (leading > 0 && typeof fontSize === 'number' && fontSize > 0) {
           cssRules.push(`line-height: ${(leading / fontSize).toFixed(2)}`);
         }
       }
@@ -379,7 +262,7 @@ export function register(server: McpServer): void {
       // --- プレーンテキストのサマリを生成（Claude が最初に読むブロック） ---
       const summaryLines: string[] = [];
       summaryLines.push(`■ テキスト: "${(result.contents as string).replace(/\r/g, '\\n').substring(0, 60)}"`);
-      summaryLines.push(`■ フォント: ${[...fontSet].join(', ')} / ${fontSize}pt`);
+      summaryLines.push(`■ フォント: ${[...fontSet].join(', ') || '取得不可'} / ${typeof fontSize === 'number' ? fontSize + 'pt' : '取得不可'}`);
       summaryLines.push('');
       summaryLines.push('【CSS再現ルール】');
       for (const rule of cssRules) {
@@ -398,7 +281,7 @@ export function register(server: McpServer): void {
       } else {
         summaryLines.push('');
         summaryLines.push('【カーニング】');
-        summaryLines.push('  手動カーニングなし。font-kerning: auto でフォント内蔵メトリクスを使用。');
+        summaryLines.push('  読み取れる手動カーニング値はありません。');
       }
 
       for (const note of notes) {

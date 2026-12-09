@@ -15,6 +15,7 @@ export const isId = (v: unknown): v is string => typeof v === "string" && /^[a-f
 const SAFE = new Set([
   "illustrator_status", "observe_artwork", "get_artboards", "get_document_info",
   "get_document_structure", "get_visual_appearance",
+  "get_typography_metrics", "get_text_frame_detail", "list_text_frames",
 ]);
 function isVerifiedRead(tool: string, input: unknown): boolean {
   return SAFE.has(tool) || (tool === "find_objects" && isRecord(input) && input.set_properties === undefined);

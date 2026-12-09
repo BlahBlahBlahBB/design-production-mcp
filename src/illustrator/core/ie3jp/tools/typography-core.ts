@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { executeToolJsx } from './tool-executor.js';
 import { colorSchema, coerceBoolean, READ_ANNOTATIONS, WRITE_ANNOTATIONS } from './modify/shared.js';
 import { SCRIPT_CLASSIFIER_JSX } from './typography-script-rules.js';
+import { TYPOGRAPHY_READ_JSX, typographyReadFields } from './typography-read.js';
 import { createSmartTextAutoFlowIllustratorAdapter, SMART_TEXT_OPERATION_TIMEOUT_MS } from '../../smart-text-auto-flow/illustrator-adapter.js';
 import { formattedMutationSucceeded, mutationsForTypography } from '../../smart-text-auto-flow/mutation-descriptors.js';
 import { executeSmartTextMutation } from '../../smart-text-auto-flow/transaction.js';
@@ -105,136 +106,200 @@ export const scriptRulesSchema = z.object({
   latin: scriptRuleSchema.optional(),
 }).strict();
 
-const readJsx = `
+export const typographyMetricsJsx = `
 var preflight = preflightChecks();
 if (preflight) writeResultFile(RESULT_PATH, preflight);
 else try {
-  var params = readParamsFile(PARAMS_PATH), doc = app.activeDocument;
-  function safe(o, p) { try { return o[p]; } catch (_) { return undefined; } }
+  var params=readParamsFile(PARAMS_PATH), doc=app.activeDocument;
   ${SCRIPT_CLASSIFIER_JSX}
-  function same(a, b) { return jsonStringify(a) === jsonStringify(b); }
-  function uniform(values) { var result = { value: undefined, mixed: false }; if (!values.length) return result; result.value = values[0]; for (var i = 1; i < values.length; i++) if (!same(result.value, values[i])) { result.value = null; result.mixed = true; break; } return result; }
-  function fontEntry(attrs) {
-    var font = safe(attrs, 'textFont'), family = '', style = '', missing = false;
-    try { family = font.family || ''; style = font.style || ''; } catch (_) { missing = true; }
-    if (!missing) { var found = false; for (var i = 0; i < app.textFonts.length; i++) { if (app.textFonts[i].name === font.name) { found = true; break; } } missing = !found; }
-    // Classic ExtendScript has no font embedding-permission property.  Null means
-    // "not exposed", never a fabricated embeddable result.
-    return { font_family: family, font_style: style, is_font_missing: missing, is_font_embeddable: null, embeddable_status: 'NOT_EXPOSED_BY_CLASSIC_DOM' };
+  ${TYPOGRAPHY_READ_JSX}
+  var stats=dpmTypographyDiagnostics(), readFont=dpmFontReader(stats);
+  var selected=null;
+  if (params.fields) {
+    selected={};
+    for (var f=0; f<params.fields.length; f++) selected["$"+params.fields[f]]=true;
   }
-  function caps(value) { try { if (value === FontCapsOption.ALLCAPS) return 'all_caps'; if (value === FontCapsOption.SMALLCAPS) return 'small_caps'; if (value === FontCapsOption.ALLSMALLCAPS) return 'all_small_caps'; } catch (_) {} return 'normal'; }
-  function kern(value) { try { if (value === AutoKernType.AUTO) return 'auto'; if (value === AutoKernType.OPTICAL) return 'optical'; if (value === AutoKernType.METRICSROMANONLY) return 'metrics'; if (value === AutoKernType.NOAUTOKERN) return 'none'; } catch (_) {} return String(value); }
-  function justify(value) { try { if (value === Justification.LEFT) return 'left'; if (value === Justification.CENTER) return 'center'; if (value === Justification.RIGHT) return 'right'; if (value === Justification.FULLJUSTIFYLASTLINELEFT) return 'justify_last_left'; if (value === Justification.FULLJUSTIFYLASTLINECENTER) return 'justify_last_center'; if (value === Justification.FULLJUSTIFYLASTLINERIGHT) return 'justify_last_right'; if (value === Justification.FULLJUSTIFY) return 'justify_all'; } catch (_) {} return String(value); }
-  function leadingType(value) { try { if (value === AutoLeadingType.BOTTOMTOBOTTOM) return 'bottom_to_bottom'; if (value === AutoLeadingType.TOPTOTOP) return 'top_to_top'; } catch (_) {} return String(value); }
-  function metric(target, uuid, storyIndex) {
-    var chars = target.characters, attrs = [], runs = [], seenFonts = {}, charFontNames = [], charFonts = [], characterReadFailures = [];
-    for (var ci = 0; ci < chars.length; ci++) {
-      try {
-        var character = chars[ci];
-        if (!character) throw new Error('Character wrapper unavailable');
-        var ca = character.characterAttributes;
-        if (!ca) throw new Error('Character attributes unavailable');
-        var f = fontEntry(ca), key = jsonStringify(f);
-        charFonts[ci] = f;
-        var charFontName = '';
-        try { charFontName = ca.textFont.name || ''; } catch (_) {}
-        charFontNames[ci] = charFontName;
-        attrs.push(ca);
-        if (!seenFonts[key]) { runs.push(f); seenFonts[key] = true; }
-      } catch (characterReadError) {
-        charFonts[ci] = null;
-        charFontNames[ci] = '';
-        characterReadFailures.push({ character_index:ci, reason:characterReadError.message });
-      }
-    }
-    var scriptRuns = [], activeRun = null;
-    for (var sri = 0; sri < chars.length; sri++) {
-      var script = dpmClassifyTextCharacter(chars, sri);
-      if (script !== 'han' && script !== 'latin') { activeRun = null; continue; }
-      var runFont = charFonts[sri], runFontName = charFontNames[sri] || '';
-      if (!runFont) { activeRun = null; continue; }
-      var runKey = script + '|' + runFontName + '|' + runFont.font_family + '|' + runFont.font_style + '|' + runFont.is_font_missing;
-      if (activeRun && activeRun._key === runKey && activeRun.end === sri) activeRun.end = sri + 1;
-      else {
-        activeRun = { script: script, start: sri, end: sri + 1, font_name:runFontName, font_family: runFont.font_family, font_style: runFont.font_style, is_font_missing: runFont.is_font_missing, _key: runKey };
-        scriptRuns.push(activeRun);
-      }
-    }
-    for (var sri2 = 0; sri2 < scriptRuns.length; sri2++) delete scriptRuns[sri2]._key;
-    var source = [], textContent = '';
-    if (attrs.length) source = attrs;
-    else {
-      try {
-        var rangeAttrs = target.textRange.characterAttributes;
-        if (rangeAttrs) source = [rangeAttrs];
-      } catch (rangeAttributeError) {
-        characterReadFailures.push({ character_index:null, reason:'TextRange character attributes unavailable: ' + rangeAttributeError.message });
-      }
-    }
-    try {
-      var directContents = target.contents;
-      if (typeof directContents === 'string') textContent = directContents;
-    } catch (_) {}
-    if (typeof textContent !== 'string' || textContent === '') {
-      try {
-        var rangeContents = target.textRange.contents;
-        if (typeof rangeContents === 'string') textContent = rangeContents;
-      } catch (_) {}
-    }
-    if (typeof textContent !== 'string') textContent = '';
-    var properties = {
-      text_length: textContent.length,
-      text_content: textContent,
-      font_runs: runs,
-      script_runs: scriptRuns
-    };
-    if (characterReadFailures.length) {
-      properties.character_metrics_partial = true;
-      properties.character_read_failures = characterReadFailures;
-    }
-    try { properties.has_text_overflow = target.overflows; } catch (_) {}
-    if (runs.length) { properties.font_family = runs[0].font_family; properties.font_style = runs[0].font_style; properties.is_font_missing = runs[0].is_font_missing; properties.is_font_embeddable = runs[0].is_font_embeddable; }
-    var fields = [ ['font_caps', 'capitalization', caps], ['font_size', 'size'], ['tracking', 'tracking'], ['kerning', 'kerningMethod', kern], ['leading', 'leading'], ['auto_leading', 'autoLeading'], ['baseline_shift', 'baselineShift'], ['horizontal_scale', 'horizontalScale'], ['vertical_scale', 'verticalScale'] ];
-    var mixed = [];
-    for (var fi = 0; fi < fields.length; fi++) { var values = []; for (var ai = 0; ai < source.length; ai++) { var value = safe(source[ai], fields[fi][1]); if (typeof fields[fi][2] === 'function') value = fields[fi][2](value); values.push(value); } var u = uniform(values); if (typeof u.value !== 'undefined') properties[fields[fi][0]] = u.value; if (u.mixed) mixed.push(fields[fi][0]); }
-    var paraValues = [], leadingTypes = [], paragraphReadFailures = [];
-    for (var pi = 0; pi < target.paragraphs.length; pi++) {
-      try {
-        var paragraph = target.paragraphs[pi];
-        if (!paragraph) throw new Error('Paragraph wrapper unavailable');
-        var pa = paragraph.paragraphAttributes;
-        if (!pa) throw new Error('Paragraph attributes unavailable');
-        var paragraphJustification = safe(pa, 'justification');
-        var paragraphLeadingType = safe(pa, 'leadingType');
-        if (typeof paragraphJustification !== 'undefined') paraValues.push(justify(paragraphJustification));
-        if (typeof paragraphLeadingType !== 'undefined') leadingTypes.push(leadingType(paragraphLeadingType));
-      } catch (paragraphReadError) {
-        paragraphReadFailures.push({ paragraph_index:pi, reason:paragraphReadError.message });
-      }
-    }
-    var alignment = uniform(paraValues), lt = uniform(leadingTypes); if (typeof alignment.value !== 'undefined') properties.paragraph_alignment = alignment.value; if (typeof lt.value !== 'undefined') properties.leading_type = lt.value; if (alignment.mixed) mixed.push('paragraph_alignment'); if (lt.mixed) mixed.push('leading_type');
-    if (paragraphReadFailures.length) { properties.paragraph_metrics_partial = true; properties.paragraph_read_failures = paragraphReadFailures; }
-    if (mixed.length) properties.mixed_fields = mixed;
-    var result = { uuid: uuid, properties: properties };
-    if (typeof storyIndex === 'number') result.story_index = storyIndex;
+  function wants(field) { return selected === null || selected["$"+field] === true; }
+  function included(fields) {
+    var result=[];
+    for (var i=0; i<fields.length; i++) if (wants(fields[i][0])) result.push(fields[i]);
     return result;
   }
-  var out = [], failed = [], ids = params.uuids || [], useAllStories = params.all_stories === true;
-  if (useAllStories && ids.length) {
-    writeResultFile(RESULT_PATH, { error:true, message:'Specify either all_stories=true or uuids, not both.' });
-  } else if (useAllStories) {
-    for (var si = 0; si < doc.stories.length; si++) {
-      try { out.push(metric(doc.stories[si], null, si)); }
-      catch (storyError) { failed.push({story_index:si,reason:storyError.message}); }
+  var charFields=included([
+    ['font_caps','capitalization',dpmCaps],['font_size','size',dpmNumber],['tracking','tracking',dpmNumber],
+    ['kerning','kerningMethod',dpmKern],['leading','leading',dpmNumber],['auto_leading','autoLeading',dpmBoolean],
+    ['baseline_shift','baselineShift',dpmNumber],['horizontal_scale','horizontalScale',dpmNumber],
+    ['vertical_scale','verticalScale',dpmNumber],['rotation','rotation',dpmNumber]
+  ]);
+  var paraFields=included([
+    ['paragraph_alignment','justification',dpmJustify],['leading_type','leadingType',dpmLeadingType],
+    ['space_before','spaceBefore',dpmNumber],['space_after','spaceAfter',dpmNumber],
+    ['auto_leading_amount','autoLeadingAmount',dpmNumber]
+  ]);
+  var fontFields=[], possibleFonts=['font_name','font_family','font_style','is_font_missing'];
+  for (var f=0; f<possibleFonts.length; f++) if (wants(possibleFonts[f])) fontFields.push(possibleFonts[f]);
+  var needFont=wants('font_runs') || wants('script_runs') || fontFields.length > 0;
+  var checkFont=wants('font_runs') || wants('script_runs') || wants('is_font_missing');
+  var needCharacters=needFont || charFields.length > 0;
+
+  function metric(target, uuid, storyIndex, identity) {
+    var statuses={}, collectionStatuses={}, coverage={}, mixed=[], properties={field_status:statuses};
+    function summarize(key, value, total) {
+      var status=dpmFieldStatus(value,total);
+      statuses[key]=status;
+      if (value.differs) mixed.push(key);
+      properties[key]=status === 'UNIFORM' ? value.value : null;
+      if (status === 'PARTIAL' || status === 'UNAVAILABLE') coverage[key]={observed:value.observed,total:total};
     }
-    writeResultFile(RESULT_PATH, { success: failed.length === 0, details: { requested_count: doc.stories.length, returned_count: out.length, failed_count: failed.length, target_mode:'all_stories' }, typography_metrics: out, failed_objects: failed });
-  } else if (ids.length) {
-    for (var i = 0; i < ids.length; i++) { var item = findItemByUUID(ids[i]); if (!item) failed.push({uuid:ids[i],reason:'No object found matching UUID'}); else if (item.typename !== 'TextFrame') failed.push({uuid:ids[i],reason:'Object is not a TextFrame'}); else out.push(metric(item, ids[i], null)); }
-    writeResultFile(RESULT_PATH, { success: failed.length === 0, details: { requested_count: ids.length, returned_count: out.length, failed_count: failed.length, target_mode:'uuids' }, typography_metrics: out, failed_objects: failed });
-  } else {
-    writeResultFile(RESULT_PATH, { error:true, message:'Provide uuids or set all_stories=true.' });
+    function scalar(key, value) {
+      if (!wants(key)) return;
+      var entry=dpmCoverage(); dpmObserveField(entry,value); summarize(key,entry,1);
+    }
+    function collectionStatus(key, observed, total) {
+      if (!wants(key)) return;
+      if (total === 0 || (total !== null && observed === total)) collectionStatuses[key]='COMPLETE';
+      else if (observed > 0) collectionStatuses[key]='PARTIAL';
+      else collectionStatuses[key]='UNAVAILABLE';
+      if (collectionStatuses[key] !== 'COMPLETE') coverage[key]={observed:observed,total:total};
+    }
+    var range=dpmReadValue(target,'textRange');
+    if (wants('text_length') || wants('text_content')) {
+      var content=dpmString(dpmReadValue(target,'contents'));
+      if (content === undefined) content=dpmString(dpmReadValue(range,'contents'));
+      scalar('text_content',content);
+      scalar('text_length',content === undefined ? undefined : content.length);
+    }
+    if (wants('has_text_overflow')) {
+      var overflow=dpmOverflow(target);
+      scalar('has_text_overflow',overflow.value);
+      properties.overflow_source=overflow.source;
+    }
+    scalar('is_font_embeddable',undefined);
+    if (needCharacters) {
+      var chars=dpmReadValue(target,'characters');
+      if (!chars) chars=dpmReadValue(range,'characters');
+      var count=dpmNumber(dpmReadValue(chars,'length'));
+      var tallies=[], fonts=[], unique={}, scriptInput=[], scriptFonts=[], charFailures=[];
+      var charSeen=0, fontSeen=0, scriptSeen=0;
+      var insertion=count === 0;
+      var span=insertion ? 1 : count;
+      var ci;
+      for (ci=0; ci<charFields.length+fontFields.length; ci++) tallies.push(dpmCoverage());
+      for (ci=0; ci<span; ci++) {
+        var ch=insertion ? range : dpmReadCharacter(chars,ci,stats);
+        var attrs=dpmReadValue(ch,'characterAttributes');
+        if (!attrs && charFailures.length < 64) charFailures.push({character_index:insertion?null:ci,reason:'Character attributes unavailable'});
+        if (attrs) charSeen++;
+        // Snapshot scalar values while this character's native wrapper is current.
+        for (var k=0; k<charFields.length; k++) {
+          var field=charFields[k];
+          dpmObserveField(tallies[k],field[2](dpmReadValue(attrs,field[1])));
+        }
+        var font=needFont ? readFont(attrs,checkFont) : null;
+        if (font) {
+          for (var k=0; k<fontFields.length; k++) dpmObserveField(tallies[charFields.length+k],font[fontFields[k]]);
+          if (!insertion && font.font_name && font.font_family && font.font_style) {
+            fontSeen++;
+            var key='$'+font.font_name;
+            if (wants('font_runs') && !unique[key]) {
+              unique[key]=true;
+              fonts.push({font_name:font.font_name,font_family:font.font_family,font_style:font.font_style,
+                is_font_missing:font.is_font_missing,is_font_embeddable:null,embeddable_status:'NOT_EXPOSED_BY_CLASSIC_DOM'});
+            }
+          }
+        }
+        if (!insertion && wants('script_runs')) {
+          var contents=dpmString(dpmReadValue(ch,'contents'));
+          scriptInput.push({contents:contents});
+          scriptFonts.push(font);
+        }
+      }
+      properties.character_count=count === undefined ? null : count;
+      properties.character_scope=insertion ? 'insertion' : 'characters';
+      for (var k=0; k<charFields.length; k++) summarize(charFields[k][0],tallies[k],span === undefined ? null : span);
+      for (var k=0; k<fontFields.length; k++) summarize(fontFields[k],tallies[charFields.length+k],span === undefined ? null : span);
+      if (wants('font_runs')) {
+        properties.font_runs=fonts;
+        collectionStatus('font_runs',fontSeen,count === undefined ? null : count);
+      }
+      if (wants('script_runs')) {
+        var runs=[], active=null, lastKey=null;
+        for (var k=0; k<scriptInput.length; k++) {
+          var script=dpmClassifyTextCharacter(scriptInput,k);
+          var runFont=scriptFonts[k];
+          var classified=script==='han' || script==='latin';
+          var readable=scriptInput[k].contents !== undefined && (!classified || (runFont && runFont.font_name && runFont.font_family && runFont.font_style));
+          if (readable) scriptSeen++;
+          if (!classified || !readable) { active=null; continue; }
+          var key=script+'|'+runFont.font_name;
+          if (active && key===lastKey && active.end===k) active.end=k+1;
+          else {
+            active={script:script,start:k,end:k+1,font_name:runFont.font_name,font_family:runFont.font_family,
+              font_style:runFont.font_style,is_font_missing:runFont.is_font_missing};
+            runs.push(active); lastKey=key;
+          }
+        }
+        properties.script_runs=runs;
+        collectionStatus('script_runs',scriptSeen,count === undefined ? null : count);
+      }
+      if (span === undefined || charSeen < span) {
+        properties.character_metrics_partial=true;
+        properties.character_read_failures=charFailures;
+      }
+    }
+    if (paraFields.length) {
+      var paragraphs=dpmReadValue(target,'paragraphs');
+      if (!paragraphs) paragraphs=dpmReadValue(range,'paragraphs');
+      var count=dpmNumber(dpmReadValue(paragraphs,'length')), tallies=[], failures=[];
+      var paraSeen=0;
+      for (var k=0; k<paraFields.length; k++) tallies.push(dpmCoverage());
+      for (var p=0; p<count; p++) {
+        var attrs=dpmReadValue(dpmReadValue(paragraphs,p),'paragraphAttributes');
+        if (!attrs && failures.length < 64) failures.push({paragraph_index:p,reason:'Paragraph attributes unavailable'});
+        if (attrs) paraSeen++;
+        for (var k=0; k<paraFields.length; k++) {
+          var field=paraFields[k];
+          dpmObserveField(tallies[k],field[2](dpmReadValue(attrs,field[1])));
+        }
+      }
+      properties.paragraph_count=count === undefined ? null : count;
+      for (var k=0; k<paraFields.length; k++) summarize(paraFields[k][0],tallies[k],count === undefined ? null : count);
+      if (count === undefined || paraSeen < count) {
+        properties.paragraph_metrics_partial=true; properties.paragraph_read_failures=failures;
+      }
+    }
+    if (wants('font_runs') || wants('script_runs')) properties.collection_status=collectionStatuses;
+    for (var name in coverage) { properties.field_coverage=coverage; break; }
+    if (mixed.length) properties.mixed_fields=mixed;
+    var result={uuid:uuid,properties:properties};
+    if (identity) result.identity_status=identity;
+    if (typeof storyIndex === 'number') result.story_index=storyIndex;
+    return result;
   }
-} catch (e) { writeResultFile(RESULT_PATH, { error:true, message:'get_typography_metrics failed: '+e.message, line:e.line }); }
+  var out=[], failed=[], ids=params.uuids || [], stories=params.all_stories===true;
+  if ((stories && ids.length) || (!stories && !ids.length)) {
+    var message=stories ? 'Specify either all_stories=true or uuids, not both.' : 'Provide uuids or set all_stories=true.';
+    writeResultFile(RESULT_PATH,{error:true,message:message});
+  } else {
+    var targets=stories ? doc.stories : ids, lookup=stories ? null : makeReadIdentityLookup(doc);
+    var count=targets.length;
+    for (var i=0; i<count; i++) {
+      var failure=stories ? {story_index:i} : {uuid:ids[i]};
+      try {
+        if (stories) out.push(metric(targets[i],null,i,null));
+        else {
+          var resolved=lookup(ids[i]);
+          if (!resolved.item) { failure.code=resolved.code; throw new Error('No uniquely identifiable object found matching UUID'); }
+          if (resolved.item.typename !== 'TextFrame') throw new Error('Object is not a TextFrame');
+          out.push(metric(resolved.item,ids[i],null,readItemIdentity(resolved.item).identity_status));
+        }
+      } catch (e) { failure.reason=e.message; failed.push(failure); }
+    }
+    writeResultFile(RESULT_PATH,{success:failed.length===0,
+      details:{requested_count:count,returned_count:out.length,failed_count:failed.length,target_mode:stories?'all_stories':'uuids'},
+      typography_metrics:out,failed_objects:failed,read_stats:stats});
+  }
+} catch (e) { writeResultFile(RESULT_PATH,{error:true,message:'get_typography_metrics failed: '+e.message,line:e.line}); }
 `;
 
 const writeJsx = `
@@ -388,8 +453,10 @@ export function register(server: McpServer): void {
   server.registerTool('get_typography_metrics', {
     title: 'Get Typography Metrics',
     description: 'Read typography in one background JSX execution. Pass uuids for explicit TextFrame targets. For document-wide typography verification, use all_stories=true to read Story text directly without depending on doc.textFrames wrappers or PageItem UUIDs. Do not combine target modes. Compatible with the official GetTypographyMetrics response shape for typography fields. Classic DOM cannot read font embedding permissions, so is_font_embeddable is null with NOT_EXPOSED_BY_CLASSIC_DOM rather than guessed.',
-    inputSchema: { uuids: uuids.optional(), all_stories: allStories }, annotations: READ_ANNOTATIONS,
-  }, async (params) => executeToolJsx(readJsx, params));
+    inputSchema: { uuids: uuids.optional(), all_stories: allStories,
+      fields: z.array(z.enum(typographyReadFields)).min(1).optional().describe('Optional typography field projection. Omit for the full read. Field states accompany the requested fields.'),
+    }, annotations: READ_ANNOTATIONS,
+  }, async (params) => executeToolJsx(typographyMetricsJsx, params));
   server.registerTool('set_typography', {
     title: 'Set Typography',
     description: 'Set explicitly supplied character and paragraph formatting in one background JSX execution. This is the direct tool for ordinary natural-language requests that change fonts, paragraph alignment, or text color across the current/open Illustrator document; for those document-wide requests call this tool with all_stories=true without first inspecting the Illustrator UI, selecting objects, navigating menus, or discovering TextFrame UUIDs. Pass uuids only for explicit TextFrame targets. For document-wide typography, use all_stories=true so the write operates through Story text directly and does not depend on doc.textFrames wrappers or PageItem UUIDs. Before any Story mutation, the Story/TextRange surfaces used by this tool are read-checked in a no-mutation preflight. Story mode intentionally does not dereference story.textFrames because valid documents can expose readable Story text while TextFrame wrappers throw Error 45. Lock/hidden/editable state is not exposed on Story/TextRange; Illustrator write rejection is reported if a Story is not writable. Do not combine target modes. `character` applies target-wide first; optional `script_rules.han` and `.latin` then override only matching Han/Latin characters. CJK/full-width punctuation defaults to Han; ASCII digits and punctuation default to Latin; spaces, tabs, CR/LF, and unclassified characters are left unchanged by script rules. Paragraph formatting remains target-wide. Specify a script font by exact `font_name` or exact `font_family` plus `font_style`; missing fonts do not fall back and are reported per rule/property.',

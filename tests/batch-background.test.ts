@@ -271,7 +271,7 @@ test("typography stays a two-tool batch Core surface with honest Classic DOM lim
   assert.match(typography, /paragraph_alignment/);
   assert.match(typography, /without first inspecting the Illustrator UI, selecting objects, navigating menus, or discovering TextFrame UUIDs/);
   assert.doesNotMatch(typography, /results\.every/);
-  assert.match(typography, /executeToolJsx\(readJsx, params\)/);
+  assert.match(typography, /executeToolJsx\(typographyMetricsJsx, params\)/);
   assert.doesNotMatch(typography, /activate:\s*true/);
   assert.match(detail, /autoLeadingAmount/);
   assert.doesNotMatch(detail, /pa\.leading\s*=/);
