@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 // Phase 1: 基本読み取りツール
 import { register as registerGetDocumentInfo } from './read/get-document-info.js';
+import { register as registerCapturePreview } from './read/capture-preview.js';
 import { register as registerGetArtboards } from './read/get-artboards.js';
 import { register as registerGetLayers } from './read/get-layers.js';
 import { register as registerGetSelection } from './read/get-selection.js';
@@ -94,6 +95,7 @@ export function registerAllTools(server: McpServer): void {
   // Phase 1: 基本読み取りツール
   registerGetDocumentInfo(server);
   registerGetArtboards(server);
+  registerCapturePreview(server);
   registerGetLayers(server);
   registerGetSelection(server);
   registerListTextFrames(server);

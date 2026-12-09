@@ -23,11 +23,11 @@ function result(status: VerticalFlowExecutionResult['status']): VerticalFlowExec
   };
 }
 
-test('layout_vertical_flow is registered exactly once, raises the public count to 94, and has the locked V1 schema', () => {
+test('layout_vertical_flow is registered exactly once, preserves its tool surface, and has the locked V1 schema', () => {
   const registered = (createDesignProductionMcpServer() as unknown as { _registeredTools: Record<string, unknown> })._registeredTools;
   assert.ok(registered.layout_vertical_flow);
   assert.equal(Object.keys(registered).filter((name) => name === 'layout_vertical_flow').length, 1);
-  assert.equal(Object.keys(registered).length, 94);
+  assert.equal(Object.keys(registered).length, 95);
   assert.deepEqual(Object.keys(layoutVerticalFlowSchema.shape), ['item_uuids']);
   assert.equal(layoutVerticalFlowSchema.safeParse({ item_uuids: ['first'] }).success, true);
 });
