@@ -14,6 +14,20 @@ ORIGINAL_LOCK_SHA="$(/usr/bin/shasum -a 256 < "$ROOT/package-lock.json" | cut -d
 HTTP_REFERENCE="$ORIGINAL_COMMIT"
 BUNDLE_ID=com.dpm.desktop.plan-b-qa
 DOMAIN=plan-b-qa
+BUILD_CONFIGURATION=plan-b-qa
+HTTP_PORT=43136
+R7_QA_SWIFT_FLAG=()
+case "${DPM_PRODUCT_BUILD_CONFIGURATION:-plan-b-qa}" in
+  plan-b-qa) ;;
+  r7a-qa)
+    BUNDLE_ID=com.dpm.desktop.r7a-p0-01-candidate
+    DOMAIN=r7a-p0-01-candidate
+    BUILD_CONFIGURATION=r7a-qa
+    HTTP_PORT=43217
+    R7_QA_SWIFT_FLAG=(-Xswiftc -DDPM_R7_QA_BUILD)
+    ;;
+  *) echo "Unsupported DPM_PRODUCT_BUILD_CONFIGURATION" >&2; exit 2 ;;
+esac
 DESKTOP_VERSION=1.1.0
 DESKTOP_BUILD=9
 NODE="$NODE_RUNTIME/node/bin/node"
@@ -47,7 +61,7 @@ APP_PAYLOAD="$STAGED_RUNTIME/app"
 BUILD_ROOT="${DPM_PRODUCT_BUILD_ROOT:-$STAGING/build}"
 export CLANG_MODULE_CACHE_PATH="${CLANG_MODULE_CACHE_PATH:-$BUILD_ROOT/module-cache}"
 mkdir -p "$APP_STAGE/Contents/MacOS" "$APP_PAYLOAD" "$STAGED_RUNTIME/node/bin" "$BUILD_ROOT"
-"$NODE" "$SCRIPT_DIR/artifact-identity.mjs" source "$SOURCE_ROOT" "$SOURCE_IDENTITY" "$BUILD_ID" "plan-b-qa" "$DOMAIN"
+"$NODE" "$SCRIPT_DIR/artifact-identity.mjs" source "$SOURCE_ROOT" "$SOURCE_IDENTITY" "$BUILD_ID" "$BUILD_CONFIGURATION" "$DOMAIN"
 
 ORIGINAL="$STAGING/original"
 mkdir "$ORIGINAL"
@@ -81,7 +95,8 @@ cp "$NODE_RUNTIME/node/LICENSE" "$STAGED_RUNTIME/node/LICENSE"
 /usr/bin/codesign --force --sign - "$STAGED_RUNTIME/node/bin/node"
 /usr/bin/codesign --verify --strict "$STAGED_RUNTIME/node/bin/node"
 APP_BIN="$BUILD_ROOT/app-shell/release"
-SPARKLE_LICENSE_PATH="$BUILD_ROOT/app-shell/checkouts/Sparkle/LICENSE"
+SPARKLE_FRAMEWORK_PATH="${DPM_SPARKLE_FRAMEWORK_PATH:-$APP_BIN/Sparkle.framework}"
+SPARKLE_LICENSE_PATH="${DPM_SPARKLE_LICENSE_PATH:-$BUILD_ROOT/app-shell/checkouts/Sparkle/LICENSE}"
 if [[ -n "$REUSE_SHELL_APP" ]]; then
   "$NODE" "$SCRIPT_DIR/verify-reusable-shell.mjs" "$REUSE_SHELL_APP" "$ROOT" "$STAGING/ReusableShellIdentity.json"
   mkdir -p "$APP_BIN"
@@ -92,9 +107,11 @@ if [[ -n "$REUSE_SHELL_APP" ]]; then
     [[ -d "$bundle" ]] && /usr/bin/ditto "$bundle" "$APP_BIN/$(basename "$bundle")"
   done
 else
-  swift build --disable-sandbox --disable-automatic-resolution --package-path "$ROOT/desktop/app-shell" \
+  SWIFT_PACKAGE_PATH="${DPM_SWIFT_PACKAGE_PATH:-$ROOT/desktop/app-shell}"
+  [[ "$SWIFT_PACKAGE_PATH" = /* && -f "$SWIFT_PACKAGE_PATH/Package.swift" ]] || { echo "Invalid DPM_SWIFT_PACKAGE_PATH" >&2; exit 2; }
+  swift build --disable-sandbox --disable-automatic-resolution --package-path "$SWIFT_PACKAGE_PATH" \
     --scratch-path "$BUILD_ROOT/app-shell" --cache-path "$BUILD_ROOT/swiftpm-cache" \
-    -c release -Xswiftc -DDPM_PRODUCT_BUILD \
+    -c release -Xswiftc -DDPM_PRODUCT_BUILD "${R7_QA_SWIFT_FLAG[@]}" \
     -Xswiftc -file-prefix-map -Xswiftc "$SOURCE_ROOT=." \
     -Xswiftc -file-prefix-map -Xswiftc "$BUILD_ROOT=./build" --product DPMDesktop
 fi
@@ -103,7 +120,7 @@ APP_EXECUTABLE="$APP_STAGE/Contents/MacOS/DPMDesktop"
 /usr/bin/strip -S "$APP_EXECUTABLE"
 FRAMEWORKS="$APP_STAGE/Contents/Frameworks"
 mkdir -p "$FRAMEWORKS"
-/usr/bin/ditto "$APP_BIN/Sparkle.framework" "$FRAMEWORKS/Sparkle.framework"
+/usr/bin/ditto "$SPARKLE_FRAMEWORK_PATH" "$FRAMEWORKS/Sparkle.framework"
 cp "$SPARKLE_LICENSE_PATH" "$APP_STAGE/Contents/Resources/Sparkle-LICENSE.txt"
 while IFS= read -r rpath; do
   case "$rpath" in
@@ -129,11 +146,11 @@ APP_ICON="$APP_BIN/DPMDesktop_DPMDesktop.bundle/AppIcon.icns"
 cp "$APP_ICON" "$APP_STAGE/Contents/Resources/AppIcon.icns"
 cp "$SCRIPT_DIR/templates/Info.plist" "$APP_STAGE/Contents/Info.plist"
 printf 'APPL????' > "$APP_STAGE/Contents/PkgInfo"
-python3 - "$APP_STAGE" "$SOURCE_IDENTITY" "$ORIGINAL_COMMIT" "$ORIGINAL_TREE" "$ORIGINAL_LOCK_SHA" "$HTTP_REFERENCE" "$DOMAIN" "$BUNDLE_ID" "$DESKTOP_VERSION" "$DESKTOP_BUILD" <<'PY'
+python3 - "$APP_STAGE" "$SOURCE_IDENTITY" "$ORIGINAL_COMMIT" "$ORIGINAL_TREE" "$ORIGINAL_LOCK_SHA" "$HTTP_REFERENCE" "$DOMAIN" "$BUNDLE_ID" "$DESKTOP_VERSION" "$DESKTOP_BUILD" "$HTTP_PORT" <<'PY'
 import datetime, hashlib, json, pathlib, plistlib, stat, sys
 
 app, identity_path = map(pathlib.Path, sys.argv[1:3])
-commit, source_tree, lock_sha, http_ref, domain, bundle_id, desktop_version, desktop_build = sys.argv[3:]
+commit, source_tree, lock_sha, http_ref, domain, bundle_id, desktop_version, desktop_build, http_port = sys.argv[3:]
 identity = json.loads(identity_path.read_text())
 resources = app / 'Contents/Resources'
 runtime = resources / 'DPMRuntime'
@@ -164,6 +181,7 @@ p = app / 'Contents/Info.plist'
 info = plistlib.loads(p.read_bytes())
 info.update(CFBundleIdentifier=bundle_id, CFBundleName='DPM Desktop',
     CFBundleDisplayName='DPM Desktop', CFBundleShortVersionString=desktop_version, CFBundleVersion=desktop_build,
+    DPMHTTPPort=int(http_port),
     CFBundleIconFile='AppIcon.icns',
     NSAppleEventsUsageDescription='DPM Desktop uses Adobe Illustrator for requests received by the local MCP service.',
     DPMBuildID=identity['buildId'], DPMSourceIdentitySHA256=identity['sourceFingerprint'],
@@ -202,6 +220,14 @@ python3 "$SCRIPT_DIR/check-public-bundle.py" "$APP_STAGE" "$SOURCE_ROOT" "$BUILD
 /usr/bin/codesign --force --sign - "$APP_STAGE"
 /usr/bin/codesign --verify --deep --strict "$APP_STAGE"
 /usr/bin/codesign --verify --strict "$STAGED_RUNTIME/node/bin/node"
+EXPECTED_SPARKLE='@rpath/Sparkle.framework/Versions/B/Sparkle'
+SPARKLE_BINARY="$APP_STAGE/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"
+[[ -f "$SPARKLE_BINARY" ]]
+/usr/bin/otool -L "$APP_EXECUTABLE" | /usr/bin/grep -Fq "$EXPECTED_SPARKLE"
+/usr/bin/otool -l "$APP_EXECUTABLE" | /usr/bin/awk '$1 == "cmd" { rpath = ($2 == "LC_RPATH") } rpath && $1 == "path" { print $2 }' | /usr/bin/grep -Fxq '@executable_path/../Frameworks'
+APP_ARCHS="$(/usr/bin/lipo -archs "$APP_EXECUTABLE")"
+SPARKLE_ARCHS="$(/usr/bin/lipo -archs "$SPARKLE_BINARY")"
+for arch in $APP_ARCHS; do case " $SPARKLE_ARCHS " in *" $arch "*) ;; *) echo "Sparkle missing app architecture: $arch" >&2; exit 1 ;; esac; done
 "$NODE" "$SCRIPT_DIR/artifact-identity.mjs" app "$APP_STAGE" "$STAGING/SignedArtifactIdentity.json"
 [[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]]
 /bin/mv -n "$APP_STAGE" "$OUTPUT"

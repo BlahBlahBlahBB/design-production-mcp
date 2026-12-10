@@ -7,6 +7,7 @@ public enum RuntimeStateDomain: Sendable {
   case qaCandidate
   case qaD0
   case planBQA
+  case r7ACandidate
 }
 
 public struct RuntimeEnvironmentRoots: Sendable, Equatable {
@@ -27,6 +28,7 @@ public enum RuntimeStateRoots {
   public static let qaComponent = "com.dpm.desktop.p1a-qa01r2"
   public static let qaD0Component = "com.dpm.desktop.p2d0-qa-candidate"
   public static let qaCandidateComponent = "com.dpm.desktop.p2c-qa-candidate"
+  public static let r7ACandidateComponent = "com.dpm.desktop.r7a-p0-01-candidate"
 
   public static func product(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
     home.appendingPathComponent("Library/Application Support", isDirectory: true)
@@ -43,6 +45,11 @@ public enum RuntimeStateRoots {
       .appendingPathComponent(qaCandidateComponent, isDirectory: true).standardizedFileURL
   }
 
+  public static func r7ACandidate(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
+    home.appendingPathComponent("Library/Application Support", isDirectory: true)
+      .appendingPathComponent(r7ACandidateComponent, isDirectory: true).standardizedFileURL
+  }
+
   /// Prepares domain-specific child-process HOME/tmp/cache roots. This only
   /// changes the launched Runtime environment; it never changes the Desktop
   /// process or the OS account home used for identity checks.
@@ -54,6 +61,7 @@ public enum RuntimeStateRoots {
     case .product: selectedRoot = product(home: accountHome)
     case .qa: selectedRoot = qa(home: accountHome)
     case .qaCandidate: selectedRoot = qaCandidate(home: accountHome)
+    case .r7ACandidate: selectedRoot = r7ACandidate(home: accountHome)
     case .planBQA: selectedRoot = accountHome.appendingPathComponent("Library/Application Support", isDirectory: true)
         .appendingPathComponent("com.dpm.desktop.plan-b-qa", isDirectory: true)
     case .qaD0: selectedRoot = accountHome.appendingPathComponent("Library/Application Support", isDirectory: true)

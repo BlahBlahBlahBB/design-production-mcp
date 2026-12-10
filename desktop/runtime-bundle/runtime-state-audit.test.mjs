@@ -9,3 +9,8 @@ test('audit logs real scoped operations and rejects outside paths and symlinks b
  await assert.rejects(a.access('Fixture',root+'/error','write',async()=>{throw new Error('EXPECTED')}));
  await a.close();assert.equal(calls,1);const lines=(await readFile(parent+'/audit/'+runID+'.jsonl','utf8')).trim().split('\n').map(JSON.parse);assert.deepEqual(lines.map(x=>x.event),['begin','complete','begin','failed']);assert.equal(lines[0].target.relativePath,'file');
 });
+test('r7 candidate state domain is accepted without sharing the older QA namespace',async()=>{
+ const parent=await mkdtemp('/private/tmp/r7a-state-audit-');const root=parent+'/state';await mkdir(root);const runID=randomUUID();
+ const audit=await RuntimeStateAccessAudit.create({domain:'r7a-p0-01-candidate',runID,stateRoot:root,auditDirectory:parent+'/audit'});
+ await audit.close();
+});

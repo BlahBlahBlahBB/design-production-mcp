@@ -158,6 +158,27 @@ export async function captureSignedAppIdentity(appPath) {
   const desktopPath = join(app, 'Contents', 'MacOS', info.CFBundleExecutable);
   const nodePath = join(runtimeRoot, 'node', 'bin', 'node');
   const code = await execFileAsync('/usr/bin/codesign', ['--verify', '--deep', '--strict', app], { maxBuffer: 4 * 1024 * 1024 });
+  const sparkleBinary = join(app, 'Contents', 'Frameworks', 'Sparkle.framework', 'Versions', 'B', 'Sparkle');
+  const [loadResult, commandsResult, appArchResult, sparkleArchResult] = await Promise.all([
+    execFileAsync('/usr/bin/otool', ['-L', desktopPath]),
+    execFileAsync('/usr/bin/otool', ['-l', desktopPath]),
+    execFileAsync('/usr/bin/lipo', ['-archs', desktopPath]),
+    execFileAsync('/usr/bin/lipo', ['-archs', sparkleBinary]),
+  ]);
+  if (!loadResult.stdout.split('\n').some(line => line.trim().startsWith('@rpath/Sparkle.framework/Versions/B/Sparkle ')))
+    throw new Error('APP_SPARKLE_LOAD_COMMAND_MISSING');
+  const rpaths = [];
+  let readingRPath = false;
+  for (const line of commandsResult.stdout.split('\n')) {
+    const fields = line.trim().split(/\s+/);
+    if (fields[0] === 'cmd') readingRPath = fields[1] === 'LC_RPATH';
+    else if (readingRPath && fields[0] === 'path') { rpaths.push(fields[1]); readingRPath = false; }
+  }
+  if (!rpaths.includes('@executable_path/../Frameworks')) throw new Error('APP_SPARKLE_FRAMEWORK_RPATH_MISSING');
+  const appArchitectures = appArchResult.stdout.trim().split(/\s+/);
+  const sparkleArchitectures = new Set(sparkleArchResult.stdout.trim().split(/\s+/));
+  if (!appArchitectures.length || appArchitectures.some(arch => !sparkleArchitectures.has(arch)))
+    throw new Error('APP_SPARKLE_ARCHITECTURE_MISMATCH');
   let details = '';
   try {
     const result = await execFileAsync('/usr/bin/codesign', ['-dv', '--verbose=4', app], { maxBuffer: 4 * 1024 * 1024 });
@@ -181,8 +202,9 @@ export async function captureSignedAppIdentity(appPath) {
     throw new Error('APP_RUNTIME_IDENTITY_MISMATCH');
   const runtimeTree = await snapshotTree(runtimeRoot);
   const productStdio = join(runtimeRoot, 'app', 'dist', 'src', 'mcp', 'stdio.js');
-  const planB = runtimeManifest.runtimeMode === 'original-mcp' && embedded.runtimeDomain === 'plan-b-qa';
-  if (planB) {
+  const productMcp = runtimeManifest.runtimeMode === 'original-mcp' &&
+    ['plan-b-qa', 'r7a-p0-01-candidate'].includes(embedded.runtimeDomain);
+  if (productMcp) {
     const stdio = await lstat(productStdio);
     if (!stdio.isFile() || runtimeManifest.originalSourceCommit !== embedded.buildProducts?.originalSourceCommit ||
         runtimeManifest.originalSourceTree !== embedded.buildProducts?.originalSourceTree) {
@@ -205,8 +227,10 @@ export async function captureSignedAppIdentity(appPath) {
     desktopExecutable: { path: `Contents/MacOS/${info.CFBundleExecutable}`, sha256: await sha256(await readFile(desktopPath)) },
     nodeExecutable: { path: 'Contents/Resources/DPMRuntime/node/bin/node', sha256: nodeHash },
     runtime: { fileManifest: runtimeTree.files, deterministicTreeSHA256: runtimeTree.sha256,
-      runtimeContentSHA256: runtimeManifest.runtimeContentSHA256, productStdioExcluded: !planB,
-      ...(planB ? { originalSourceCommit: runtimeManifest.originalSourceCommit,
+      runtimeContentSHA256: runtimeManifest.runtimeContentSHA256, productStdioExcluded: !productMcp,
+      sparkleLoadCommand: '@rpath/Sparkle.framework/Versions/B/Sparkle', sparkleRPaths: rpaths,
+      sparkleArchitectures: [...sparkleArchitectures].sort(),
+      ...(productMcp ? { originalSourceCommit: runtimeManifest.originalSourceCommit,
         originalSourceTree: runtimeManifest.originalSourceTree, packageLockSHA256: runtimeManifest.packageLockSHA256,
         jsxSHA256: runtimeManifest.jsxSHA256 } : {}) },
     appBundle: { fileManifest: tree.files, deterministicTreeSHA256: tree.sha256 },

@@ -404,7 +404,7 @@ struct RuntimeSnapshot: Sendable, Equatable {
   #if DPM_QA_BUILD
   private let qaTokenStore = HTTPAccessTokenStore(namespace: .qa)
   #endif
-  static let productPort = 43136
+  static let productPort = (Bundle.main.infoDictionary?["DPMHTTPPort"] as? Int) ?? 43136
   static let productURL = URL(string: "http://127.0.0.1:\(productPort)/mcp")!
   private let productTokenStore = LocalMCPCredentialStore()
   private var productChild: Process?
@@ -417,14 +417,20 @@ struct RuntimeSnapshot: Sendable, Equatable {
     let node = root.appendingPathComponent("node/bin/node")
     let manifestURL = root.appendingPathComponent("runtime-manifest.json")
     let launcher = resources.appendingPathComponent("DPMRuntimeHost_DPMRuntimeHostCore.bundle/ProductAdapter/product-http-launcher.mjs")
+#if DPM_R7_QA_BUILD
+    let expectedDomain = "r7a-p0-01-candidate"
+    let expectedBundleIdentifier = "com.dpm.desktop.r7a-p0-01-candidate"
+#else
     let expectedDomain = "plan-b-qa"
     let expectedBundleIdentifier = "com.dpm.desktop.plan-b-qa"
+#endif
 
     guard let info = Bundle.main.infoDictionary,
           info["CFBundleIdentifier"] as? String == expectedBundleIdentifier,
           let buildID = info["DPMBuildID"] as? String,
           let sourceIdentity = info["DPMSourceIdentitySHA256"] as? String,
           info["DPMRuntimeDomain"] as? String == expectedDomain,
+          info["DPMHTTPPort"] as? Int == Self.productPort,
           let data = try? Data(contentsOf: manifestURL),
           let manifest = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
           manifest["schemaVersion"] as? Int == 1,
@@ -467,7 +473,11 @@ struct RuntimeSnapshot: Sendable, Equatable {
     let url = Self.productURL
     do {
       let runtime = try Self.productRuntimeLocations(resources: Bundle.main.resourceURL!)
+#if DPM_R7_QA_BUILD
+      let roots = try RuntimeStateRoots.prepareEnvironment(for: .r7ACandidate)
+#else
       let roots = try RuntimeStateRoots.prepareEnvironment(for: .planBQA)
+#endif
       let runID = UUID()
       let credential = try productTokenStore.loadOrCreate(in: roots.stateRoot, stateRootCreated: roots.stateRootCreated)
       let token = credential.token

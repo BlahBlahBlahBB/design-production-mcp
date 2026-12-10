@@ -12,7 +12,7 @@ async function canonicalTarget(path) {
 }
 export class RuntimeStateAccessAudit {
   static async create({domain,runID,stateRoot,auditDirectory}) {
-    if(!['qa','production','qa-candidate','plan-b-qa'].includes(domain)||!runPattern.test(runID)||!isAbsolute(stateRoot)||!isAbsolute(auditDirectory))throw new Error('AUDIT_CONFIG');
+    if(!['qa','production','qa-candidate','plan-b-qa','r7a-p0-01-candidate'].includes(domain)||!runPattern.test(runID)||!isAbsolute(stateRoot)||!isAbsolute(auditDirectory))throw new Error('AUDIT_CONFIG');
     const root=await canonicalTarget(stateRoot);if(!(await lstat(root)).isDirectory())throw new Error('AUDIT_ROOT');
     await mkdir(auditDirectory,{recursive:true,mode:0o700});const dir=await canonicalTarget(auditDirectory);
     const file=await open(join(dir,runID+'.jsonl'),'wx',0o600);

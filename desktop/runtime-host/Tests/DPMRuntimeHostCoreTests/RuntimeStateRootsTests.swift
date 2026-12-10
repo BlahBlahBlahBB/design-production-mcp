@@ -9,8 +9,10 @@ struct RuntimeStateRootsTests {
     #expect(RuntimeStateRoots.product(home: home).path == "/fixture/home/Library/Application Support/com.dpm.desktop.delivery02")
     #expect(RuntimeStateRoots.qa(home: home).path == "/fixture/home/Library/Application Support/com.dpm.desktop.p1a-qa01r2")
     #expect(RuntimeStateRoots.qaCandidate(home: home).path == "/fixture/home/Library/Application Support/com.dpm.desktop.p2c-qa-candidate")
+    #expect(RuntimeStateRoots.r7ACandidate(home: home).path == "/fixture/home/Library/Application Support/com.dpm.desktop.r7a-p0-01-candidate")
     #expect(RuntimeStateRoots.productComponent != RuntimeStateRoots.qaComponent)
     #expect(RuntimeStateRoots.productComponent != RuntimeStateRoots.qaCandidateComponent)
+    #expect(RuntimeStateRoots.productComponent != RuntimeStateRoots.r7ACandidateComponent)
   }
 
   @Test func qaAndProductPreparePrivateDisjointRuntimeHomesTempsAndCaches() throws {
@@ -22,10 +24,13 @@ struct RuntimeStateRootsTests {
 
     let qa = try RuntimeStateRoots.prepareEnvironment(for: .qa, home: home)
     let candidate = try RuntimeStateRoots.prepareEnvironment(for: .qaCandidate, home: home)
+    let r7Candidate = try RuntimeStateRoots.prepareEnvironment(for: .r7ACandidate, home: home)
     let product = try RuntimeStateRoots.prepareEnvironment(for: .product, home: home)
     #expect(qa.stateRoot != product.stateRoot)
     #expect(candidate.stateRoot != qa.stateRoot)
     #expect(candidate.stateRoot != product.stateRoot)
+    #expect(r7Candidate.stateRoot != product.stateRoot)
+    #expect(r7Candidate.stateRoot != candidate.stateRoot)
     #expect(qa.home != product.home)
     #expect(qa.temporary != product.temporary)
     #expect(qa.cache != product.cache)
@@ -33,6 +38,7 @@ struct RuntimeStateRootsTests {
     #expect(candidate.temporary != product.temporary)
     #expect(candidate.cache != product.cache)
     for path in [qa.home, qa.temporary, qa.cache, candidate.home, candidate.temporary, candidate.cache,
+                 r7Candidate.home, r7Candidate.temporary, r7Candidate.cache,
                  product.home, product.temporary, product.cache] {
       let attributes = try FileManager.default.attributesOfItem(atPath: path.path)
       #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o700)

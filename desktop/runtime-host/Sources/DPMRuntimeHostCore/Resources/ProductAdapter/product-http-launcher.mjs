@@ -174,7 +174,7 @@ async function launch() {
   const manifest = JSON.parse(readFileSync(new URL("runtime-manifest.json", runtimeRoot), "utf8"));
   if (!instanceId || !Number.isSafeInteger(generation) || generation < 1
       || !Number.isInteger(port) || port < 1 || port > 65535
-      || !buildId || manifest.buildId !== buildId || domain !== "plan-b-qa"
+      || !buildId || manifest.buildId !== buildId || !["plan-b-qa", "r7a-p0-01-candidate"].includes(domain)
       || manifest.runtimeDomain !== domain || !/^[a-f0-9]{64}$/.test(manifest.sourceInputSHA256 ?? '')) {
     throw new Error("PLAN_B_LAUNCH_IDENTITY_INVALID");
   }
