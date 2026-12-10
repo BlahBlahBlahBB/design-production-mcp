@@ -1,0 +1,41 @@
+{
+  "category": "ASSEMBLED_RUNTIME_PRODUCTION_HANDLER_PROTOCOL_QA",
+  "buildId": "23937819-cf9e-4b62-95d1-18231639fa49",
+  "sourceInputSHA256": "c705e059375d56f5a7d48994c5751423b179f2f5c2fe6636f71cb8815e6086ad",
+  "runtimeContentSHA256": "c53d1d14d1309625b8ef9688789adfa5e9ecbc0bd6abe32972069b490c0a0d0a",
+  "tests": [
+    {
+      "iteration": 0,
+      "childPid": 78716,
+      "executable": "/Users/shouchen.nsc/.codex/worktrees/r6-d/DPM-Desktop/artifacts/r6d-candidate-final/DPM Desktop.app/Contents/Resources/DPMRuntime/node/bin/node",
+      "launcher": "ProductAdapter/product-http-launcher.mjs",
+      "auth": "PASS",
+      "body64MiB": "PASS_DECLARED_AND_ACTUAL_STREAMED_LIMIT_PLUS_ONE",
+      "sessionIsolation": "PASS",
+      "tools": 97,
+      "safetyArguments": "PASS",
+      "unknownPersistent": "PASS",
+      "readAdmission": "PASS",
+      "implicitGrant": "NONE",
+      "listMedianMs": 5.676459000000023
+    },
+    {
+      "iteration": 1,
+      "childPid": 78717,
+      "executable": "/Users/shouchen.nsc/.codex/worktrees/r6-d/DPM-Desktop/artifacts/r6d-candidate-final/DPM Desktop.app/Contents/Resources/DPMRuntime/node/bin/node",
+      "launcher": "ProductAdapter/product-http-launcher.mjs",
+      "auth": "PASS",
+      "body64MiB": "PASS_DECLARED_AND_ACTUAL_STREAMED_LIMIT_PLUS_ONE",
+      "sessionIsolation": "PASS",
+      "tools": 97,
+      "safetyArguments": "PASS",
+      "unknownPersistent": "PASS",
+      "readAdmission": "PASS",
+      "implicitGrant": "NONE",
+      "listMedianMs": 5.723208000000113
+    }
+  ],
+  "stdioHttpParity": "PASS_97_SCHEMAS",
+  "designFilesOpened": 0,
+  "nativeDispatches": 0
+}

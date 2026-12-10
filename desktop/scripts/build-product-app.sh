@@ -8,11 +8,14 @@ OUTPUT="${1:-}"
 NODE_RUNTIME="${2:-}"
 ORIGINAL_REPO="${3:-}"
 NODE_SHA256_EXPECTED="${4:-}"
+REUSE_SHELL_APP="${DPM_REUSE_VERIFIED_SHELL_APP:-}"
 ORIGINAL_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 ORIGINAL_LOCK_SHA="$(/usr/bin/shasum -a 256 < "$ROOT/package-lock.json" | cut -d' ' -f1)"
 HTTP_REFERENCE="$ORIGINAL_COMMIT"
 BUNDLE_ID=com.dpm.desktop.plan-b-qa
 DOMAIN=plan-b-qa
+DESKTOP_VERSION=1.1.0
+DESKTOP_BUILD=9
 NODE="$NODE_RUNTIME/node/bin/node"
 [[ $# -eq 4 && "$OUTPUT" = /* && "$OUTPUT" = *.app && ! -e "$OUTPUT" && ! -L "$OUTPUT" &&
    "$NODE_RUNTIME" = /* && -x "$NODE" && -f "$NODE_RUNTIME/node/LICENSE" && "$ORIGINAL_REPO" = /* &&
@@ -23,6 +26,12 @@ NODE="$NODE_RUNTIME/node/bin/node"
 [[ "$(cd "$ORIGINAL_REPO" && pwd -P)" = "$ROOT" ]]
 [[ "$(/usr/bin/shasum -a 256 < "$NODE" | cut -d' ' -f1)" = "$NODE_SHA256_EXPECTED" ]]
 /usr/bin/codesign --verify --strict "$NODE"
+if [[ -n "$REUSE_SHELL_APP" ]]; then
+  [[ "$REUSE_SHELL_APP" = /* && "$REUSE_SHELL_APP" = *.app && -d "$REUSE_SHELL_APP" && ! -L "$REUSE_SHELL_APP" ]] || {
+    echo "DPM_REUSE_VERIFIED_SHELL_APP must name an absolute, existing candidate App" >&2
+    exit 2
+  }
+fi
 
 # Capture exact dirty candidate bytes; never use git archive or historical dist.
 [[ -f "$ROOT/src/mcp/product-runtime.ts" && -f "$ROOT/src/executor/execution-coordinator.ts" ]]
@@ -71,19 +80,31 @@ cp -p "$NODE" "$STAGED_RUNTIME/node/bin/node"
 cp "$NODE_RUNTIME/node/LICENSE" "$STAGED_RUNTIME/node/LICENSE"
 /usr/bin/codesign --force --sign - "$STAGED_RUNTIME/node/bin/node"
 /usr/bin/codesign --verify --strict "$STAGED_RUNTIME/node/bin/node"
-swift build --disable-sandbox --disable-automatic-resolution --package-path "$ROOT/desktop/app-shell" \
-  --scratch-path "$BUILD_ROOT/app-shell" --cache-path "$BUILD_ROOT/swiftpm-cache" \
-  -c release -Xswiftc -DDPM_PRODUCT_BUILD \
-  -Xswiftc -file-prefix-map -Xswiftc "$SOURCE_ROOT=." \
-  -Xswiftc -file-prefix-map -Xswiftc "$BUILD_ROOT=./build" --product DPMDesktop
 APP_BIN="$BUILD_ROOT/app-shell/release"
+SPARKLE_LICENSE_PATH="$BUILD_ROOT/app-shell/checkouts/Sparkle/LICENSE"
+if [[ -n "$REUSE_SHELL_APP" ]]; then
+  "$NODE" "$SCRIPT_DIR/verify-reusable-shell.mjs" "$REUSE_SHELL_APP" "$ROOT" "$STAGING/ReusableShellIdentity.json"
+  mkdir -p "$APP_BIN"
+  SPARKLE_LICENSE_PATH="$REUSE_SHELL_APP/Contents/Resources/Sparkle-LICENSE.txt"
+  cp -p "$REUSE_SHELL_APP/Contents/MacOS/DPMDesktop" "$APP_BIN/DPMDesktop"
+  /usr/bin/ditto "$REUSE_SHELL_APP/Contents/Frameworks/Sparkle.framework" "$APP_BIN/Sparkle.framework"
+  for bundle in "$REUSE_SHELL_APP/Contents/Resources/"*.bundle; do
+    [[ -d "$bundle" ]] && /usr/bin/ditto "$bundle" "$APP_BIN/$(basename "$bundle")"
+  done
+else
+  swift build --disable-sandbox --disable-automatic-resolution --package-path "$ROOT/desktop/app-shell" \
+    --scratch-path "$BUILD_ROOT/app-shell" --cache-path "$BUILD_ROOT/swiftpm-cache" \
+    -c release -Xswiftc -DDPM_PRODUCT_BUILD \
+    -Xswiftc -file-prefix-map -Xswiftc "$SOURCE_ROOT=." \
+    -Xswiftc -file-prefix-map -Xswiftc "$BUILD_ROOT=./build" --product DPMDesktop
+fi
 cp "$APP_BIN/DPMDesktop" "$APP_STAGE/Contents/MacOS/DPMDesktop"
 APP_EXECUTABLE="$APP_STAGE/Contents/MacOS/DPMDesktop"
 /usr/bin/strip -S "$APP_EXECUTABLE"
 FRAMEWORKS="$APP_STAGE/Contents/Frameworks"
 mkdir -p "$FRAMEWORKS"
 /usr/bin/ditto "$APP_BIN/Sparkle.framework" "$FRAMEWORKS/Sparkle.framework"
-cp "$BUILD_ROOT/app-shell/checkouts/Sparkle/LICENSE" "$APP_STAGE/Contents/Resources/Sparkle-LICENSE.txt"
+cp "$SPARKLE_LICENSE_PATH" "$APP_STAGE/Contents/Resources/Sparkle-LICENSE.txt"
 while IFS= read -r rpath; do
   case "$rpath" in
     /*/Toolchains/*|"$BUILD_ROOT"/*)
@@ -108,11 +129,11 @@ APP_ICON="$APP_BIN/DPMDesktop_DPMDesktop.bundle/AppIcon.icns"
 cp "$APP_ICON" "$APP_STAGE/Contents/Resources/AppIcon.icns"
 cp "$SCRIPT_DIR/templates/Info.plist" "$APP_STAGE/Contents/Info.plist"
 printf 'APPL????' > "$APP_STAGE/Contents/PkgInfo"
-python3 - "$APP_STAGE" "$SOURCE_IDENTITY" "$ORIGINAL_COMMIT" "$ORIGINAL_TREE" "$ORIGINAL_LOCK_SHA" "$HTTP_REFERENCE" "$DOMAIN" "$BUNDLE_ID" <<'PY'
+python3 - "$APP_STAGE" "$SOURCE_IDENTITY" "$ORIGINAL_COMMIT" "$ORIGINAL_TREE" "$ORIGINAL_LOCK_SHA" "$HTTP_REFERENCE" "$DOMAIN" "$BUNDLE_ID" "$DESKTOP_VERSION" "$DESKTOP_BUILD" <<'PY'
 import datetime, hashlib, json, pathlib, plistlib, stat, sys
 
 app, identity_path = map(pathlib.Path, sys.argv[1:3])
-commit, source_tree, lock_sha, http_ref, domain, bundle_id = sys.argv[3:]
+commit, source_tree, lock_sha, http_ref, domain, bundle_id, desktop_version, desktop_build = sys.argv[3:]
 identity = json.loads(identity_path.read_text())
 resources = app / 'Contents/Resources'
 runtime = resources / 'DPMRuntime'
@@ -142,20 +163,21 @@ def tree_hash(root):
 p = app / 'Contents/Info.plist'
 info = plistlib.loads(p.read_bytes())
 info.update(CFBundleIdentifier=bundle_id, CFBundleName='DPM Desktop',
-    CFBundleDisplayName='DPM Desktop', CFBundleShortVersionString='1.0.4', CFBundleVersion='8',
+    CFBundleDisplayName='DPM Desktop', CFBundleShortVersionString=desktop_version, CFBundleVersion=desktop_build,
     CFBundleIconFile='AppIcon.icns',
     NSAppleEventsUsageDescription='DPM Desktop uses Adobe Illustrator for requests received by the local MCP service.',
     DPMBuildID=identity['buildId'], DPMSourceIdentitySHA256=identity['sourceFingerprint'],
     DPMRuntimeDomain=domain, DPMBuildConfiguration=identity['buildConfiguration'])
 p.write_bytes(plistlib.dumps(info))
 
+package = json.loads((runtime / 'app/package.json').read_text())
 sdk = json.loads((runtime / 'app/node_modules/@modelcontextprotocol/sdk/package.json').read_text())
 assert sdk['version'] == '1.30.0'
 manifest = {
     'schemaVersion': 1, 'buildId': identity['buildId'], 'runtimeDomain': domain,
     'runtimeMode': 'original-mcp', 'runtimeIdentifier': 'design-production-mcp',
     'runtimeEntrypoint': 'app/dist/src/mcp/server.js', 'controlProtocol': 'plan-b.start.stdin-jsonl-v1',
-    'sourceInputSHA256': identity['sourceFingerprint'], 'coreBaseCommit': commit, 'originalSourceCommit': commit, 'originalSourceTree': source_tree, 'originalVersion': 'v0.5.0',
+    'sourceInputSHA256': identity['sourceFingerprint'], 'coreBaseCommit': commit, 'originalSourceCommit': commit, 'originalSourceTree': source_tree, 'originalVersion': f"v{package['version']}",
     'historicalHttpReferenceCommit': http_ref, 'mcpSdkVersion': sdk['version'],
     'sourceIdentitySHA256': identity['sourceFingerprint'], 'packageLockSHA256': lock_sha,
     'nodeBinarySHA256': digest(runtime / 'node/bin/node'),

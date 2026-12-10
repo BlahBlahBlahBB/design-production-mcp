@@ -1,0 +1,43 @@
+{
+  "baseline": "4523c087fa035d912cf43e89f909d0c51b1f4844",
+  "branch": "codex/r6-d-unified-build",
+  "versions": {
+    "desktop": "1.1.0",
+    "desktopBuild": "9",
+    "runtime": "v0.6.0",
+    "serverInfo": "0.6.0"
+  },
+  "buildIdentity": {
+    "buildId": "23937819-cf9e-4b62-95d1-18231639fa49",
+    "sourceFingerprint": "c705e059375d56f5a7d48994c5751423b179f2f5c2fe6636f71cb8815e6086ad",
+    "runtimeContentSHA256": "c53d1d14d1309625b8ef9688789adfa5e9ecbc0bd6abe32972069b490c0a0d0a",
+    "runtimeDistSHA256": "b5b6e9c54c5b53ab21cb124a6f482562f1786ce4cd26006bc1fb2016bdbb015e",
+    "runtimeJsxSHA256": "4beaa86c63a803007c939668ca16601816af10debf2ee807ccfadb3d7ce25a67",
+    "nodeSHA256": "43aa9baf363e1e1ede7f7e4dd16e175793312d8ef0abd7b10868ba2ba3fe27f1",
+    "appTreeSHA256": "208b7f2fbbef8e2a3f1d3949e3284f8be3661c38b209b127fee488612e1632c8",
+    "signature": "adhoc",
+    "signatureVerified": true
+  },
+  "artifacts": {
+    "appPath": "artifacts/r6d-candidate-final/DPM Desktop.app",
+    "appExecutableSHA256": "975a8359559976d0b5039850fc6954dea85c501cb5ed994efe70450ae079f90d",
+    "zipPath": "artifacts/r6d-candidate-final/DPM-Desktop-1.1.0-Build-9-macOS-arm64.zip",
+    "zipSHA256": "4cb52a1c8c1760e9a6517b6781177335f7d3d7e1c06f569410d1f857e80f6599",
+    "zipBytes": 52610898,
+    "npmTarballPath": "artifacts/r6d-candidate/design-production-mcp-0.6.0.tgz",
+    "npmTarballSHA256": "2394f2a503c68e98179fdacfff8b5f2c212fa407b747618129bd2fa311a5d62a",
+    "npmTarballSHA512": "cf605a151361b4e0f82cbbaa914182da21900f0b75522c03a9d19daf1d153ac3a973d915160a1f7334ae14153e70167ae1aeb904bb9860cdddd9a2a34a829eb4",
+    "npmTarballBytes": 801005
+  },
+  "tests": {
+    "node": "467/467",
+    "runtimeHost": "62/62",
+    "desktop": "24/24"
+  },
+  "protocol": {
+    "stdioHttpSchemaParity": "PASS_97_SCHEMAS",
+    "embeddedRuntimeGenerations": 2,
+    "nativeDispatches": 0,
+    "designFilesOpened": 0
+  }
+}

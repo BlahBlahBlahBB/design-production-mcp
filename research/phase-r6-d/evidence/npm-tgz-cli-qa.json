@@ -1,0 +1,12 @@
+{
+  "source": "isolated installed npm 0.6.0 TGZ; actual CLI bin; lifecycle scripts disabled",
+  "initialize": "PASS",
+  "serverInfo": {
+    "name": "design-production-mcp",
+    "version": "0.6.0"
+  },
+  "toolsList": "PASS",
+  "toolCount": 97,
+  "designWrites": 0,
+  "stderr": ""
+}

@@ -1,0 +1,11 @@
+Building for production...
+[0/8] Write sources
+[2/8] Copying HTTPAdapter
+[2/8] Copying ProductAdapter
+[4/8] Copying QAFixture
+[5/8] Write swift-version--58304C5D6DBC2206.txt
+[7/9] Compiling DPMRuntimeHostCore FixtureControlController.swift
+[8/10] Compiling DPMRuntimeHost main.swift
+[8/10] Write Objects.LinkFileList
+[9/10] Linking dpm-runtime-host
+Build complete! (4.22s)

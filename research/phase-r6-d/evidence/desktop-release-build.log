@@ -1,0 +1,48 @@
+[0/1] Planning build
+Building for production...
+[0/3] Write swift-version--58304C5D6DBC2206.txt
+[2/4] Compiling DPMRuntimeHostCore FixtureControlController.swift
+[3/5] Compiling DPMDesktop ActivationCodeInput.swift
+[3/5] Write Objects.LinkFileList
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/AppKit-2VI8NB39I5AT6.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/AppKit-2VI8NB39I5AT6.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/SwiftUI.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/SwiftUI-3DCHKT5UWXXCX.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/SwiftUI.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/SwiftUI-3DCHKT5UWXXCX.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Foundation.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/Foundation-24LYWIP48SHNP.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Foundation.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/Foundation-24LYWIP48SHNP.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreFoundation.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/CoreFoundation-16SA8WK3L6MQN.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreFoundation.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/CoreFoundation-16SA8WK3L6MQN.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/ServiceManagement.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/ServiceManagement-1XIJ6NIA6S5TY.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/ServiceManagement.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/ServiceManagement-1XIJ6NIA6S5TY.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/lib/swift/shims/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/_SwiftConcurrencyShims-2IMTS4WWRU7VJ.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/lib/swift/shims/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/_SwiftConcurrencyShims-2IMTS4WWRU7VJ.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreGraphics.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/CoreGraphics-1PSDCAYCIV3T9.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreGraphics.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/CoreGraphics-1PSDCAYCIV3T9.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/Darwin-1FXX23EKWOBA9.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/Darwin-1FXX23EKWOBA9.pcm
+warning: ./build/arm64-apple-macosx/release/Sparkle.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/Sparkle-184D3KXMPIJES.pcm: No such file or directory
+note: while processing ./build/arm64-apple-macosx/release/Sparkle.framework/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/Sparkle-184D3KXMPIJES.pcm
+warning: ./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/SwiftShims-2IMTS4WWRU7VJ.pcm: No such file or directory
+note: while processing ./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/SwiftShims-2IMTS4WWRU7VJ.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/Dispatch-R76HXUP80TVL.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/Dispatch-R76HXUP80TVL.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/_DarwinFoundation2-3J4ZFA06I5V1P.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/HLQ0WOW5ZLIJ/_DarwinFoundation2-3J4ZFA06I5V1P.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Foundation.framework/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/Foundation-24LYWIP48SHNP.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Foundation.framework/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/Foundation-24LYWIP48SHNP.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/Dispatch-R76HXUP80TVL.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/Dispatch-R76HXUP80TVL.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/Darwin-1FXX23EKWOBA9.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/Darwin-1FXX23EKWOBA9.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Security.framework/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/Security-3QCVXOV25KK54.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Security.framework/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/Security-3QCVXOV25KK54.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/lib/swift/shims/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/_SwiftConcurrencyShims-2IMTS4WWRU7VJ.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/lib/swift/shims/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/_SwiftConcurrencyShims-2IMTS4WWRU7VJ.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreFoundation.framework/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/CoreFoundation-16SA8WK3L6MQN.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreFoundation.framework/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/CoreFoundation-16SA8WK3L6MQN.pcm
+warning: ./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/SwiftShims-2IMTS4WWRU7VJ.pcm: No such file or directory
+note: while processing ./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/SwiftShims-2IMTS4WWRU7VJ.pcm
+warning: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/_DarwinFoundation2-3J4ZFA06I5V1P.pcm: No such file or directory
+note: while processing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/usr/include/./build/arm64-apple-macosx/release/ModuleCache/WWVQV6ASL7DL/_DarwinFoundation2-3J4ZFA06I5V1P.pcm
+[4/5] Linking DPMDesktop
+Build of product 'DPMDesktop' complete! (11.58s)

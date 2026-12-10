@@ -31,7 +31,7 @@ export function createDesignProductionMcpServer(
   production = new ManagedSessionRegistry(new LocalIllustratorBridge()),
   options: DesignProductionMcpServerOptions = {},
 ): McpServer {
-  const server = new McpServer({ name: "design-production-mcp", version: "0.3.1" });
+  const server = new McpServer({ name: "design-production-mcp", version: "0.6.0" });
   const seen = new Set<RequestId>();
   // The SDK strips arguments outside a tool's published schema. Preserve the
   // safety arguments before that step so an unsupported tool never ignores them.

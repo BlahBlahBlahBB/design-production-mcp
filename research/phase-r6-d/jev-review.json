@@ -1,0 +1,8 @@
+{
+  "reviewer": "jev-1.14.0",
+  "status": "UNAVAILABLE",
+  "attempts": 1,
+  "request": "sanitized candidate facts; type=choice with instructions and criteria",
+  "response": {"ok": false, "error": "http_error", "status": 422},
+  "note": "No retry was made; this is not an approval or review result."
+}

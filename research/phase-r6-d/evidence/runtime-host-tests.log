@@ -1,0 +1,181 @@
+[0/1] Planning build
+Building for debugging...
+[0/4] Write swift-version--58304C5D6DBC2206.txt
+Build complete! (0.14s)
+Test Suite 'All tests' started at 2026-12-10 11:46:31.417.
+Test Suite 'All tests' passed at 2026-12-10 11:46:31.418.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 1902
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite FixtureLifecycleTests started.
+􀟈  Suite HTTPAccessTokenStoreTests started.
+􀟈  Test managerConcurrentCallersShareOneRealSession() started.
+􀟈  Suite RuntimeStateRootsTests started.
+􀟈  Suite RuntimeProcessIdentityTests started.
+􀟈  Test realQAHTTPFixtureReportsFixedPortConflict() started.
+􀟈  Suite KeychainAuditTests started.
+􀟈  Test controlProtocolRequiresAllEnvelopeFieldsAndIndependentSequences() started.
+􀟈  Test managerStateStreamPublishesAndCachesRealLifecycle() started.
+􀟈  Test terminalObserversAreDeliveredExactlyOnceIncludingLateRegistrations() started.
+􀟈  Suite DPMRuntimeHostCoreTests started.
+􀟈  Test managerLaunchesBundledFixtureWithExplicitExternalNode() started.
+􀟈  Suite RuntimeStatusTests started.
+􀟈  Test controlStreamHandlesSplitAndCombinedFrames() started.
+􀟈  Test abnormalExitRevokesReady() started.
+􀟈  Test missingOrChangedBundleFixtureFailsBeforeLaunch() started.
+􀟈  Test qaResourcesFailClosedWhenMissingOrDigestMalformed() started.
+􀟈  Test managerLaunchFailureCompletesExitPreparation() started.
+􀟈  Test bundledFixtureIsDeterministicallyLocatedAndValid() started.
+􀟈  Test terminalObserverReceivesTimedOutExitAsUnverified() started.
+􀟈  Test managerPreservesAbnormalTerminalClassification() started.
+􀟈  Test concurrentStartsCreateOneFixtureProcess() started.
+􀟈  Test lateOldGenerationCallbackCannotRestoreCurrentReadyState() started.
+􀟈  Test managerExitPreparationRejectsStartUntilTerminal() started.
+􀟈  Test terminalObserverReceivesVerifiedExactlyOnce() started.
+􀟈  Test ackWithoutExitTimesOutCleansOnlyFixtureAndCannotBeClean() started.
+􀟈  Test persistentFixtureRealProcess() started.
+􀟈  Test aNewFixtureGenerationDoesNotClearBusinessUnknown() started.
+􀟈  Test managerDrainDeadlineBoundsExitPreparation() started.
+􀟈  Test fixtureCleanShutdownDrainsBothStreamsAndChecksExitAndEOF() started.
+􀟈  Test oldGenerationAndWrongSequenceCannotProveClean() started.
+􀟈  Test shutdownTimeoutTerminatesFixture() started.
+􀟈  Test qaAndProductionUseIndependentKeychainNamespaces() started.
+􀟈  Test keychainWriteFailureDoesNotReturnGeneratedToken() started.
+􀟈  Test strictLengthPrefixedCodecAcceptsOnlyOneCompleteObject() started.
+􀟈  Test keychainReadFailureNeverAttemptsToOverwrite() started.
+􀟈  Test aNewStoreAfterAppRestartReusesKeychainValue() started.
+􀟈  Test missingBuildIdentityIsRejectedBeforeAnyProcessInspection() started.
+􀟈  Test qaConnectionIdentityIsFixedIPv4Loopback() started.
+􀟈  Test rejectsNonzeroExitAndIncompleteStdoutFrame() started.
+􀟈  Test operatingSystemIdentityBindsChildPIDParentAndExecutablePath() started.
+􀟈  Test firstReadGeneratesAndStoresThenReusesToken() started.
+􀟈  Test domainAuditPathRejectsSymlinkAndSharedPermissions() started.
+􀟈  Test invalidTargetsAreRejectedBeforeAnyBackendCall() started.
+􀟈  Test mismatchedNodePathIsRejected() started.
+􀟈  Test namespaceUsesActualQueryAndCorrelatesEvents(namespace:) started.
+􀟈  Test fixtureControllerObservesRealProcessAndNeverPromotesBusinessState() started.
+􀟈  Test startAuditFailurePreventsBackendDispatch() started.
+􀟈  Test qaCandidateUsesDistinctServiceFromQAAndProduction() started.
+􀟈  Test onlyAckZeroExitAndEOFProveFixtureCleanShutdown() started.
+􀟈  Test duplicateInsertWithCompleteAuditReadsAgainInSameNamespace() started.
+􀟈  Test qaAndProductPreparePrivateDisjointRuntimeHomesTempsAndCaches() started.
+􀟈  Test qaRuntimeRejectsSymlinkedApplicationSupportWithoutProductionFallback() started.
+􀟈  Test actualAuditFileProjectsOnlySafeFields() started.
+􀟈  Test swiftHostNodeChildUsesScopedEnvironmentAndAuditsActualFileTargets() started.
+􀟈  Test productAndQAUseDistinctExplicitStateRootComponents() started.
+􀟈  Test portSelectionReturnsAValidPort() started.
+􀟈  Test insertCompletionFailureDoesNotRetry(status:) started.
+􀟈  Test qaFailuresDoNotFallBackToProduction() started.
+􀟈  Test tokenHasTheFrozenFortyEightByteURLSafeShape() started.
+􀟈  Test rejectsUnsupportedSchemaAndOversizedMessage() started.
+􀟈  Test rejectsMismatchedInstance() started.
+􀟈  Test channelLossMakesStateStaleWithoutShutdownProof() started.
+􀟈  Test readyRequiresSimulationAndShutdownCannotBeInferred() started.
+􀟈  Test diagnosticsRedactCredentialLikeText() started.
+􀟈  Test rejectsDuplicateAndOutOfOrderSequences() started.
+􀟈  Test decodesVersionedMessageAndClearlyMarksSimulation() started.
+􀟈  Test rejectsMissingAndUnexpectedFields() started.
+􀟈  Test unknownCannotBeClearedByLaterControlReady() started.
+C2_BUNDLE_FIXTURE /tmp/r6d-host-build/arm64-apple-macosx/debug/DPMRuntimeHost_DPMRuntimeHostCore.bundle/QAFixture/control-protocol-fixture.mjs
+􀟈  Test case passing 1 argument namespace → .qa to namespaceUsesActualQueryAndCorrelatesEvents(namespace:) started.
+􀟈  Test case passing 1 argument namespace → .qaCandidate to namespaceUsesActualQueryAndCorrelatesEvents(namespace:) started.
+􀟈  Test case passing 1 argument namespace → .production to namespaceUsesActualQueryAndCorrelatesEvents(namespace:) started.
+􁁛  Test qaResourcesFailClosedWhenMissingOrDigestMalformed() passed after 0.089 seconds.
+􀟈  Test case passing 1 argument status → 0 to insertCompletionFailureDoesNotRetry(status:) started.
+􀟈  Test case passing 1 argument status → -25299 to insertCompletionFailureDoesNotRetry(status:) started.
+􁁛  Test lateOldGenerationCallbackCannotRestoreCurrentReadyState() passed after 0.101 seconds.
+D2B2_CONTROL_TRACE generation=1 instance=5535F52A-3A14-4BD0-A86A-A6885C0D3533 ready=true complete=true terminated=true exit=Optional(0) stdoutEOF=true stderrEOF=true stderrBytes=262144 timeout=false
+􁁛  Test controlStreamHandlesSplitAndCombinedFrames() passed after 0.146 seconds.
+􁁛  Test oldGenerationAndWrongSequenceCannotProveClean() passed after 0.146 seconds.
+􁁛  Test qaAndProductionUseIndependentKeychainNamespaces() passed after 0.155 seconds.
+􁁛  Test controlProtocolRequiresAllEnvelopeFieldsAndIndependentSequences() passed after 0.155 seconds.
+􁁛  Test keychainWriteFailureDoesNotReturnGeneratedToken() passed after 0.155 seconds.
+􁁛  Test strictLengthPrefixedCodecAcceptsOnlyOneCompleteObject() passed after 0.155 seconds.
+􁁛  Test keychainReadFailureNeverAttemptsToOverwrite() passed after 0.155 seconds.
+􁁛  Test aNewStoreAfterAppRestartReusesKeychainValue() passed after 0.155 seconds.
+􁁛  Test missingBuildIdentityIsRejectedBeforeAnyProcessInspection() passed after 0.155 seconds.
+􁁛  Test qaConnectionIdentityIsFixedIPv4Loopback() passed after 0.155 seconds.
+􁁛  Test firstReadGeneratesAndStoresThenReusesToken() passed after 0.159 seconds.
+􁁛  Test domainAuditPathRejectsSymlinkAndSharedPermissions() passed after 0.159 seconds.
+􁁛  Test invalidTargetsAreRejectedBeforeAnyBackendCall() passed after 0.163 seconds.
+􁁛  Test namespaceUsesActualQueryAndCorrelatesEvents(namespace:) with 3 test cases passed after 0.163 seconds.
+􁁛  Test startAuditFailurePreventsBackendDispatch() passed after 0.163 seconds.
+􁁛  Test qaCandidateUsesDistinctServiceFromQAAndProduction() passed after 0.163 seconds.
+􁁛  Test onlyAckZeroExitAndEOFProveFixtureCleanShutdown() passed after 0.163 seconds.
+􁁛  Test duplicateInsertWithCompleteAuditReadsAgainInSameNamespace() passed after 0.163 seconds.
+􁁛  Test bundledFixtureIsDeterministicallyLocatedAndValid() passed after 0.164 seconds.
+􁁛  Test qaRuntimeRejectsSymlinkedApplicationSupportWithoutProductionFallback() passed after 0.163 seconds.
+􁁛  Test actualAuditFileProjectsOnlySafeFields() passed after 0.163 seconds.
+􁁛  Test qaAndProductPreparePrivateDisjointRuntimeHomesTempsAndCaches() passed after 0.163 seconds.
+􁁛  Test productAndQAUseDistinctExplicitStateRootComponents() passed after 0.163 seconds.
+􁁛  Test portSelectionReturnsAValidPort() passed after 0.163 seconds.
+􁁛  Test insertCompletionFailureDoesNotRetry(status:) with 2 test cases passed after 0.163 seconds.
+􁁛  Test qaFailuresDoNotFallBackToProduction() passed after 0.163 seconds.
+􁁛  Test tokenHasTheFrozenFortyEightByteURLSafeShape() passed after 0.163 seconds.
+􁁛  Test rejectsUnsupportedSchemaAndOversizedMessage() passed after 0.163 seconds.
+􁁛  Test rejectsMismatchedInstance() passed after 0.163 seconds.
+􁁛  Test channelLossMakesStateStaleWithoutShutdownProof() passed after 0.163 seconds.
+􁁛  Test readyRequiresSimulationAndShutdownCannotBeInferred() passed after 0.163 seconds.
+􁁛  Test diagnosticsRedactCredentialLikeText() passed after 0.163 seconds.
+􁁛  Test rejectsDuplicateAndOutOfOrderSequences() passed after 0.163 seconds.
+􁁛  Test decodesVersionedMessageAndClearlyMarksSimulation() passed after 0.163 seconds.
+􁁛  Test rejectsMissingAndUnexpectedFields() passed after 0.163 seconds.
+􁁛  Test unknownCannotBeClearedByLaterControlReady() passed after 0.163 seconds.
+􁁛  Suite HTTPAccessTokenStoreTests passed after 0.164 seconds.
+􁁛  Suite KeychainAuditTests passed after 0.164 seconds.
+􁁛  Suite DPMRuntimeHostCoreTests passed after 0.164 seconds.
+􁁛  Suite RuntimeStatusTests passed after 0.164 seconds.
+􁁛  Test aNewFixtureGenerationDoesNotClearBusinessUnknown() passed after 0.172 seconds.
+􁁛  Test managerLaunchFailureCompletesExitPreparation() passed after 0.177 seconds.
+FIXTURE_RAW nonzero ack=["result": FIXTURE_CLEAN_SHUTDOWN, "type": shutdown_ack, "generation": test-generation-7, "instanceId": fixture-instance-9, "sequence": 1] exitCode=73 stdoutEOF=true
+FIXTURE_RAW normal ack=["type": shutdown_ack, "result": FIXTURE_CLEAN_SHUTDOWN, "instanceId": fixture-instance-9, "generation": test-generation-7, "sequence": 1] exitCode=0 stdoutEOF=true stderrBytes=262144 timedOut=false
+􁁛  Test fixtureCleanShutdownDrainsBothStreamsAndChecksExitAndEOF() passed after 0.180 seconds.
+􁁛  Test fixtureControllerObservesRealProcessAndNeverPromotesBusinessState() passed after 0.180 seconds.
+􁁛  Test swiftHostNodeChildUsesScopedEnvironmentAndAuditsActualFileTargets() passed after 0.181 seconds.
+􁁛  Suite RuntimeStateRootsTests passed after 0.182 seconds.
+C2_B_READY Observation(pid: Optional(75951), generation: Optional(1), instanceId: Optional("70116D1A-9469-46A9-9DF8-AE644831AD8E"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.ready, hello: true, ready: true, running: true, stderrTail: "", sent: nil, received: nil, exited: false, exitCode: nil, terminationReason: nil, stdoutEOF: false, stderrEOF: false, stdoutReaderActive: true, stderrReaderActive: true, terminalOutcome: nil, protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+STATE_STREAM_READY_SOURCE pid=Optional(75954) generation=Optional(1) instance=Optional("97B8A0D1-433D-4628-8633-A1581B0FA59C") hello=true ready=true
+􁁛  Test mismatchedNodePathIsRejected() passed after 0.192 seconds.
+C2_B_STOP Observation(pid: Optional(75951), generation: Optional(1), instanceId: Optional("70116D1A-9469-46A9-9DF8-AE644831AD8E"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.stoppedVerified, hello: true, ready: true, running: false, stderrTail: "", sent: Optional("CEBC1735-9DBB-4A89-9FCA-757A87B5F9F5"), received: Optional("CEBC1735-9DBB-4A89-9FCA-757A87B5F9F5"), exited: true, exitCode: Optional(0), terminationReason: Optional("exit"), stdoutEOF: true, stderrEOF: true, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.verified(generation: 1, instanceId: "70116D1A-9469-46A9-9DF8-AE644831AD8E", exitCode: 0)), protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+􁁛  Test managerLaunchesBundledFixtureWithExplicitExternalNode() passed after 0.195 seconds.
+􁁛  Test missingOrChangedBundleFixtureFailsBeforeLaunch() passed after 0.201 seconds.
+A5_CONCURRENT_READY Observation(pid: Optional(75965), generation: Optional(1), instanceId: Optional("F668F528-090B-47A9-A177-F1F2CA4092BE"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.ready, hello: true, ready: true, running: true, stderrTail: "", sent: nil, received: nil, exited: false, exitCode: nil, terminationReason: nil, stdoutEOF: false, stderrEOF: false, stdoutReaderActive: true, stderrReaderActive: true, terminalOutcome: nil, protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+READY Observation(pid: Optional(75964), generation: Optional(1), instanceId: Optional("1FD037C7-9D32-4F89-BEA2-EA220E0B7169"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.ready, hello: true, ready: true, running: true, stderrTail: "", sent: nil, received: nil, exited: false, exitCode: nil, terminationReason: nil, stdoutEOF: false, stderrEOF: false, stdoutReaderActive: true, stderrReaderActive: true, terminalOutcome: nil, protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+B1_A_READY Observation(pid: Optional(75963), generation: Optional(1), instanceId: Optional("0DA20B58-45FA-4C7C-8910-A3B31522C876"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.ready, hello: true, ready: true, running: true, stderrTail: "", sent: nil, received: nil, exited: false, exitCode: nil, terminationReason: nil, stdoutEOF: false, stderrEOF: false, stdoutReaderActive: true, stderrReaderActive: true, terminalOutcome: nil, protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+HTTP_QA_PORT_CONFLICT_EXITED=true DETECTED=true EXIT=1
+􁁛  Test realQAHTTPFixtureReportsFixedPortConflict() passed after 0.204 seconds.
+FIXTURE_RAW timeout ack=["sequence": 1, "generation": test-generation-7, "instanceId": fixture-instance-9, "result": FIXTURE_CLEAN_SHUTDOWN, "type": shutdown_ack] cleanupExitCode=15 stdoutEOF=true timedOut=true
+􁁛  Test ackWithoutExitTimesOutCleansOnlyFixtureAndCannotBeClean() passed after 0.206 seconds.
+B1_A_END Observation(pid: Optional(75963), generation: Optional(1), instanceId: Optional("0DA20B58-45FA-4C7C-8910-A3B31522C876"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.stoppedVerified, hello: true, ready: true, running: false, stderrTail: "", sent: Optional("4CA19481-E026-49A5-97E6-C5D81F755118"), received: Optional("4CA19481-E026-49A5-97E6-C5D81F755118"), exited: true, exitCode: Optional(0), terminationReason: Optional("exit"), stdoutEOF: true, stderrEOF: true, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.verified(generation: 1, instanceId: "0DA20B58-45FA-4C7C-8910-A3B31522C876", exitCode: 0)), protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+C3_C1_MANAGER_SHUTDOWN pid=Optional(75962) ready=true termination=true exitCode=Optional(0) stdoutEOF=true stderrEOF=true sent=Optional("300533B7-BE89-4F38-A374-2E412EF1EB71") received=Optional("300533B7-BE89-4F38-A374-2E412EF1EB71") terminal=Optional(DPMRuntimeHostCore.FixtureSessionManager.TerminalResult.verified(generation: 1, instanceId: "F19D4345-AF0C-426B-AD83-D1FB31C7A2D0", exitCode: 0))
+􁁛  Test managerExitPreparationRejectsStartUntilTerminal() passed after 0.206 seconds.
+STATE_STREAM_TERMINAL pid=Optional(75954) generation=1 instance=97B8A0D1-433D-4628-8633-A1581B0FA59C exit=Optional(0) sent=Optional("6AAFFE42-F2C1-4CFA-848E-04D24431CD8A") received=Optional("6AAFFE42-F2C1-4CFA-848E-04D24431CD8A") stdoutEOF=true stderrEOF=true
+􁁛  Test managerConcurrentCallersShareOneRealSession() passed after 0.206 seconds.
+B0_A pid=Optional(75960) generation=Optional(1) instance=Optional("399F6E33-0F5C-43D7-BEAA-01EE28520FD4") outcome=verified(generation: 1, instanceId: "399F6E33-0F5C-43D7-BEAA-01EE28520FD4", exitCode: 0)
+􁁛  Test terminalObserverReceivesVerifiedExactlyOnce() passed after 0.206 seconds.
+A5_CONCURRENT_STOP Observation(pid: Optional(75965), generation: Optional(1), instanceId: Optional("F668F528-090B-47A9-A177-F1F2CA4092BE"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.stoppedVerified, hello: true, ready: true, running: false, stderrTail: "", sent: Optional("22AAFDFE-7923-4B43-8BE2-84AF9B7A5ACF"), received: Optional("22AAFDFE-7923-4B43-8BE2-84AF9B7A5ACF"), exited: true, exitCode: Optional(0), terminationReason: Optional("exit"), stdoutEOF: true, stderrEOF: true, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.verified(generation: 1, instanceId: "F668F528-090B-47A9-A177-F1F2CA4092BE", exitCode: 0)), protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+􁁛  Test concurrentStartsCreateOneFixtureProcess() passed after 0.215 seconds.
+FIXTURE_RAW truncated bytes={length = 6, bytes = 0x0000000a7b7d} exitCode=0 stdoutEOF=true
+􁁛  Test rejectsNonzeroExitAndIncompleteStdoutFrame() passed after 0.222 seconds.
+􁁛  Suite FixtureLifecycleTests passed after 0.223 seconds.
+􁁛  Test operatingSystemIdentityBindsChildPIDParentAndExecutablePath() passed after 0.243 seconds.
+􁁛  Suite RuntimeProcessIdentityTests passed after 0.244 seconds.
+A4_TEST_A Observation(pid: Optional(75955), generation: Optional(1), instanceId: Optional("36BCCAEB-4D11-4186-8ACE-26439C5C518D"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.unverified, hello: true, ready: true, running: false, stderrTail: "", sent: nil, received: nil, exited: true, exitCode: Optional(73), terminationReason: Optional("exit"), stdoutEOF: true, stderrEOF: true, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.exitedUnverified(generation: 1, instanceId: "36BCCAEB-4D11-4186-8ACE-26439C5C518D", exitCode: Optional(73))), protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+􁁛  Test abnormalExitRevokesReady() passed after 0.252 seconds.
+B0_C_OBSERVERS [2: 1, 5: 1, 7: 1, 1: 1, 0: 1, 3: 1, 11: 1, 9: 1, 4: 1, 8: 1, 6: 1, 10: 1] result verified(generation: 1, instanceId: "3FF139B0-B447-4681-80D6-16AA3F1D9BCB", exitCode: 0)
+STATE_STREAM_OBSERVATIONS 1=cancelled 2=[DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.notStarted, terminal: nil), DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.starting, terminal: nil), DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.ready, terminal: nil), DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.shuttingDown, terminal: nil), DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.stoppedVerified, terminal: Optional(DPMRuntimeHostCore.FixtureSessionManager.TerminalResult.verified(generation: 1, instanceId: "97B8A0D1-433D-4628-8633-A1581B0FA59C", exitCode: 0)))] 3=[DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.ready, terminal: nil), DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.shuttingDown, terminal: nil), DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.stoppedVerified, terminal: Optional(DPMRuntimeHostCore.FixtureSessionManager.TerminalResult.verified(generation: 1, instanceId: "97B8A0D1-433D-4628-8633-A1581B0FA59C", exitCode: 0)))] 4=[DPMRuntimeHostCore.FixtureSessionManager.StateSnapshot(status: DPMRuntimeHostCore.FixtureProcessSession.Status.stoppedVerified, terminal: Optional(DPMRuntimeHostCore.FixtureSessionManager.TerminalResult.verified(generation: 1, instanceId: "97B8A0D1-433D-4628-8633-A1581B0FA59C", exitCode: 0)))]
+􁁛  Test managerStateStreamPublishesAndCachesRealLifecycle() passed after 0.426 seconds.
+􁁛  Test terminalObserversAreDeliveredExactlyOnceIncludingLateRegistrations() passed after 0.459 seconds.
+A2_P1_TEST_A pid=Optional(75967) generation=Optional(1) instance=Optional("05F46B73-E306-426F-B9EF-7090A35080D1") elapsed=0.3100670576095581 trace=Observation(pid: Optional(75967), generation: Optional(1), instanceId: Optional("05F46B73-E306-426F-B9EF-7090A35080D1"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.unverified, hello: true, ready: true, running: false, stderrTail: "", sent: Optional("1944C0F6-E97C-4728-8521-7C309DF2F692"), received: Optional("1944C0F6-E97C-4728-8521-7C309DF2F692"), exited: true, exitCode: Optional(0), terminationReason: Optional("exit"), stdoutEOF: true, stderrEOF: false, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.drainUnconfirmed(generation: 1, instanceId: "05F46B73-E306-426F-B9EF-7090A35080D1", exitCode: Optional(0), stdoutEOF: true, stderrEOF: false)), protocolError: false, timedOut: true, portConflictDetected: false, processCreationCount: 1) result=Optional(DPMRuntimeHostCore.FixtureSessionManager.TerminalResult.drainUnconfirmed(generation: 1, instanceId: "05F46B73-E306-426F-B9EF-7090A35080D1", exitCode: Optional(0), stdoutEOF: true, stderrEOF: false)) deterministicEOFDelay=true
+􁁛  Test managerPreservesAbnormalTerminalClassification() passed after 0.542 seconds.
+HELD seconds=0.35302793979644775 Observation(pid: Optional(75964), generation: Optional(1), instanceId: Optional("1FD037C7-9D32-4F89-BEA2-EA220E0B7169"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.ready, hello: true, ready: true, running: true, stderrTail: "", sent: nil, received: nil, exited: false, exitCode: nil, terminationReason: nil, stdoutEOF: false, stderrEOF: false, stdoutReaderActive: true, stderrReaderActive: true, terminalOutcome: nil, protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+B0_B pid=Optional(75952) outcome=exitedUnverified(generation: 1, instanceId: "27016BBB-82EA-405B-97C4-54D3527F3E6F", exitCode: Optional(15)) trace=Observation(pid: Optional(75952), generation: Optional(1), instanceId: Optional("27016BBB-82EA-405B-97C4-54D3527F3E6F"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.unverified, hello: true, ready: true, running: false, stderrTail: "", sent: Optional("5E524C0D-CB09-4B15-B915-630D3349F78A"), received: Optional("5E524C0D-CB09-4B15-B915-630D3349F78A"), exited: true, exitCode: Optional(15), terminationReason: Optional("signal"), stdoutEOF: true, stderrEOF: true, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.exitedUnverified(generation: 1, instanceId: "27016BBB-82EA-405B-97C4-54D3527F3E6F", exitCode: Optional(15))), protocolError: false, timedOut: true, portConflictDetected: false, processCreationCount: 1)
+􁁛  Test terminalObserverReceivesTimedOutExitAsUnverified() passed after 0.558 seconds.
+STOPPED Observation(pid: Optional(75964), generation: Optional(1), instanceId: Optional("1FD037C7-9D32-4F89-BEA2-EA220E0B7169"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.stoppedVerified, hello: true, ready: true, running: false, stderrTail: "", sent: Optional("D2412C9A-AD7F-43A7-8484-DBC2E3749A43"), received: Optional("D2412C9A-AD7F-43A7-8484-DBC2E3749A43"), exited: true, exitCode: Optional(0), terminationReason: Optional("exit"), stdoutEOF: true, stderrEOF: true, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.verified(generation: 1, instanceId: "1FD037C7-9D32-4F89-BEA2-EA220E0B7169", exitCode: 0)), protocolError: false, timedOut: false, portConflictDetected: false, processCreationCount: 1)
+􁁛  Test persistentFixtureRealProcess() passed after 0.570 seconds.
+A4_TEST_B Observation(pid: Optional(75968), generation: Optional(1), instanceId: Optional("435B32E8-3BAC-4A2D-85EA-7197FFB032E8"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.unverified, hello: true, ready: true, running: false, stderrTail: "", sent: Optional("3D22B102-6028-4B14-9B03-D71EE2FDFFD5"), received: Optional("3D22B102-6028-4B14-9B03-D71EE2FDFFD5"), exited: true, exitCode: Optional(15), terminationReason: Optional("signal"), stdoutEOF: true, stderrEOF: true, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.exitedUnverified(generation: 1, instanceId: "435B32E8-3BAC-4A2D-85EA-7197FFB032E8", exitCode: Optional(15))), protocolError: false, timedOut: true, portConflictDetected: false, processCreationCount: 1)
+􁁛  Test shutdownTimeoutTerminatesFixture() passed after 0.645 seconds.
+A2_P1_LATE_EOF Observation(pid: Optional(75967), generation: Optional(1), instanceId: Optional("05F46B73-E306-426F-B9EF-7090A35080D1"), status: DPMRuntimeHostCore.FixtureProcessSession.Status.unverified, hello: true, ready: true, running: false, stderrTail: "", sent: Optional("1944C0F6-E97C-4728-8521-7C309DF2F692"), received: Optional("1944C0F6-E97C-4728-8521-7C309DF2F692"), exited: true, exitCode: Optional(0), terminationReason: Optional("exit"), stdoutEOF: true, stderrEOF: true, stdoutReaderActive: false, stderrReaderActive: false, terminalOutcome: Optional(DPMRuntimeHostCore.FixtureProcessSession.TerminalOutcome.drainUnconfirmed(generation: 1, instanceId: "05F46B73-E306-426F-B9EF-7090A35080D1", exitCode: Optional(0), stdoutEOF: true, stderrEOF: false)), protocolError: false, timedOut: true, portConflictDetected: false, processCreationCount: 1)
+􁁛  Test managerDrainDeadlineBoundsExitPreparation() passed after 2.690 seconds.
+􁁛  Test run with 62 tests in 7 suites passed after 2.691 seconds.
