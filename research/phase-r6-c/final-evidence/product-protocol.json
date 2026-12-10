@@ -1,0 +1,41 @@
+{
+  "category": "RUNTIME_STAGING_PRODUCTION_HANDLER_PROTOCOL_QA",
+  "buildId": "24988ab0-294f-4cf4-a72b-ffa6f0e3b86a",
+  "sourceInputSHA256": "2326dc522716f847cc2371783f32d9db78e89b0bd4456ab7b7217555d23ec189",
+  "runtimeContentSHA256": "DEVELOPMENT_RUNTIME_STAGING_NOT_APP_ASSEMBLY",
+  "tests": [
+    {
+      "iteration": 0,
+      "childPid": 66950,
+      "executable": "/private/tmp/r6c-protocol/Contents/Resources/DPMRuntime/node/bin/node",
+      "launcher": "ProductAdapter/product-http-launcher.mjs",
+      "auth": "PASS",
+      "body64MiB": "PASS_DECLARED_AND_ACTUAL_STREAMED_LIMIT_PLUS_ONE",
+      "sessionIsolation": "PASS",
+      "tools": 97,
+      "safetyArguments": "PASS",
+      "unknownPersistent": "PASS",
+      "readAdmission": "PASS",
+      "implicitGrant": "NONE",
+      "listMedianMs": 6.296708000000024
+    },
+    {
+      "iteration": 1,
+      "childPid": 66951,
+      "executable": "/private/tmp/r6c-protocol/Contents/Resources/DPMRuntime/node/bin/node",
+      "launcher": "ProductAdapter/product-http-launcher.mjs",
+      "auth": "PASS",
+      "body64MiB": "PASS_DECLARED_AND_ACTUAL_STREAMED_LIMIT_PLUS_ONE",
+      "sessionIsolation": "PASS",
+      "tools": 97,
+      "safetyArguments": "PASS",
+      "unknownPersistent": "PASS",
+      "readAdmission": "PASS",
+      "implicitGrant": "NONE",
+      "listMedianMs": 5.888625000000047
+    }
+  ],
+  "stdioHttpParity": "PASS_97_SCHEMAS",
+  "designFilesOpened": 0,
+  "nativeDispatches": 0
+}

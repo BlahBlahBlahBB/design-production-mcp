@@ -1,0 +1,17 @@
+{
+  "evidenceLevel": "OFFLINE_SIMULATED_PRODUCTION_HANDLER_AND_JSX",
+  "MCP_REQUEST_COUNT": 1,
+  "NATIVE_DISPATCH_COUNT": 3,
+  "REAL_ILLUSTRATOR_DISPATCH_COUNT": 0,
+  "TARGET_OBJECT_COUNT": 145,
+  "TARGET_SUCCESS_COUNT": 145,
+  "NON_TARGET_MUTATION_COUNT": 0,
+  "FINAL_READBACK_RESULT": "145 contents plus horizontal/vertical/single-point and unrelated text unchanged",
+  "phases": [
+    "snapshot",
+    "mutation",
+    "read_protection_items"
+  ],
+  "productionPartialDispatches": 2,
+  "productionPartialRestoreDispatched": false
+}

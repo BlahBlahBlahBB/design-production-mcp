@@ -1,0 +1,706 @@
+{
+  "parent": "663e8daf5e17ecfa6b99f796563f255f53453f6e",
+  "sourceInputSHA256": "2326dc522716f847cc2371783f32d9db78e89b0bd4456ab7b7217555d23ec189",
+  "files": [
+    {
+      "path": "src/compat/capabilities.ts",
+      "sha256": "0f1dcce5e67d410a96770b7a8ad9b19afd4d255c6baadd206b87cb3555532b1d"
+    },
+    {
+      "path": "src/compat/illustrator-compatibility.ts",
+      "sha256": "5e99bdc6b658cf95299161c5c0bc47b0450c9d73a666a865c74a01141f0e0619"
+    },
+    {
+      "path": "src/executor/bridge.ts",
+      "sha256": "5e1aaeea06dff3b6e24a14fde70548d923505ac04307b9fdd6c0f2d1386fb30d"
+    },
+    {
+      "path": "src/executor/coordinate-model.ts",
+      "sha256": "8ebb868b1859a77797b27818f94c87d3b313171bde2c3d6ef3e5a44e0f63c8e7"
+    },
+    {
+      "path": "src/executor/execution-coordinator.ts",
+      "sha256": "86e48a97f4978c9958cfc262adf9a136cfe2c9fc7f9e51cde7173227cad1c217"
+    },
+    {
+      "path": "src/executor/inspection-read.ts",
+      "sha256": "8f158c0113d0b99ad9d7faa2328c2f6f34507b0b4dbbb752d8e19c5b045e14e9"
+    },
+    {
+      "path": "src/executor/local-illustrator-bridge.ts",
+      "sha256": "8d2e53b9a35809dd3cc205f8a77aca45dadda9bee4073d4806d64c445629387c"
+    },
+    {
+      "path": "src/executor/local-transport.ts",
+      "sha256": "e1674c79f234a0c347f0d62247af791f7489dde51279f90b5cab3b9d02a7c242"
+    },
+    {
+      "path": "src/executor/native-execution.ts",
+      "sha256": "99f1889efcdca9e0de8842ed37274374e1e21e31cf72713af12bee3b5160d188"
+    },
+    {
+      "path": "src/executor/native-receipts.ts",
+      "sha256": "a859701285e489a5a393031d0a2094da71cb9203cca2068a0cd4378bcbff36a9"
+    },
+    {
+      "path": "src/executor/object-finding.ts",
+      "sha256": "eae5a76fe321c4d2e8452ef562e7b240436da8112ae4c5123e88391de6ea4205"
+    },
+    {
+      "path": "src/executor/read-schema.ts",
+      "sha256": "d1a73b3f546d6ef168c044db9e61150a4f05e86a468c93e53d55f5bbc1387b8b"
+    },
+    {
+      "path": "src/executor/recover-execution.ts",
+      "sha256": "afc44c7e5e4d179dd9bcc340b0d4bc9ef67f0a3bc848682f87882070f2f98645"
+    },
+    {
+      "path": "src/executor/structure-read.ts",
+      "sha256": "1749fa3ad072124bbc6a382e2e89906bd8cd241d6273f29daa01a0b7f8dd0d0b"
+    },
+    {
+      "path": "src/illustrator/core/alexander-tools.ts",
+      "sha256": "529264d90078340704914f05f0ff9b2ceff256162527a195d850228e34f5d173"
+    },
+    {
+      "path": "src/illustrator/core/creold-tools.ts",
+      "sha256": "b8bd72436fd20b8e1d86ba7d4cf90d657e45029da84fbc585750ea6fa8ec1d32"
+    },
+    {
+      "path": "src/illustrator/core/direct-donor.ts",
+      "sha256": "821ca1838493d192229169ffcb721759bda7200092e32a42a2e3fca74884b8a5"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/LICENSE",
+      "sha256": "d6db15e14c6f1635aa88cb2133725e22fd8c15328a22f2612fc4d9539f292ca9"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/executor/file-transport.ts",
+      "sha256": "47466fbd37f5f68328726648c6fdeac8bacaecf10331a38d7838530b51481f4f"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/executor/jsx-runner.ts",
+      "sha256": "bae6517c42cbf10136c999d2007b3f903a9bd833ceccd14006322e7a464aaeaa"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/executor/qa-execution-log.ts",
+      "sha256": "62e34496b155cb9fbe36f64b5dbe128338877ad73cf97f1dde0a16755d5a653f"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/executor/structured-diagnostics.ts",
+      "sha256": "9e48696c4c512220de57c02b9b067528c6512a44afb0e3fa5eb5d271f2887fc4"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/jsx/helpers/common.jsx",
+      "sha256": "d3157fed40d6bd14c51fe9eeaa6b0a3fcfd4dc5e20f97457983c3459d2c7b5d4"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/document-identity.ts",
+      "sha256": "b41daa61b606c94791f725057ba5f67898c482546e8ab4c115d37732a1fd8f85"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/export/export-pdf.ts",
+      "sha256": "daf618a2482ad98b164106e9deb219ce2fcc17a675fba37ddc9681a579c1c347"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/export/export.ts",
+      "sha256": "0d2808267cc05dd3458491fd6b973cb361f4300979adb0cff95457105d8e1d09"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/geometry.ts",
+      "sha256": "f236fbc4d45e624242706f92f745fd35ead6586c13e14fc637eed882464f4868"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/align-objects.ts",
+      "sha256": "57c75f7f48cda452d81179c97cce9518f081875f6b7a97a9873912c0578c769a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/apply-color-profile.ts",
+      "sha256": "9a3df535d942dcd6407432f5adb647876195aa7e87d5d5ebf9b48fd68658cb86"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/apply-graphic-style.ts",
+      "sha256": "e7be2239e3b0102edc7485c06fe7387e9065a0e8c0c85eb7facddc1be2a17afa"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/apply-text-style.ts",
+      "sha256": "042d264543d10b5514bb7fe6b46a5ad2895850bda27d80b993f673ef917521b5"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/area-text-measurement.ts",
+      "sha256": "1c9d9d29c0dee8cbfc9117373bb3ea964f075a98c52ea604396e5c825fbe509d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/auto-fit-text.ts",
+      "sha256": "785ead4d75324a284bf61b40bda54cfa420b74ea618783774344eee5a2e29e38"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/batch-object-core.ts",
+      "sha256": "c7223574d852ac77edc994affecba62677853e69c2a75b15cbaabe5065029bf2"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/batch-transform-objects.ts",
+      "sha256": "1a2cd6b4233daceed5fda9ecaaf26cf7a532a25d9e95a2289766759e02f78a46"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/close-document.ts",
+      "sha256": "70a73794595bd199139bc64571b815c8ef51ee511d009bab2ba0f3b5b6c29c6c"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/convert-to-outlines.ts",
+      "sha256": "e58420db13ab5629a35a44c012fcfa1d3d2440bc3f06a8e5167f60d7b3ea6a74"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-crop-marks.ts",
+      "sha256": "cc0d20b5d7383472e2dd4f7c88921c8e11008383231721bf8b331f78f33c8b35"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-document.ts",
+      "sha256": "23e29a28a4a8d1c958429028515b537d7db7ae3c629d829df46ebfa6c074cbe8"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-ellipse.ts",
+      "sha256": "4eb96a215ec5b17531896ff279de8e731ff1daa5bb24325c43172fba04ae0b07"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-gradient.ts",
+      "sha256": "e20f941921924a8c2b76e3e967bad06ca4c64b9950b72c1bf3823e9cb6a54a34"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-line.ts",
+      "sha256": "d35a4e438bf3aa9a73077502e866d6c142d2d6df04b354cc2e9079bc5e3240ad"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-path-text.ts",
+      "sha256": "9c34aefb31fdc4be792ec1738e2c87efee5e6bca06f0578c3d2a7da36dcfb605"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-path.ts",
+      "sha256": "5cab1d55ec67d44f9821d13003fd11d4aaf5ff58329ad8e4b00801240f54be6d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-rectangle.ts",
+      "sha256": "5d6e04da499d754968b990d5228629e0cfc181da5c80eb1dae92212d3843c0b1"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-text-frame.ts",
+      "sha256": "70828a6848c7ff94473a6d136398e1676326f523a9d2f3ed9f98331924e28500"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/delete-objects.ts",
+      "sha256": "42318cc8e848fed26732e981a4d1086b06bb232a2cbb06bb271fca42be12b303"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/duplicate-objects.ts",
+      "sha256": "d9fb306fe837ac73bc033e055b79087aaa470d1b00bd65d69be22f46d501ae69"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/generate-template-variants.ts",
+      "sha256": "8cbdcb8f9a5042034ee00e5cbf46dda1ea758095e186fd643eec0a662787fb18"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/group-object-sets.ts",
+      "sha256": "57e638a68b04ce3696473c5afe1767271188757d0f1618b6f3b74ec2ad81e928"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/group-objects.ts",
+      "sha256": "4c574a1cb084b35418dbcee6dfbdc8f67710928b6859611fdfa8ac8c40f449eb"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/import-svg-as-editable.ts",
+      "sha256": "31aef4d60b177c90896c6afd5483ff8c960e834cb8221a28f16bee8470a992f4"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/layout-vertical-flow.ts",
+      "sha256": "5a77424226d5a29bce262f662ae85e93c41efe41281d8dee90621b80255708c6"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-artboards.ts",
+      "sha256": "2d523ec40752b74cb5da6654845a7add238dd159d001ff403b7dd4b30ec7f925"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-datasets.ts",
+      "sha256": "d9230c89e55ad12c4434ba1d6fc25b1e8f4cc9e8e4c5f38b7ae153514b7f4292"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-layers.ts",
+      "sha256": "0561b00395236b7574a162f788956c6c9188755fd074e691fe9c03684caa84b6"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-linked-images.ts",
+      "sha256": "e76a44b62890ba4c90a3c895c39559b23ca2dbf48725b27cb1545d636f191484"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-swatches.ts",
+      "sha256": "23364f843e0efc0de48f048309e13a61f8c75ab0d09d95c2ce6b13a2ac97832b"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/modify-object.ts",
+      "sha256": "e5fe0cd7d392ff91972f79c45a6714bb9912abe217308bbcd313d984e26257ad"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/modify-objects.ts",
+      "sha256": "894bbe2635d73109025d8dbf7a1f39616c1989157b4f521953d09f85044dad9e"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/move-to-layer.ts",
+      "sha256": "c7928593427be080fb915e49a54f729cd8a6863c5707407619f0af4be38cf0ab"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/open-document.ts",
+      "sha256": "cca4739cff567e445adcaf43228ccc4fd0b2492db6f26ae1a63dc2961aef2629"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-color-chips.ts",
+      "sha256": "cfdc53d913600a5a641439a98b123c3cd055f1fbe6ca6f8234eb2aae123b1dd6"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-image.ts",
+      "sha256": "099cb75b3e64481c05ac934c275a860aa3263b83e3df69f3668f745218844254"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-images.ts",
+      "sha256": "be8a0459bdf10e5ecb778e17ccae41f95932e979d856062ff9bbb29e0b4f9a25"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-style-guide.ts",
+      "sha256": "cad09923b4f3171d02eec25acbdc9744a7ae2596ff7d10dbcee20f5b950c12d9"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-symbol.ts",
+      "sha256": "b76e4e93eaef636be638b901d5a7937f999c207b4c9788de99c8885d8c1ed024"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/repeat-layout.ts",
+      "sha256": "54967638a6d242c895345350674834e2bf1d33480950405143d6ef027170cfc0"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/replace-color.ts",
+      "sha256": "08b531525dd9c112827f60dcaa4200af36a50ed38fe37ab170ebe3bdf2ed960d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/replace-item.ts",
+      "sha256": "378e4411f5ff539c938456cd271a93ae444ac1619c34d56766dca759e8b1cc03"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/resize-for-variation.ts",
+      "sha256": "9f1e97e6d2353dac5b9f8634e552d09ac628a12aa81593a06360aad544b18213"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/save-document.ts",
+      "sha256": "0eb9de42fcfb415227501822cff54c6ccddb3dcdc60bafaa777d2fe46367ad1d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/select-objects.ts",
+      "sha256": "74187ef4562d7be55f3ce600fd955037dc23a00496461f8f0da8349699f1ea09"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/set-appearance.ts",
+      "sha256": "4e4b7ea134902b731089f795526775f4e24237cc2fcc882938177f11603a5953"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/set-z-order.ts",
+      "sha256": "f9e99e42244171f0a0cd9fc284f9eb695b6e964c0e5979848d3d913576046061"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/shared.ts",
+      "sha256": "248ba0348494e57f1801755838821dea47b8d5aa092008ce80ef2707f1ee5221"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/switch-document.ts",
+      "sha256": "ce2e3adc6854ba60a477cafca77bf091b1df2bf6204bd9f9f6fb8fe357542fc4"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/undo.ts",
+      "sha256": "0f988b38fc65b9cd3497babc4da7d5196b164ddfe89a9dee1e28eb402b3cb960"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/ungroup-objects.ts",
+      "sha256": "c18e959fb5f643d17cdcd0aa241a4541690e5ec4c2c603250460f331a5fa5962"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/vertical-flow-executor.ts",
+      "sha256": "5d41fbb79dfe932fca683b50793cbcda7b6e231f5b8ce4cba58272fb9ba41fc9"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/vertical-flow-illustrator-adapter.ts",
+      "sha256": "ce90fd7a8d98e7e1bd4132d3078328a1414337389d80a93a38b470dd86266331"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/vertical-flow-planner.ts",
+      "sha256": "f075af0c73282648a5fd3bf3856e7cfa3f6e0aa9d5df9d8a13cc8d8c866c44a3"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/object-reference.ts",
+      "sha256": "5b48f200fc048b39bbcb7dd533cc02a1ea0269eb0300295fb6f134feff8ffeee"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/batch-bounds.ts",
+      "sha256": "7f96abd48afe378e4dcae7cd08a5f55298ae49ddc98b4dd7e13cc31907e05850"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/capture-preview.ts",
+      "sha256": "5dc127ab7fbf7bf2c5bd09fbd6ad467ed5b6cb77c1d5400c0517f2f4c88ab698"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/check-contrast.ts",
+      "sha256": "e8c98078a84d1c418af5fecd7871d5c767aa719dd0216eb65baa2e324b309daa"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/convert-coordinate.ts",
+      "sha256": "e51ecc9514bd358059ccec9bfb9ebe5fe7847032d3a4bffc9be1625af3850dbd"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/extract-design-tokens.ts",
+      "sha256": "90f41ed0e8603126d6f27b0ae01cfd18804bf3c848d2e61483c2a33caea22dbc"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/find-objects.ts",
+      "sha256": "efa976a21a9c5440be03829d39faaf9a71df958865508b157ddf3c41c42c62dd"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-artboards.ts",
+      "sha256": "2f022e6ed2953628146e20d7857fcdab09ccd8aff1e7d1a3d9e3155a6f620f90"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-colors.ts",
+      "sha256": "55ce2501bfca2493253f0b55e1b65cd45b576dd76a07743097bfacf8c8da5264"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-document-info.ts",
+      "sha256": "bf6f17161d31877647526a41762318de874ff50a21827fa8accdc3f7794be75a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-document-structure.ts",
+      "sha256": "2c957c15b3f0a9366208a546afb1a9a47ad9a2a6f6c67e5fe28413decf1bb148"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-effects.ts",
+      "sha256": "c8f509d6d964b8ae9f79a7b09172200d796f1cee949f53c1ef9d84995b3d8d65"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-groups.ts",
+      "sha256": "703023517562e88dcbb1d16fd11ea1e1fa3faec91cd31ea2e1f7fa9b22218978"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-guidelines.ts",
+      "sha256": "0af9982da38042a7a6f7e33f082ef1443ff0d26f0b11555f58df52d60f818a2d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-images.ts",
+      "sha256": "fd6ac91a60a2d0082f84909a8b7cbc7c9fdfee97702ab0bb08470d685ced2264"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-layers.ts",
+      "sha256": "8258008a832cca9e99f696036b4f3695636bcb3ab96d8d6f710b4fdaa5593e94"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts",
+      "sha256": "8161473f9f0251c3b9fe8190a67179b616751802085b49b6507acf8e3e7f5f33"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-path-items.ts",
+      "sha256": "6c72502af8e7124a0177847ded5edacad3ffa35a6d9c2ddca2b6c15e7c541bc7"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-selection.ts",
+      "sha256": "a6e6ddb600d368abe0e1b3897003a1cb178542f1ef1e6f482a3ccfc43ff596df"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-separation-info.ts",
+      "sha256": "0d9971d6469a2901f25c8a24566666d4bbf7f2eb8f65433ec24917a75fa858b1"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-symbols.ts",
+      "sha256": "134e261ff5763c24913b0e82c4b6df972483cd0343a8541cec2643b4f71f1a0b"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-text-frame-detail.ts",
+      "sha256": "cfffc93f11749b022948a8a5f107b69040c3c48299385cedd7d22c92b4455344"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-visual-appearance.ts",
+      "sha256": "4d734e554d75e5f23069c2b185a0ccd16f9e9e6045924ecf2918d41ef5cb2c2c"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/list-documents.ts",
+      "sha256": "12bda9516a83de3625d4e45a2b99f9a0aa4eac3010cd4e75415799a20a04b3d1"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/list-fonts.ts",
+      "sha256": "1c9cac9aa27131971874edfda441fa3a60b8e786fb64c0887109f76f9a6df44f"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/list-text-frames.ts",
+      "sha256": "1bd4e34336b8e18c2603018bb3786de6bb2904ab0bbc6408918a1682e34d7409"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/observe-artwork.ts",
+      "sha256": "df84057363c479d6c635bb7fb9ad110aada7798f3f1e8f7bc89911915548963f"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/preview-files.ts",
+      "sha256": "261df445e7e20c75c3bbe0d9b42237395e6b59e2d1468f6fa91c8717fc31691a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/preview-png.ts",
+      "sha256": "5a84568154601834b102dc0fc8a2ea306fcea89dd27fa226636146561fee3d1e"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/read-page.ts",
+      "sha256": "769781068e2c977dd53f97920e39162174fa3436980ff5e2764890d77827f812"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/registry.ts",
+      "sha256": "4259f1b7c01100cf34c9e495ce64dc829a706d8f7a4715e9da59f5ef234566bc"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/repeat-layout-planner.ts",
+      "sha256": "b62c284e56e656a72bf6b891ad1eee6e0f7fccd9d3dbfc722c27b272edfa4f77"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/session.ts",
+      "sha256": "3c9a259efd9a6172bdeb3fe1f24444a72156cf48f767ffd11ec22fdbf2c93c31"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/tool-executor.ts",
+      "sha256": "1c3fc91a96ded513e6ce2f3b4f7f7dbec29696839f1c0865204d2c71b0778336"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/typography-core.ts",
+      "sha256": "6307c811e4709ae8c9b90d4c235d38ea6c819db62bd889b4a94e6b9f978c8959"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/typography-read.ts",
+      "sha256": "40dece130a5c3c801471774fa5bc8297a55246c81a6b50ef670b62161c36a789"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/typography-script-rules.ts",
+      "sha256": "d4f8adbe002c500ef9f1407887e3302f8442b9ff11d583c3913ef3d6fb356717"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/utility/check-text-consistency.ts",
+      "sha256": "c4e4017f5e9abcc3048030c485c03b4369a823b23ebaac57da192673bec6d8c6"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/utility/preflight-check.ts",
+      "sha256": "ac698b0eb764dfdabfe71503f54d653830034cfd8795bbb221a325314f2208ff"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/utility/set-illustrator-version.ts",
+      "sha256": "2b2dd771c3882fdc5ca44e9992e6e42ea16b01148ae6420defa3fe6ba32b0b7a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/utility/set-workflow.ts",
+      "sha256": "f4638fcbd565cb904d255fa8a4665eb5c95b2ae30d426ebb59f00a117e4a2c2a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/utils/image-header.ts",
+      "sha256": "16037d2d916561b5bbcbc5b53fa3d916633274f897816d72ce22692f6438a2cf"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/cumulative-growth.ts",
+      "sha256": "d468082b3935738ea949cd56aecfaae914339aeabc3b378e867b15a351c54747"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/discovery.ts",
+      "sha256": "a61aaad0d41817d532797073fa1899403bc7ad14c48472e736c95767882445b1"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/illustrator-adapter.ts",
+      "sha256": "d9dff4a7a9b699bceb91399df30f3d236d33d9798f2dfff1c12fbe9afe72d341"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/index.ts",
+      "sha256": "6e3834983abfa8e919d1ecfce7f0335d35eecdf793298cd44a0f51ffb421152b"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/mutation-classifier.ts",
+      "sha256": "112b2cd9d846fdd873476d4bbc7ccce8ca866801db021a5e5c1cbaa3a69ef395"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/mutation-descriptors.ts",
+      "sha256": "3e90c47c69bdbf2e29e4cd1e2c1a5663e639e9def917f86779fff6564e0354fb"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/transaction.ts",
+      "sha256": "f767bf30f81ebd885ef72e74ad0f219a7eb10456959c6e37a942b4ac860f21df"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/types.ts",
+      "sha256": "651ca6f961b43b678db0148afec5de37a0dd6aefe5ed834aa9937ea0b1aa021b"
+    },
+    {
+      "path": "src/illustrator/legacy/adapters/donor-capabilities.ts",
+      "sha256": "d261b9e4762b00ea4fe165963df456b4a574def7b526edfcce5d850017634760"
+    },
+    {
+      "path": "src/illustrator/legacy/adapters/safe-donor-operation.ts",
+      "sha256": "0d70a7281a787ef2e609d5ebf7321c4dd068584fc27959076343abb93145ee12"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/actions.ts",
+      "sha256": "a3fb8cce45e45cfd2be46cb2bbbf82dc4b4ff17e3f048c8d730a9e8a5b111287"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/artboards.ts",
+      "sha256": "2214eb1e6210dea701caf9e03130905a6f2cc0b2502f69d2addae16fa86fff69"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/backlog-operations.ts",
+      "sha256": "a143ea91c8fa9d74989aeafe0083fa9287bf0b4fabb683898d1130a6fafe34a1"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/creold-compat.ts",
+      "sha256": "e28ac0027b706267f67f884b16371a84bbbe808e9ebd81e184e3b86d7b7e064e"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/index.ts",
+      "sha256": "9adbdb621538fd67a16014926862ced9a18d243a67be24ff2c32932794bd5d65"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/links.ts",
+      "sha256": "b281f7dc7ea8a866533bd5ed20ac42553f389466358bf52960127b669b67f5d9"
+    },
+    {
+      "path": "src/mcp/core-write-guard.ts",
+      "sha256": "819e485a428167e31039b726b6fb335e0bc6b9a8cbd59cb68166d6886c4c823c"
+    },
+    {
+      "path": "src/mcp/dpm-production-tools.ts",
+      "sha256": "bbaf539faba6570fa984aa05e35f64df387010b263f924e460eb733a7c2f4cc2"
+    },
+    {
+      "path": "src/mcp/http.ts",
+      "sha256": "fdfa967c67776ff7e7c094442f2663478689f15952b6ad0d65139d0e78c4564b"
+    },
+    {
+      "path": "src/mcp/ingress-diagnostics.ts",
+      "sha256": "ab89758ee0dc6e8a500b38821d46b836aa7b3f763c1aba46ee20f690f511999a"
+    },
+    {
+      "path": "src/mcp/install-tracked-admission.ts",
+      "sha256": "702abf21a84daff11751d3eae5598c7cb50fe4f9bce0637b506b386a789707aa"
+    },
+    {
+      "path": "src/mcp/product-authorization.ts",
+      "sha256": "9e370c4dc39949bf29f5c8ff3d6aeec1b680e56b61cfecc4d371d5360f947d9f"
+    },
+    {
+      "path": "src/mcp/product-document.ts",
+      "sha256": "853b7890f5cc39cdd5d6f9722c74a756eb74e94bd336ed2776868b81f8735826"
+    },
+    {
+      "path": "src/mcp/product-export.ts",
+      "sha256": "dc1e913e14f7bdeb50e18b3b25bfa56f98c69a0588971ccdedf1332d6e5bef56"
+    },
+    {
+      "path": "src/mcp/product-history.ts",
+      "sha256": "d193c5161d930e9cadd69a68daea1f2e812b366416d3f78ed08351c353bbc853"
+    },
+    {
+      "path": "src/mcp/product-operator-scope.ts",
+      "sha256": "9cb3522075d486110ed71d51d5175f74fa62351b84dc473463b7583191a5f42c"
+    },
+    {
+      "path": "src/mcp/product-runtime.ts",
+      "sha256": "e32f9682086ce3ef7dbebc327632c744162cc1345e7b9c1a2714cf5a3c1e8cce"
+    },
+    {
+      "path": "src/mcp/qa-read-admission.ts",
+      "sha256": "a91fe4b217c2de2294f165ea5b90c697a20b7f872e16eca6fd38bf11caa04722"
+    },
+    {
+      "path": "src/mcp/qa-read-contract.ts",
+      "sha256": "3f4380a2c3d44901e2d9dd4cf4d1e2625d7effba41a1cf945869e9a699c26fcf"
+    },
+    {
+      "path": "src/mcp/qa-recovery.ts",
+      "sha256": "fd105b9cd895883ef571939ea21eb3e33d8a4c2b32038d1f03823e4a95f81ea1"
+    },
+    {
+      "path": "src/mcp/runtime-lifecycle.ts",
+      "sha256": "f09a1aa52601ca2005cc65232b5bb1431728837c82f87992da244f5741b571bf"
+    },
+    {
+      "path": "src/mcp/server.ts",
+      "sha256": "e3435da27b296e86d0bb6c5ff31788a0579d6fb684f55c3dfd6dbe09b035cd57"
+    },
+    {
+      "path": "src/mcp/stdio.ts",
+      "sha256": "382f9e67f2f27a0a0d420822e2250092500ffee004e709a2d0e9fbcbbc9eef2e"
+    },
+    {
+      "path": "src/mcp/structured-diagnostics.ts",
+      "sha256": "9955658e2d37a4f8720b838160beb05ef180c3c4a5431c6b04ff1d3815511b73"
+    },
+    {
+      "path": "src/mcp/tracked-admission.ts",
+      "sha256": "71c8a65cc06514ac1f86368cad3142bf985bfecb85ee99526e25249bbeb237bc"
+    },
+    {
+      "path": "src/production/batch/chunk.ts",
+      "sha256": "35a55f3cec1fabc65c34485e88ab60df80d841693472730c8b84e1efff389581"
+    },
+    {
+      "path": "src/production/core-write/document-identity.ts",
+      "sha256": "f703533345448bc644e1c74dd0d4802b8530b91ebbf71688d1613ed04a241c85"
+    },
+    {
+      "path": "src/production/core-write/guard.ts",
+      "sha256": "8cd2c2eb084e6958896f110a66e566ad0b56d431bfb15d76d1c5d20b3e5d66b1"
+    },
+    {
+      "path": "src/production/core-write/journal.ts",
+      "sha256": "f49822e3c50c5fb3894ece69dd804888f4620a080b1a24fb6a51125dc8f45a7e"
+    },
+    {
+      "path": "src/production/core-write/manifest.ts",
+      "sha256": "aa95dacc3507fc72938cf0576e0a26be195dd84d3c6bc4c60e01cf6446066780"
+    },
+    {
+      "path": "src/production/core-write/trusted-result-classifier.ts",
+      "sha256": "fa0c64db792cf31797a5f7974b3d1e73869e96892bb277076f39bdaa91c1e28c"
+    },
+    {
+      "path": "src/production/infrastructure/input-formats.ts",
+      "sha256": "71ad7cfd1ff47ac30c32c862c687c83c1e845323824352d5fe5a90030b483202"
+    },
+    {
+      "path": "src/production/mutation/context.ts",
+      "sha256": "661c8171da35602fb6be4b045f14ee2e784e49939c60cf7daea3835cf976e557"
+    },
+    {
+      "path": "src/production/mutation/editing.ts",
+      "sha256": "fd328fa422a8fd6c466f1ae40d149ea53154e77ea8a47df24a17a4b37d5c78e9"
+    },
+    {
+      "path": "src/production/mutation/text-canary.ts",
+      "sha256": "75789b52b7fed0fcd2e16db38630d744153ab45c1c924845c817042403cae02b"
+    },
+    {
+      "path": "src/production/qa/master-protection.ts",
+      "sha256": "a5f2a6f265af610391adbe9ee17871f127742c16b7d1676d41b0fd1c2a2826ea"
+    },
+    {
+      "path": "src/production/session/illustrator-session.ts",
+      "sha256": "cf03d9c4f72c80b635a82ae36149e0e3275389edf0f31070dacdce9e3edd5dc5"
+    },
+    {
+      "path": "src/production/session/managed-sessions.ts",
+      "sha256": "f56a1572ac85c878ccb9e2fce66f34a006cc1a4b95248682bd2600c966756149"
+    },
+    {
+      "path": "src/production/session/work-copy-filesystem.ts",
+      "sha256": "f895372e0f2b9e1b757869f34ca25374d5773af636a29c1eebdc6f4a06a98c90"
+    },
+    {
+      "path": "src/production/templates/fingerprint.ts",
+      "sha256": "3ed415e9b4c7150e26d4636e0e35445f307b78cc1349fe01a54b10e398cc5331"
+    },
+    {
+      "path": "src/production/templates/profile.ts",
+      "sha256": "5fe4b2c3b9e285fe532722b25c848238b608d49f3f9e378671d760e2eb56c0ef"
+    }
+  ]
+}

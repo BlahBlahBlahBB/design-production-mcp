@@ -156,6 +156,9 @@ function harness(items: Item[], options: HarnessOptions = {}) {
         target.height = state.height; adjustParentHeight(target, delta); target.contents = state.contents;
       }
     },
+    async readProtectionItems(uuids) {
+      return uuids.map((uuid) => layoutItem(byUuid.get(uuid)!));
+    },
     async verifyTextStates(states) {
       if (options.restoreFails) return false;
       return states.every((state) => {

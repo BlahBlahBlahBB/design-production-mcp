@@ -34,11 +34,18 @@ type Binding = {
   stageToken?: string;
   objectReferences?: BoundObjectReferences;
   rejected?: string;
+  captureActive?: boolean;
 };
 const current = new AsyncLocalStorage<Binding>();
 export const currentDocumentBinding = () => current.getStore();
 export function withDocumentBinding<T>(target: Binding['target'], invoke: () => T, pinPathBetweenStages = false): T {
   return current.run({ target, pinPathBetweenStages }, invoke);
+}
+
+/** Internal transaction scope: first native snapshot retains its actual Document. */
+export function withSmartTextDocument<T>(invoke: () => T): T {
+  if (current.getStore()) return invoke();
+  return current.run({ target: {}, pinPathBetweenStages: true, captureActive: true }, invoke);
 }
 
 export const SMART_TEXT_BINDING_UNSUPPORTED =

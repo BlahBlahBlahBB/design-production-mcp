@@ -1,0 +1,3 @@
+
+> design-production-mcp@0.5.0 build
+> tsc -p tsconfig.json && node -e "require('fs').cpSync('src/illustrator/core/ie3jp/jsx','dist/src/illustrator/core/ie3jp/jsx',{recursive:true})"

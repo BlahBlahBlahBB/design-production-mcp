@@ -175,7 +175,14 @@ ${DOCUMENT_IDENTITY_JSX}
 var __dpmDocumentStart=(new Date()).getTime();
 var __dpmObjectReferences=${JSON.stringify(binding.objectReferences?.handles ?? null)};
 var __dpmReferenceSlot;
-var __dpmDocumentCheck=dpmActiveDocumentCheck(${targetLiteral},${JSON.stringify(documentRuntimeKey)},${JSON.stringify(binding.objectReferences?.sourceToken ?? null)});
+var __dpmDocumentCheck;
+if (${binding.captureActive === true && !binding.stageToken}) {
+  var __dpmDocs=dpmReadOpenedDocuments(), __dpmActive=app.activeDocument, __dpmFound=false;
+  for(var di=0;di<__dpmDocs.length;di++) if(dpmSameDocument(__dpmDocs[di],__dpmActive)) __dpmFound=true;
+  var __dpmSlot=__dpmFound ? dpmRememberOpenDocument(__dpmActive,dpmBacking(__dpmActive),${JSON.stringify(documentRuntimeKey)},${JSON.stringify(randomUUID()+'.0')}) : null;
+  if(__dpmSlot) { __dpmDocumentStageToken=__dpmSlot.token; __dpmDocumentCheck={doc:__dpmActive}; }
+  else __dpmDocumentCheck=dpmError("DPM_DOCUMENT_TARGET_UNAVAILABLE","Cannot retain snapshot document.");
+} else __dpmDocumentCheck=dpmActiveDocumentCheck(${targetLiteral},${JSON.stringify(documentRuntimeKey)},${JSON.stringify(binding.objectReferences?.sourceToken ?? null)});
 if (!__dpmDocumentCheck.error && ${pathStageToken}) {
   var __dpmStageSlot=dpmRememberOpenDocument(__dpmDocumentCheck.doc,dpmBacking(__dpmDocumentCheck.doc),${JSON.stringify(documentRuntimeKey)},${pathStageToken});
   if (__dpmStageSlot) __dpmDocumentStageToken=__dpmStageSlot.token;
@@ -188,7 +195,7 @@ if (__dpmDocumentCheck.error) {
   __dpmBoundDocument=__dpmDocumentCheck.doc;
   __dpmReferenceSlot=__dpmDocumentCheck.sourceSlot;
   __dpmDocumentProof={
-    scope:${JSON.stringify(binding.target.document_token ? "OPEN_INSTANCE" : "VERIFIED_PATH")},
+    scope:${JSON.stringify((binding.target.document_token || binding.captureActive) ? "OPEN_INSTANCE" : "VERIFIED_PATH")},
     validated_in_native_stage:true,elapsed_ms:(new Date()).getTime()-__dpmDocumentStart
   };
   ${productDocumentAssertion()}

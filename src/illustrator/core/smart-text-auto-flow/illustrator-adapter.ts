@@ -1,3 +1,4 @@
+import { withSmartTextDocument } from '../ie3jp/tools/document-identity.js';
 import { executeJsx, type JsxResult } from '../ie3jp/executor/jsx-runner.js';
 import {
   createVerticalFlowIllustratorAdapter,
@@ -21,18 +22,24 @@ else try {
   function fail(message) { throw new Error(message); }
   function number(value, label) { if (typeof value !== "number" || !isFinite(value)) fail(label + " is unreadable"); return value; }
   function uuidFor(item) { var uuid = _getNativeUUID(item) || extractUUIDFromNote(item.note || ""); if (!uuid) fail("UUID is unavailable"); return uuid; }
-  function bounds(item) {
+  function bounds(item, allowEmptyPointText) {
     var raw = item.geometricBounds;
     if (!raw || raw.length !== 4) fail("geometric bounds are unreadable");
     var left=number(raw[0], "bounds left"), top=number(raw[1], "bounds top"), right=number(raw[2], "bounds right"), bottom=number(raw[3], "bounds bottom");
-    if (right <= left || top <= bottom) fail("bounds must be positive");
-    return { left:left, top:top, right:right, bottom:bottom, width:right-left, height:top-bottom };
+    var width=number(right-left, "bounds width"), height=number(top-bottom, "bounds height");
+    if (width < 0 || height < 0) fail("bounds are reversed");
+    var mayBeDegenerate=item.typename === "PathItem" ||
+      (allowEmptyPointText && item.typename === "TextFrame" && item.kind === TextType.POINTTEXT && item.contents === "");
+    if (!mayBeDegenerate && (width === 0 || height === 0)) fail("bounds must be positive");
+    return { left:left, top:top, right:right, bottom:bottom, width:width, height:height };
   }
   function textBounds(frame) {
     if (frame.typename !== "TextFrame" || frame.kind !== TextType.AREATEXT) return bounds(frame);
     var path = frame.textPath, left=number(path.left, "text left"), top=number(path.top, "text top"), width=number(path.width, "text width"), height=number(path.height, "text height");
     if (width <= 0 || height <= 0) fail("AreaText bounds must be positive");
-    return { left:left, top:top, right:left+width, bottom:top-height, width:width, height:height };
+    var right=number(left+width, "text right"), bottom=number(top-height, "text bottom");
+    if (right <= left || bottom >= top) fail("AreaText bounds must be positive");
+    return { left:left, top:top, right:right, bottom:bottom, width:width, height:height };
   }
   function singleOversetObservation(frame) {
     var complete=frame.textRange, lines=frame.lines;
@@ -65,24 +72,56 @@ else try {
     while (current && current.typename !== "Document") { try { if (current[key] === true) return true; } catch (_) { return true; } current=current.parent; }
     return false;
   }
-  function snapshotItem(item) {
-    var type=itemType(item), b=type === "AREA_TEXT" ? textBounds(item) : bounds(item), clipped=false;
+  function pathGeometry(item) {
+    var points=[];
+    for (var i=0;i<item.pathPoints.length;i++) {
+      var point=item.pathPoints[i], anchor=point.anchor, left=point.leftDirection, right=point.rightDirection;
+      var coordinates=[anchor[0],anchor[1],left[0],left[1],right[0],right[1]];
+      for (var j=0;j<coordinates.length;j++) number(coordinates[j], "path point coordinate");
+      points.push({kind:String(point.pointType), coordinates:coordinates});
+    }
+    return {closed:item.closed === true, points:points};
+  }
+  function snapshotItem(item, allowEmptyPointText) {
+    var type=itemType(item), b=type === "AREA_TEXT" ? textBounds(item) : bounds(item, allowEmptyPointText), clipped=false;
     try { clipped=item.typename === "GroupItem" && item.clipped === true; } catch (_) { clipped=true; }
-    return { uuid:uuidFor(item), type:type, bounds:b, artboardIndex:getArtboardIndexForItem(item), parentGroupUuids:parentGroups(item), locked:effectiveBoolean(item, "locked"), hidden:effectiveBoolean(item, "hidden"), clipped:clipped, isClippingGroup:clipped, role:"CONTENT" };
+    var snapshot={ uuid:uuidFor(item), type:type, bounds:b, artboardIndex:getArtboardIndexForItem(item), parentGroupUuids:parentGroups(item), locked:effectiveBoolean(item, "locked"), hidden:effectiveBoolean(item, "hidden"), clipped:clipped, isClippingGroup:clipped, role:"CONTENT" };
+    if (type === "PATH" && (b.width === 0 || b.height === 0)) snapshot.pathGeometry=pathGeometry(item);
+    return snapshot;
   }
   var characterKeys=["size","leading","autoLeading","tracking","horizontalScale","verticalScale","baselineShift","rotation","underline","strikeThrough","noBreak","language","Tsume","akiLeft","akiRight","proportionalMetrics","overprintFill","overprintStroke","ligature","discretionaryLigature","contextualLigature","fractions","ordinals","swash","titling","connectionForms","stylisticAlternates","alternateGlyphs","figureStyle","strokeWeight"];
   var paragraphKeys=["firstLineIndent","leftIndent","rightIndent","spaceBefore","spaceAfter","hyphenation","hyphenateCapitalizedWords","hyphenateLimit","hyphenationPreference","hyphenationZone","maximumConsecutiveHyphens","minimumBeforeHyphen","minimumAfterHyphen","minimumWordLength","desiredWordSpacing","minimumWordSpacing","maximumWordSpacing","desiredLetterSpacing","minimumLetterSpacing","maximumLetterSpacing","desiredGlyphScaling","minimumGlyphScaling","maximumGlyphScaling","everyLineComposer","autoLeadingAmount","bunriKinshi","kinsokuOrder","kurikaeshiMojiShori","mojikumi"];
   function savedColor(color) { try { return colorToObject(color); } catch (_) { return null; } }
   function restoredColor(value) { if (!value || value.type === "none") return new NoColor(); if (value.type === "rgb") { var rgb=new RGBColor(); rgb.red=value.r; rgb.green=value.g; rgb.blue=value.b; return rgb; } if (value.type === "cmyk") { var cmyk=new CMYKColor(); cmyk.cyan=value.c; cmyk.magenta=value.m; cmyk.yellow=value.y; cmyk.black=value.k; return cmyk; } if (value.type === "gray") { var gray=new GrayColor(); gray.gray=value.value; return gray; } return null; }
-  function attrsState(attrs) { var result={}; for (var i=0;i<characterKeys.length;i++) { var key=characterKeys[i]; try { var value=attrs[key]; if (typeof value === "number" || typeof value === "boolean" || typeof value === "string") result[key]=value; } catch (_) {} } try { result.fontName=attrs.textFont.name; } catch (_) {} try { result.capitalization=attrs.capitalization; } catch (_) {} try { result.baselinePosition=attrs.baselinePosition; } catch (_) {} try { result.kerningMethod=attrs.kerningMethod; } catch (_) {} result.fillColor=savedColor(attrs.fillColor); result.strokeColor=savedColor(attrs.strokeColor); return result; }
-  function paragraphState(attrs) { var result={}; for (var i=0;i<paragraphKeys.length;i++) { var key=paragraphKeys[i]; try { var value=attrs[key]; if (typeof value === "number" || typeof value === "boolean" || typeof value === "string") result[key]=value; } catch (_) {} } try { result.justification=attrs.justification; } catch (_) {} try { result.singleWordJustification=attrs.singleWordJustification; } catch (_) {} try { result.leadingType=attrs.leadingType; } catch (_) {} return result; }
+  function capture(attrs, keys) {
+    var result={_unreadable:[],_notApplicable:[]};
+    for(var i=0;i<keys.length;i++) {
+      var key=keys[i];
+      try {
+        var value=attrs[key];
+        if(typeof value === "undefined") { if(key === "size" || key === "leading" || key === "tracking" || key === "autoLeading" || key === "underline" || key === "strikeThrough")result._unreadable.push(key);else result._notApplicable.push(key); }
+        else if(typeof value === "number" && isFinite(value) || typeof value === "boolean" || typeof value === "string") result[key]=value;
+        else if(value && typeof value === "object" && typeof value.valueOf()==="number" && isFinite(value.valueOf())) result[key]=Number(value.valueOf());
+        else result._unreadable.push(key);
+      } catch(_) { result._unreadable.push(key); }
+    }
+    return result;
+  }
+  function attrsState(attrs) {
+    var result=capture(attrs,characterKeys.concat(["capitalization","baselinePosition","kerningMethod"]));
+    try { var font=attrs.textFont; if(typeof font === "undefined")result._unreadable.push("fontName"); else if(font && typeof font.name === "string")result.fontName=font.name;else result._unreadable.push("fontName"); }catch(_){result._unreadable.push("fontName");}
+    result.fillColor=savedColor(attrs.fillColor);result.strokeColor=savedColor(attrs.strokeColor);
+    if(!result.fillColor || result.fillColor.type === "unknown")result._unreadable.push("fillColor");if(!result.strokeColor || result.strokeColor.type === "unknown")result._unreadable.push("strokeColor");
+    return result;
+  }
+  function paragraphState(attrs) { return capture(attrs,paragraphKeys.concat(["justification","singleWordJustification","leadingType"])); }
   function textState(frame) {
     var chars=[], paragraphs=[], b=textBounds(frame);
-    for (var ci=0;ci<frame.characters.length;ci++) { var character=frame.characters[ci], state=attrsState(character.characterAttributes); try { state.kerning=character.kerning; } catch (_) {} chars.push(state); }
+    for (var ci=0;ci<frame.characters.length;ci++) { var character=frame.characters[ci], state=attrsState(character.characterAttributes); try { var kern=character.kerning; if(typeof kern === "undefined")state._notApplicable.push("kerning"); else if(typeof kern === "number" && isFinite(kern))state.kerning=kern;else state._unreadable.push("kerning"); } catch (_) {state._unreadable.push("kerning");} chars.push(state); }
     for (var pi=0;pi<frame.paragraphs.length;pi++) paragraphs.push(paragraphState(frame.paragraphs[pi].paragraphAttributes));
     return { uuid:uuidFor(frame), height:b.height, contents:String(frame.contents), formatting:{chars:chars, paragraphs:paragraphs} };
   }
-  function applyAttrs(attrs, state) { for (var key in state) if (key !== "fontName" && key !== "kerning" && key !== "fillColor" && key !== "strokeColor") { try { attrs[key]=state[key]; } catch (_) {} } if (state.fontName) try { attrs.textFont=app.textFonts.getByName(state.fontName); } catch (_) {} var fill=restoredColor(state.fillColor), stroke=restoredColor(state.strokeColor); if (fill) try { attrs.fillColor=fill; } catch (_) {} if (stroke) try { attrs.strokeColor=stroke; } catch (_) {} }
+  function applyAttrs(attrs, state) { for (var key in state) if (key.charAt(0) !== "_" && key !== "fontName" && key !== "kerning" && key !== "fillColor" && key !== "strokeColor") { try { attrs[key]=state[key]; } catch (_) {} } if (state.fontName) try { attrs.textFont=app.textFonts.getByName(state.fontName); } catch (_) {} var fill=restoredColor(state.fillColor), stroke=restoredColor(state.strokeColor); if (fill) try { attrs.fillColor=fill; } catch (_) {} if (stroke) try { attrs.strokeColor=stroke; } catch (_) {} }
   function restoreText(state) {
     var frame=findItemByUUID(state.uuid); if (!frame || frame.typename !== "TextFrame") fail("TextFrame restore target is unavailable");
     frame.contents=state.contents;
@@ -104,13 +143,43 @@ else try {
     if (!ids.length) fail("AreaText target UUIDs are required");
     for (var i=0;i<ids.length;i++) { var frame=findItemByUUID(ids[i]); if (!frame || frame.typename !== "TextFrame") fail("Target is not TextFrame: " + ids[i]); states.push(textState(frame)); }
     writeResultFile(RESULT_PATH,{items:collectItems(),textStates:states});
+  } else if (params.operation === "read_protection_items") {
+    var checkIds=params.uuids || [], checked=[];
+    for (var ci=0;ci<checkIds.length;ci++) {
+      var item=findItemByUUID(checkIds[ci]);
+      if (!item) fail("Protection item is unavailable: " + checkIds[ci]);
+      checked.push(snapshotItem(item, true));
+    }
+    writeResultFile(RESULT_PATH,{items:checked});
   } else if (params.operation === "restore") {
     var statesToRestore=params.textStates || [];
     for (var ri=0;ri<statesToRestore.length;ri++) restoreText(statesToRestore[ri]);
     writeResultFile(RESULT_PATH,{restored:true});
   } else if (params.operation === "verify_restore") {
     var checks=params.textStates || [], verified=true;
-    for (var vi=0;vi<checks.length;vi++) { var check=findItemByUUID(checks[vi].uuid); if (!check || check.typename !== "TextFrame") { verified=false; break; } var current=textBounds(check); if (Math.abs(current.height-checks[vi].height)>0.01 || String(check.contents)!==String(checks[vi].contents)) { verified=false; break; } }
+    function compareCaptured(expected, actual) {
+      if (expected === null || typeof expected === "undefined") return false;
+      if (typeof expected === "number") return typeof actual === "number" && isFinite(expected) && isFinite(actual) && Math.abs(expected-actual) <= 0.0001;
+      if (typeof expected === "string" || typeof expected === "boolean") return typeof expected === typeof actual && expected === actual;
+      if (Object.prototype.toString.call(expected) === "[object Array]") {
+        if (Object.prototype.toString.call(actual) !== "[object Array]" || expected.length !== actual.length) return false;
+        for (var ai=0;ai<expected.length;ai++) if (!compareCaptured(expected[ai],actual[ai])) return false;
+        return true;
+      }
+      if (typeof expected !== "object" || !actual || typeof actual !== "object") return false;
+      if ((expected._unreadable && expected._unreadable.length) || (actual._unreadable && actual._unreadable.length)) return false;
+      for (var key in expected) if (expected.hasOwnProperty(key)) {
+        if (!actual.hasOwnProperty(key) || !compareCaptured(expected[key],actual[key])) return false;
+      }
+      return true;
+    }
+    for (var vi=0;vi<checks.length;vi++) {
+      var check=findItemByUUID(checks[vi].uuid);
+      if (!check || check.typename !== "TextFrame") { verified=false; break; }
+      var actualState=textState(check);
+      if (Math.abs(actualState.height-checks[vi].height)>0.01 || actualState.contents!==checks[vi].contents ||
+          !compareCaptured(checks[vi].formatting,actualState.formatting)) { verified=false; break; }
+    }
     writeResultFile(RESULT_PATH,{verified:verified});
   } else if (params.operation === "observe_set_height") {
     var observed=findItemByUUID(params.uuid);
@@ -165,6 +234,7 @@ function itemSnapshot(value: unknown): LayoutItemSnapshot {
     clipped: item.clipped === true,
     isClippingGroup: item.isClippingGroup === true,
     role: item.role === 'DECORATIVE' || item.role === 'BACKGROUND' || item.role === 'UNKNOWN' ? item.role : 'CONTENT',
+    pathGeometry: item.pathGeometry as LayoutItemSnapshot['pathGeometry'],
   };
 }
 
@@ -200,6 +270,7 @@ export function createSmartTextAutoFlowIllustratorAdapter(
     asObject(await runJsx(smartTextAutoFlowJsxCode, { operation, ...extra }, { timeout: SMART_TEXT_OPERATION_TIMEOUT_MS, activate: false }), operation);
   return {
     ...vertical,
+    ...(runJsx === executeJsx ? { withDocument: withSmartTextDocument } : {}),
     async observeSetHeight(target, height) {
       return observedSetHeight(
         await execute('observe_set_height', { uuid: target.uuid, height }),
@@ -210,6 +281,11 @@ export function createSmartTextAutoFlowIllustratorAdapter(
       const result = await execute('snapshot', { uuids: targetUuids });
       if (!Array.isArray(result.items) || !Array.isArray(result.textStates)) throw new Error('snapshot returned invalid data');
       return { items: result.items.map(itemSnapshot), textStates: result.textStates.map(textState) };
+    },
+    async readProtectionItems(uuids) {
+      const result = await execute('read_protection_items', { uuids });
+      if (!Array.isArray(result.items)) throw new Error('protection read returned invalid data');
+      return result.items.map(itemSnapshot);
     },
     async restoreTextStates(states): Promise<void> {
       const result = await execute('restore', { textStates: states });

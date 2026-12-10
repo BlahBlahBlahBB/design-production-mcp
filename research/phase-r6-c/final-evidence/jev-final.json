@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"ok\":true,\"model\":\"jev-1.14.0\",\"answers\":{\"safety\":{\"type\":\"choice\",\"choice\":\"adequate\",\"confidence\":0.89,\"probabilities\":{\"adequate\":0.93,\"material_gap\":0.06,\"insufficient_evidence\":0.01}},\"minimality\":{\"type\":\"choice\",\"choice\":\"adequate\",\"confidence\":0.98,\"probabilities\":{\"adequate\":0.99,\"material_gap\":0.01,\"insufficient_evidence\":0.0}}},\"usage\":{\"input_tokens\":930,\"output_tokens\":99}}"
+    }
+  ],
+  "isError": false
+}

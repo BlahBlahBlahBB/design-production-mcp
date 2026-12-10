@@ -1,0 +1,61 @@
+✔ T01/T02/C01/C02 PointText writes with independent horizontal and vertical paths (4.601875ms)
+✔ T03/C03/C04/C05 AreaText completes smart growth with unrelated paths (7.88125ms)
+✔ T04/C12 refuses true growth and swept collisions and restores the mutation (5.792583ms)
+✔ T05/C06 grouped degenerate path follows only its deduplicated move owner (3.233625ms)
+✔ C06/C09 restores an already moved group when a later owner translation fails (3.066708ms)
+✔ C11/C12 rejects PointText growth into a line and permits unchanged existing overlap (0.911167ms)
+✔ T06/C08 positive-size PathItem still participates in layout (2.653083ms)
+✔ T07/C10 invalid coordinates or overflowing extent are rejected before mutation (1.796958ms)
+✔ T08/C09/C11 partial writes restore AreaText and PointText, preserve non-targets, and verify (1.202083ms)
+▶ B01–B12 actual Adapter snapshot and Discovery preserve raw geometry
+  ✔ B01 normal rectangle (5.131417ms)
+  ✔ B02 horizontal (0.840834ms)
+  ✔ B03 vertical (0.57575ms)
+  ✔ B04 point (0.509166ms)
+  ✔ B07 normal PointText (0.2555ms)
+  ✔ B08 normal AreaText (0.261417ms)
+  ✔ B09 target and unrelated horizontal (0.487208ms)
+  ✔ B10 target and unrelated vertical (0.536917ms)
+  ✔ B11 target and locked hidden path (0.78025ms)
+  ✔ B12 multiple targets and point (0.632125ms)
+  ✔ B05 reversed bounds (0.723042ms)
+  ✔ B06 nonfinite, missing and overflow bounds (1.213041ms)
+✔ B01–B12 actual Adapter snapshot and Discovery preserve raw geometry (12.538833ms)
+✔ C07/C13 locked or hidden paths and empty text semantics (0.902791ms)
+▶ SIMULATED real modify_objects handler and batch JSX at 1, 10, 50 and 145 targets
+  ✔ BATCH_1 (63.675791ms)
+  ✔ BATCH_10 (50.416833ms)
+  ✔ BATCH_50 (64.60075ms)
+  ✔ BATCH_145 (70.054375ms)
+  ✔ native document continuity snapshot (41.71275ms)
+  ✔ native document continuity mutation (63.563834ms)
+  ✔ native document continuity close (40.110542ms)
+  ✔ native document continuity unknown (49.456375ms)
+  ✔ T08/C09 handler verifies restoration after a partial batch failure (73.612375ms)
+✔ SIMULATED real modify_objects handler and batch JSX at 1, 10, 50 and 145 targets (532.819959ms)
+ℹ {"MCP_CALL_COUNT":1,"BRIDGE_CALL_COUNT":3,"DOCUMENT_SCAN_COUNT":1,"SNAPSHOT_COUNT":1,"MUTATION_CALLBACK_COUNT":1,"CONTENT_ACCURACY":"1/1","NON_TARGET_CHANGES":0,"ROLLBACK_STATUS":"not needed"}
+ℹ {"MCP_CALL_COUNT":1,"BRIDGE_CALL_COUNT":3,"DOCUMENT_SCAN_COUNT":1,"SNAPSHOT_COUNT":1,"MUTATION_CALLBACK_COUNT":1,"CONTENT_ACCURACY":"10/10","NON_TARGET_CHANGES":0,"ROLLBACK_STATUS":"not needed"}
+ℹ {"MCP_CALL_COUNT":1,"BRIDGE_CALL_COUNT":3,"DOCUMENT_SCAN_COUNT":1,"SNAPSHOT_COUNT":1,"MUTATION_CALLBACK_COUNT":1,"CONTENT_ACCURACY":"50/50","NON_TARGET_CHANGES":0,"ROLLBACK_STATUS":"not needed"}
+ℹ {"MCP_CALL_COUNT":1,"BRIDGE_CALL_COUNT":3,"DOCUMENT_SCAN_COUNT":1,"SNAPSHOT_COUNT":1,"MUTATION_CALLBACK_COUNT":1,"CONTENT_ACCURACY":"145/145","NON_TARGET_CHANGES":0,"ROLLBACK_STATUS":"not needed"}
+ℹ {"DIRECT_FAILURE":{"success":false,"error":true,"message":"modify_objects smart auto flow MUTATION_FAILED_ROLLED_BACK: requested mutation did not verify"},"operations":["snapshot","mutation","restore","verify_restore","read_protection_items"]}
+ℹ {"BRIDGE_CALL_COUNT":5,"ROLLBACK_STATUS":"verified"}
+✔ actual Smart Text verification rejects captured formatting drift and unknown values (0.981542ms)
+▶ production adapter format final-state matrix
+  ✔ underline (0.8245ms)
+  ✔ strikeThrough (0.914166ms)
+  ✔ size (0.683958ms)
+  ✔ fontName (0.670042ms)
+  ✔ color (0.604667ms)
+  ✔ paragraph (0.62975ms)
+  ✔ getter (0.518916ms)
+  ✔ setter-throws-after-write (0.612625ms)
+  ✔ mixed (0.482459ms)
+✔ production adapter format final-state matrix (6.361791ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 960.587583

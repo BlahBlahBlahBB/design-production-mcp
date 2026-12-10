@@ -27,9 +27,17 @@ export interface AutoFlowDiscoveryInput {
   artboardBounds?: LayoutBounds;
 }
 
-function validBounds(bounds: LayoutBounds): boolean {
-  return Number.isFinite(bounds.left) && Number.isFinite(bounds.top) && Number.isFinite(bounds.right) && Number.isFinite(bounds.bottom) &&
-    Number.isFinite(bounds.width) && Number.isFinite(bounds.height) && bounds.right > bounds.left && bounds.top > bounds.bottom &&
+export function isDegeneratePath(item: LayoutItemSnapshot): boolean {
+  return item.type === 'PATH' && (item.bounds.right === item.bounds.left || item.bounds.top === item.bounds.bottom);
+}
+
+function validGeometry(item: LayoutItemSnapshot): boolean {
+  const bounds = item.bounds;
+  return !!bounds && Number.isFinite(bounds.left) && Number.isFinite(bounds.top) && Number.isFinite(bounds.right) && Number.isFinite(bounds.bottom) &&
+    Number.isFinite(bounds.width) && Number.isFinite(bounds.height) && bounds.right >= bounds.left && bounds.top >= bounds.bottom &&
+    (isDegeneratePath(item)
+      ? bounds.width === bounds.right - bounds.left && bounds.height === bounds.top - bounds.bottom
+      : bounds.right > bounds.left && bounds.top > bounds.bottom && bounds.width > 0 && bounds.height > 0) &&
     Math.abs(bounds.width - (bounds.right - bounds.left)) <= EPSILON && Math.abs(bounds.height - (bounds.top - bounds.bottom)) <= EPSILON;
 }
 
@@ -177,7 +185,7 @@ export function discoverAutoFlow(input: AutoFlowDiscoveryInput): AutoFlowDiscove
   if (!context) return failure('AUTO_FLOW_CONTEXT_UNRESOLVED', 'automatic flow requires an explicit bounded context');
   const itemsByUuid = new Map<string, LayoutItemSnapshot>();
   for (const item of items) {
-    if (!item || typeof item.uuid !== 'string' || item.uuid.length === 0 || !Array.isArray(item.parentGroupUuids) || !validBounds(item.bounds) || itemsByUuid.has(item.uuid)) {
+    if (!item || typeof item.uuid !== 'string' || item.uuid.length === 0 || !Array.isArray(item.parentGroupUuids) || !validGeometry(item) || itemsByUuid.has(item.uuid)) {
       return failure('AUTO_FLOW_UNSUPPORTED_HIERARCHY', 'item snapshots must be unique and have valid hierarchy and bounds');
     }
     itemsByUuid.set(item.uuid, item);
@@ -207,6 +215,7 @@ export function discoverAutoFlow(input: AutoFlowDiscoveryInput): AutoFlowDiscove
   const blocks = new Map<string, { owner: LayoutItemSnapshot; sources: Set<string> }>(sourceOwners);
   const topmostSource = Math.max(...sourceBlocks.map((block) => block.bounds.top));
   for (const item of items) {
+    if (isDegeneratePath(item)) continue;
     if (!isInContext(item, context) || isArtboardBackground(item, artboardBounds)) continue;
     if (item.bounds.top > topmostSource + EPSILON) continue;
     const overlap = narrowerOverlapRatio(lane, item.bounds);
