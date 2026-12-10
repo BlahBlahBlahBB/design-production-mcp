@@ -1,0 +1,42 @@
+[
+  {
+    "path": "src/mcp/http.ts",
+    "before_sha256": "f1d45427409b54c2707564da07a3acf21c353096c5df6bcb062d9e43b69eb662",
+    "after_sha256": "fdfa967c67776ff7e7c094442f2663478689f15952b6ad0d65139d0e78c4564b"
+  },
+  {
+    "path": "src/mcp/qa-read-contract.ts",
+    "before_sha256": "e7a56dc779e63cbccaba24f45ceb1a5441b7f63764ee2cbbe4af6248a0fd01a5",
+    "after_sha256": "3f4380a2c3d44901e2d9dd4cf4d1e2625d7effba41a1cf945869e9a699c26fcf"
+  },
+  {
+    "path": "desktop/runtime-bundle/runtime-state-audit.test.mjs",
+    "before_sha256": null,
+    "after_sha256": "0ef5272e3a53a13faeab21a4cf571a77f093f123fcac87ce4e297801b17cb72b"
+  },
+  {
+    "path": "desktop/runtime-bundle/runtime-state-audit.mjs",
+    "before_sha256": null,
+    "after_sha256": "731de22d75a15549cce37b5686ff1927615e8ea12c145a96f5a7784997151400"
+  },
+  {
+    "path": "desktop/scripts/build-product-app.sh",
+    "before_sha256": "2f462dd03cd29749a26f8fec62787a93131a9d185090fa1fea0b936b143a3756",
+    "after_sha256": "aca6302e1e0fb0ba9e510f9fe26bc8e8a58def096951f76c14cf6c50867df04b"
+  },
+  {
+    "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/Resources/HTTPAdapter/formal-http-control-runtime.mjs",
+    "before_sha256": "9d41ba6d133b08b49603718af3effc92a04bc01b3ba399e7b3bb6b5fe6dfe045",
+    "after_sha256": "4f6380d4fae5da3e25f88771b9ed017be51a6a9688b2abcb2015673ac4fcb468"
+  },
+  {
+    "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/Resources/ProductAdapter/product-http-launcher.mjs",
+    "before_sha256": "b17633e19a1b10198fb74ee971f8468a53db273193d85b64ee473a7f768702e0",
+    "after_sha256": "aaf8f24418f155c568d195679d5b88d588b019dba2676136b959c866e43efbd0"
+  },
+  {
+    "path": "desktop/app-shell/Sources/DPMDesktop/DPMDesktopApp.swift",
+    "before_sha256": "fb9495cf8486aae2947a117682f6b6cf08feffae2f9e11e8cfee42cfb3823132",
+    "after_sha256": "bb76e70d2f98c2eb1a79e24242e06b549d4f111256f3f936b816a24c46ab6240"
+  }
+]

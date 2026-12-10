@@ -12,6 +12,12 @@ import { registerAllTools as registerIe3jpCoreTools } from "../illustrator/core/
 import { registerDpmProductionTools } from "./dpm-production-tools.js";
 import { ManagedSessionRegistry } from "../production/session/managed-sessions.js";
 
+import { installStructuredDiagnostics } from './structured-diagnostics.js';
+import { installCoreWriteGuard } from './core-write-guard.js';
+import type { CoreWriteGuard } from '../production/core-write/guard.js';
+import { installTrackedAdmission, type ToolAdmission } from './install-tracked-admission.js';
+export interface DesignProductionMcpServerOptions { coreWriteGuard?: CoreWriteGuard; toolAdmission?: ToolAdmission; }
+
 /**
  * The normal Illustrator surface is IE3JP's direct current-document MCP.
  * DPM's work-copy policy is registered separately and applies only to
@@ -23,6 +29,7 @@ function targetRejected(code: string, message: string): CallToolResult {
 
 export function createDesignProductionMcpServer(
   production = new ManagedSessionRegistry(new LocalIllustratorBridge()),
+  options: DesignProductionMcpServerOptions = {},
 ): McpServer {
   const server = new McpServer({ name: "design-production-mcp", version: "0.3.1" });
   const seen = new Set<RequestId>();
@@ -41,6 +48,7 @@ export function createDesignProductionMcpServer(
     });
   };
   let lastSettled: { executionId: string; outcome: string } | undefined;
+  if (options.coreWriteGuard || options.toolAdmission) installStructuredDiagnostics(server);
   const register = server.registerTool.bind(server);
   server.registerTool = ((name: string, config: Parameters<typeof register>[1], handler: (...args: unknown[]) => Promise<CallToolResult>) =>
     register(name, config, async (...args: unknown[]) => {
@@ -85,10 +93,14 @@ export function createDesignProductionMcpServer(
       return name === "illustrator_status" && lastSettled
         ? { ...result, _meta: { ...result._meta, "dpm.lastReconciled": lastSettled } } : result;
     })) as McpServer["registerTool"];
+  if (options.coreWriteGuard) production.setCoreWriteGuard(options.coreWriteGuard);
+  if (options.toolAdmission) installTrackedAdmission(server, options.toolAdmission);
+  const assertManifest = installCoreWriteGuard(server, options.coreWriteGuard);
   registerIe3jpCoreTools(server);
   registerAlexanderTools(server);
   registerCreoldTools(server);
   registerDpmProductionTools(server, production);
+  assertManifest();
   server.server.setRequestHandler = setRequestHandler;
   return server;
 }

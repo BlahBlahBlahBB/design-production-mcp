@@ -1,0 +1,24 @@
+{"buildId":"12f09efb-821a-47bb-a49d-38251f092495","sourceFingerprint":"2556cce4ea4477e7ada4f919cc10cf6a969bdd1ac3221178be9b24b483f1080a","sourceRevision":"8aa446811ee2257d4efad8502e89049680d84b65","sourceDirty":true,"inputFiles":392}
+
+added 129 packages in 625ms
+Alexander-Ladygin.txt: OK
+Creold.txt: OK
+
+added 125 packages in 451ms
+/private/tmp/dpm-plan-b-app.QA0iP8/DPMDesktop.app/Contents/Resources/DPMRuntime/node/bin/node: replacing existing signature
+[0/1] Planning build
+Building for production...
+[0/2] Write swift-version--58304C5D6DBC2206.txt
+[1/3] Copying HTTPAdapter
+Build of product 'DPMDesktop' complete! (0.78s)
+/private/tmp/dpm-plan-b-app.QA0iP8/DPMDesktop.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app: replacing existing signature
+/private/tmp/dpm-plan-b-app.QA0iP8/DPMDesktop.app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc: replacing existing signature
+/private/tmp/dpm-plan-b-app.QA0iP8/DPMDesktop.app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Installer.xpc: replacing existing signature
+/private/tmp/dpm-plan-b-app.QA0iP8/DPMDesktop.app/Contents/Frameworks/Sparkle.framework: replacing existing signature
+/private/tmp/dpm-plan-b-app.QA0iP8/DPMDesktop.app/Contents/Info.plist: OK
+/private/tmp/dpm-plan-b-app.QA0iP8/DPMDesktop.app: replacing existing signature
+{"appPath":"/private/tmp/dpm-plan-b-app.QA0iP8/DPMDesktop.app","buildId":"12f09efb-821a-47bb-a49d-38251f092495","bundleIdentifier":"com.dpm.desktop.plan-b-qa","deterministicTreeSHA256":"45f1ef1a6e09425500554ddaaa22083be813967fe5e046d367b637ea48c0ec17","signatureVerified":true}
+PRODUCT_APP=/private/tmp/r6b-closure-final.app
+BUILD_ID=12f09efb-821a-47bb-a49d-38251f092495
+ORIGINAL_SOURCE_COMMIT=8aa446811ee2257d4efad8502e89049680d84b65
+SIGNING=ad-hoc

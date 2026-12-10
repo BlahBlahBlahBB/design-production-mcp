@@ -1,0 +1,16 @@
+[0/1] Planning build
+Test Suite 'Selected tests' started at 2026-12-10 09:52:32.416.
+Test Suite 'DPMRuntimeHostPackageTests.xctest' started at 2026-12-10 09:52:32.417.
+Test Suite 'DPMRuntimeHostPackageTests.xctest' passed at 2026-12-10 09:52:32.417.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-10 09:52:32.417.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 1902
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite CandidateAssembledHostTests started.
+􀟈  Test assembledRuntimeUsesHostControlAndVerifiedChildPath() started.
+CANDIDATE_HOST_ACTUAL_CHILD_IDENTITY_AND_DRAIN_PASS
+􁁛  Test assembledRuntimeUsesHostControlAndVerifiedChildPath() passed after 0.184 seconds.
+􁁛  Suite CandidateAssembledHostTests passed after 0.184 seconds.
+􁁛  Test run with 1 test in 1 suite passed after 0.184 seconds.

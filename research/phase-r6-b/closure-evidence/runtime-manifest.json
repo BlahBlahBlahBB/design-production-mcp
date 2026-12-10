@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "buildId": "12f09efb-821a-47bb-a49d-38251f092495",
+  "runtimeDomain": "plan-b-qa",
+  "runtimeMode": "original-mcp",
+  "runtimeIdentifier": "design-production-mcp",
+  "runtimeEntrypoint": "app/dist/src/mcp/server.js",
+  "controlProtocol": "plan-b.start.stdin-jsonl-v1",
+  "sourceInputSHA256": "2556cce4ea4477e7ada4f919cc10cf6a969bdd1ac3221178be9b24b483f1080a",
+  "coreBaseCommit": "8aa446811ee2257d4efad8502e89049680d84b65",
+  "originalSourceCommit": "8aa446811ee2257d4efad8502e89049680d84b65",
+  "originalSourceTree": "candidate-working-tree; see sourceInputSHA256",
+  "originalVersion": "v0.5.0",
+  "historicalHttpReferenceCommit": "8aa446811ee2257d4efad8502e89049680d84b65",
+  "mcpSdkVersion": "1.30.0",
+  "sourceIdentitySHA256": "2556cce4ea4477e7ada4f919cc10cf6a969bdd1ac3221178be9b24b483f1080a",
+  "packageLockSHA256": "09b7483404fa9b21cf1da08914bbb6e763e04856153c18ebe7d1dab666d98ffd",
+  "nodeBinarySHA256": "43aa9baf363e1e1ede7f7e4dd16e175793312d8ef0abd7b10868ba2ba3fe27f1",
+  "distSHA256": "13eeeb9102b24c9aea8080f7dc3617e5b526e5a6568215e806946ca847e549f6",
+  "jsxSHA256": "4beaa86c63a803007c939668ca16601816af10debf2ee807ccfadb3d7ce25a67",
+  "runtimeContentSHA256": "57871d497742202743f7dbc618254bf2fef0b3010f14bc500775874498e77958"
+}

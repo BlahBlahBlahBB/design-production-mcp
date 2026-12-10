@@ -1,0 +1,102 @@
+[0/1] Planning build
+Building for debugging...
+[0/7] Write sources
+[1/7] Copying ProductAdapter
+[2/7] Write swift-version--58304C5D6DBC2206.txt
+[4/20] Compiling DPMRuntimeHostCore RuntimeStatus.swift
+[5/20] Compiling DPMRuntimeHostCore FixtureQAResources.swift
+[6/20] Compiling DPMRuntimeHostCore KeychainAuditFile.swift
+[7/20] Compiling DPMRuntimeHostCore FixtureProcessSession.swift
+[8/20] Compiling DPMRuntimeHostCore FixtureLifecycle.swift
+[9/20] Compiling DPMRuntimeHostCore FixtureControlController.swift
+[10/20] Compiling DPMRuntimeHostCore FixtureControlProtocol.swift
+[11/20] Emitting module DPMRuntimeHostCore
+[12/20] Compiling DPMRuntimeHostCore RuntimeHostCore.swift
+[13/20] Compiling DPMRuntimeHostCore RuntimeProcessIdentity.swift
+[14/20] Compiling DPMRuntimeHostCore HTTPAccessTokenStore.swift
+[15/20] Compiling DPMRuntimeHostCore RuntimeStateRoots.swift
+[16/20] Compiling DPMRuntimeHostCore FixtureSessionManager.swift
+[17/21] Compiling DPMRuntimeHostCore resource_bundle_accessor.swift
+[18/31] Compiling DPMDesktop resource_bundle_accessor.swift
+[19/31] Compiling DPMDesktop SparkleUpdates.swift
+[20/31] Compiling DPMDesktop ProductScope.swift
+[21/31] Compiling DPMDesktop LocalMCPCredentialStore.swift
+[22/31] Compiling DPMDesktop ActivationGeometry.swift
+[23/31] Compiling DPMDesktop FixtureStateBridge.swift
+[24/31] Compiling DPMDesktop CodexConnectionSetup.swift
+[25/31] Compiling DPMDesktop ActivationCodeInput.swift
+[26/31] Emitting module DPMDesktop
+[27/31] Compiling DPMDesktop DPMDesktopApp.swift
+[27/32] Write Objects.LinkFileList
+[28/32] Linking DPMDesktop
+[29/32] Applying DPMDesktop
+[30/32] Write Objects.LinkFileList
+[31/32] Linking DPMDesktopPackageTests
+Build complete! (4.70s)
+Test Suite 'All tests' started at 2026-12-09 18:08:07.349.
+Test Suite 'All tests' passed at 2026-12-09 18:08:07.349.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 1902
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite IntegratedDiagnosticTests started.
+􀟈  Suite LocalMCPCredentialStoreTests started.
+􀟈  Suite CodexConnectionSetupTests started.
+􀟈  Suite RuntimeConnectionRegressionTests started.
+􀟈  Suite DPMDesktopTests started.
+􀟈  Test unreadableConfigurationDoesNotWriteAnything() started.
+􀟈  Test reusesMatchingEntryAfterReadbackAndStopsOnConflict() started.
+􀟈  Test missingCredentialInExistingStateRequestsReconfiguration() started.
+􀟈  Test unsafeEntriesFailClosedWithoutRewritingCredential() started.
+􀟈  Test addsOnlyNamedEntryAndVerifiesTheSavedConfiguration() started.
+􀟈  Test stoppedIdentityAndInstanceStateAreIndependent() started.
+􀟈  Test diagnosticExportDoesNotSerializeSecretOrDetail() started.
+􀟈  Test freshStateCreatesOnePrivateCredentialAcrossConcurrentInitializers() started.
+􀟈  Test rejectsDirectorySymlinkAndStateRootOwnedByAnotherUser() started.
+􀟈  Test existingCredentialIsReusedWithoutReconfiguration() started.
+􀟈  Test pasteDistributesTheFullCode() started.
+􀟈  Test refreshKeepsOwnedRuntimeAndConnectionIdentity() started.
+􀟈  Test fixtureResourceInspectionVerifiesPackagedFixture() started.
+􀟈  Test appQuitPolicyUsesTerminalProofInsteadOfOrdinaryStatus() started.
+􀟈  Test appQuitReplyGateAllowsOnlyOnePendingReply() started.
+􀟈  Test diagnosticExportFileUsesSameSafeSerializer() started.
+􀟈  Test activationGeometryKeepsFourPlusFourGroups() started.
+􀟈  Test normalizationAcceptsOnlyEightUppercaseAlphanumerics() started.
+􀟈  Test qaStartRequiresValidatedExplicitNodeAndFixture() started.
+􀟈  Test activationCodeCannotCreateLicenseState() started.
+􀟈  Test boundaryBackspaceClearsThePreviousField() started.
+􀟈  Test missingFixtureResourceReportsErrorWithoutProcessControl() started.
+􁁛  Test unreadableConfigurationDoesNotWriteAnything() passed after 0.001 seconds.
+􀟈  Test appQuitCoordinatorAwaitsRealFixtureManager() started.
+􀟈  Test combinesAllowlistedNodeEventWithoutLeakingOtherFields() started.
+􁁛  Test pasteDistributesTheFullCode() passed after 0.001 seconds.
+􁁛  Test appQuitReplyGateAllowsOnlyOnePendingReply() passed after 0.001 seconds.
+􁁛  Test appQuitPolicyUsesTerminalProofInsteadOfOrdinaryStatus() passed after 0.001 seconds.
+􁁛  Test normalizationAcceptsOnlyEightUppercaseAlphanumerics() passed after 0.001 seconds.
+􁁛  Test boundaryBackspaceClearsThePreviousField() passed after 0.001 seconds.
+􁁛  Test stoppedIdentityAndInstanceStateAreIndependent() passed after 0.001 seconds.
+􁁛  Test activationGeometryKeepsFourPlusFourGroups() passed after 0.001 seconds.
+􁁛  Test reusesMatchingEntryAfterReadbackAndStopsOnConflict() passed after 0.001 seconds.
+􁁛  Test addsOnlyNamedEntryAndVerifiesTheSavedConfiguration() passed after 0.001 seconds.
+􁁛  Suite CodexConnectionSetupTests passed after 0.001 seconds.
+􁁛  Test rejectsDirectorySymlinkAndStateRootOwnedByAnotherUser() passed after 0.001 seconds.
+􁁛  Test missingFixtureResourceReportsErrorWithoutProcessControl() passed after 0.001 seconds.
+􁁛  Test missingCredentialInExistingStateRequestsReconfiguration() passed after 0.002 seconds.
+􁁛  Test existingCredentialIsReusedWithoutReconfiguration() passed after 0.002 seconds.
+􁁛  Test freshStateCreatesOnePrivateCredentialAcrossConcurrentInitializers() passed after 0.002 seconds.
+􁁛  Test unsafeEntriesFailClosedWithoutRewritingCredential() passed after 0.003 seconds.
+􁁛  Suite LocalMCPCredentialStoreTests passed after 0.003 seconds.
+􁁛  Test fixtureResourceInspectionVerifiesPackagedFixture() passed after 0.004 seconds.
+􁁛  Test diagnosticExportDoesNotSerializeSecretOrDetail() passed after 0.005 seconds.
+􁁛  Test refreshKeepsOwnedRuntimeAndConnectionIdentity() passed after 0.005 seconds.
+􁁛  Test diagnosticExportFileUsesSameSafeSerializer() passed after 0.005 seconds.
+􁁛  Suite RuntimeConnectionRegressionTests passed after 0.006 seconds.
+􁁛  Test activationCodeCannotCreateLicenseState() passed after 0.006 seconds.
+􁁛  Test combinesAllowlistedNodeEventWithoutLeakingOtherFields() passed after 0.010 seconds.
+􁁛  Suite IntegratedDiagnosticTests passed after 0.010 seconds.
+2026-12-09 18:08:07.468 swiftpm-testing-helper[31297:67408551] C3_C2_APP_QUIT_EVIDENCE terminal=Optional(DPMRuntimeHostCore.FixtureSessionManager.TerminalResult.verified(generation: 1, instanceId: "0C118CEF-A709-42B5-A7B2-32C093EA4347", exitCode: 0)) Managed process · PID=31298 · termination=true · exit=0 · stdoutEOF=true · stderrEOF=true · shutdownSent=D385EE6C-6395-46D9-9116-F94F6E376430 · shutdownComplete=D385EE6C-6395-46D9-9116-F94F6E376430
+C3_C1_MANAGER_QUIT terminal=Optional(DPMRuntimeHostCore.FixtureSessionManager.TerminalResult.verified(generation: 1, instanceId: "0C118CEF-A709-42B5-A7B2-32C093EA4347", exitCode: 0)) decision=allow
+􁁛  Test appQuitCoordinatorAwaitsRealFixtureManager() passed after 0.104 seconds.
+􁁛  Test qaStartRequiresValidatedExplicitNodeAndFixture() passed after 0.149 seconds.
+􁁛  Suite DPMDesktopTests passed after 0.149 seconds.
+􁁛  Test run with 24 tests in 5 suites passed after 0.149 seconds.

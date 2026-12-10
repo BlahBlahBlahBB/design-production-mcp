@@ -1,3 +1,4 @@
+import { productDocumentAssertion } from '../mcp/product-document.js';
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { isRecord, markHeld } from "./execution-coordinator.js";
@@ -141,7 +142,7 @@ export function buildWrappedJsx(jsxBody: string, resultPath: string, dispatch?: 
       publishJsx(dispatch),
       "var __dpm_payload, __dpm_type;",
       "try {",
-      `  var __dpm_value = (function () { ${jsxBody}\n})();`,
+      `  var __dpm_value = (function () { ${productDocumentAssertion()}\n${jsxBody}\n})();`,
       "  __dpm_payload = {ok:true,value:__dpm_value};",
       "  __dpm_type = 'returned';",
       "} catch (e) {",
@@ -158,7 +159,7 @@ export function buildWrappedJsx(jsxBody: string, resultPath: string, dispatch?: 
     "  f.close();",
     "}",
     "try {",
-    `  var __dpm_value = (function () { ${jsxBody}\n})();`,
+    `  var __dpm_value = (function () { ${productDocumentAssertion()}\n${jsxBody}\n})();`,
     "  __dpm_write_result({ok:true,value:__dpm_value});",
     "} catch (e) {",
     "  try {",

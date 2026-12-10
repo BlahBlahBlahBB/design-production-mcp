@@ -8,6 +8,7 @@ import { IllustratorProductionSession, type OpenDocumentResult } from "./illustr
 import type { ObjectLocator } from "../../executor/read-schema.js";
 import type { ArtboardLayout, ExpandOptions, PathfinderMode, PlaceImageRequest } from "../../illustrator/legacy/adapters/donor-capabilities.js";
 import { createVerifiedFilesystemWorkCopy, reverifyFilesystemWorkCopy, type VerifiedFilesystemCopyResult, type WorkCopyVerification } from "./work-copy-filesystem.js";
+import { CoreWriteGuard } from '../core-write/guard.js';
 
 interface ManagedSession { id: string; masterPath: string; workPath: string; production: IllustratorProductionSession; }
 type PendingAttemptState = "OPEN_PENDING" | "AUTHORIZED" | "FAILED";
@@ -34,16 +35,29 @@ type WorkCopyCreationResult = MutationResult<AuthorizedWorkCopy> | { ok: false; 
 export class ManagedSessionRegistry {
   private readonly sessions = new Map<string, ManagedSession>();
   private readonly pendingAttempts = new Map<string, PendingWorkCopyAttempt>();
+  private coreWriteGuard?: CoreWriteGuard;
 
   constructor(
     private readonly bridge: IllustratorReadBridge,
     private readonly copyWork: (masterPath: string, workPath: string) => Promise<VerifiedFilesystemCopyResult> = createVerifiedFilesystemWorkCopy,
-  ) {}
+    initialCoreWriteGuard?: CoreWriteGuard,
+  ) { this.coreWriteGuard = initialCoreWriteGuard; }
+
+  /** Server injection avoids a second public-MCP lock around DPM session writes. */
+  setCoreWriteGuard(guard?: CoreWriteGuard): void { this.coreWriteGuard = guard; }
 
   status() { return this.bridge.detect(); }
   openDocument(path: string): Promise<ScriptResult<OpenDocumentResult>> { return new IllustratorProductionSession(this.bridge).openDocument(path); }
 
   async createWorkCopy(masterPath: string, workPath: string): Promise<WorkCopyCreationResult> {
+    // The setup scope is separate from a document identity, but still enters
+    // the shared Guard so concurrent Core/DPM activity cannot race it.
+    return this.coreWriteGuard
+      ? this.coreWriteGuard.runDpmWrite(workPath, 'create-work-copy', () => this.createWorkCopyUnlocked(masterPath, workPath)) as Promise<WorkCopyCreationResult>
+      : this.createWorkCopyUnlocked(masterPath, workPath);
+  }
+
+  private async createWorkCopyUnlocked(masterPath: string, workPath: string): Promise<WorkCopyCreationResult> {
     const production = new IllustratorProductionSession(this.bridge);
     try {
       // Validate the actual persisted source before copying. `saved` is the
@@ -71,6 +85,11 @@ export class ManagedSessionRegistry {
       if (!authorized.ok) return { ok: false, contextState: authorized.contextState, error: authorized.error };
       const sessionId = randomUUID();
       this.sessions.set(sessionId, { id: sessionId, masterPath, workPath, production });
+      this.coreWriteGuard?.registerManagedWorkCopy(authorized.value.workPath);
+      if (this.coreWriteGuard && !(await this.coreWriteGuard.bindManagedQaSession(sessionId, authorized.value.workPath, this.bridge))) {
+        this.sessions.delete(sessionId);
+        return { ok: false, contextState: "QUARANTINED", error: this.error("create-work-copy", "Managed QA engine binding could not be established.", "WORK_COPY_IDENTITY_MISMATCH") };
+      }
       return { ok: true, value: { sessionId, masterPath, workPath: authorized.value.workPath, verification: copied.value }, contextState: production.mutationContextState ?? "QUARANTINED" };
     } catch (error) {
       return { ok: false, contextState: "QUARANTINED", error: this.error("create-work-copy", error instanceof Error ? error.message : String(error)) };
@@ -102,6 +121,11 @@ export class ManagedSessionRegistry {
     if (!authorized.ok) return { ok: false, contextState: authorized.contextState, error: authorized.error };
     const sessionId = randomUUID();
     this.sessions.set(sessionId, { id: sessionId, masterPath: attempt.masterPath, workPath: attempt.workPath, production });
+    this.coreWriteGuard?.registerManagedWorkCopy(authorized.value.workPath);
+    if (this.coreWriteGuard && !(await this.coreWriteGuard.bindManagedQaSession(sessionId, authorized.value.workPath, this.bridge))) {
+      this.sessions.delete(sessionId);
+      return { ok: false, contextState: "QUARANTINED", error: this.error("reconcile-work-copy", "Managed QA engine binding could not be established.", "WORK_COPY_IDENTITY_MISMATCH") };
+    }
     attempt.state = "AUTHORIZED";
     return { ok: true, value: { sessionId, masterPath: attempt.masterPath, workPath: authorized.value.workPath, verification: attempt.verification }, contextState: production.mutationContextState ?? "QUARANTINED" };
   }
@@ -140,7 +164,10 @@ export class ManagedSessionRegistry {
 
   private async withSession<T>(sessionId: string, operation: string, action: (record: ManagedSession) => Promise<MutationResult<T>>): Promise<MutationResult<T>> {
     const record = this.sessions.get(sessionId);
-    return record ? action(record) : { ok: false, contextState: "QUARANTINED", error: this.error(operation, "Unknown or expired managed session.", "SESSION_NOT_FOUND") };
+    if (!record) return { ok: false, contextState: "QUARANTINED", error: this.error(operation, "Unknown or expired managed session.", "SESSION_NOT_FOUND") };
+    return this.coreWriteGuard
+      ? this.coreWriteGuard.runDpmWrite(record.workPath, operation, () => action(record)) as Promise<MutationResult<T>>
+      : action(record);
   }
 
   private createPendingAttempt(masterPath: string, workPath: string, verification: WorkCopyVerification): WorkCopyCreationResult {

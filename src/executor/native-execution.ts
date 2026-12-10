@@ -1,3 +1,4 @@
+import { beginNativeDispatch, isNativeTrackingActive } from './native-receipts.js';
 import { execFile, type ExecFileException } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -142,12 +143,15 @@ async function executeAndProbe(
   command: string, args: string[], d: Dispatch, timeoutMs: number, business: boolean, call: CallState | undefined,
   deliver: (result: NativeResult) => void,
 ) {
+  const ticket = beginNativeDispatch();
   const nativeEnd = performance.now() + timeoutMs;
   let exitAt: number | undefined;
   let exitError: ExecFileException | undefined;
   let wake!: () => void;
   const childExited = new Promise<void>(resolve => { wake = resolve; });
   const child = execFile(command, args, { timeout: timeoutMs }, error => {
+    if (error) ticket?.unknown({ exitCode: typeof error.code === 'number' ? error.code : null, signal: error.signal ?? null });
+    else ticket?.returned();
     exitError = error ?? undefined;
     exitAt = performance.now();
     wake();
@@ -171,7 +175,15 @@ async function executeAndProbe(
       return;
     }
     if (envelope && now <= limit) {
-      if (exitAt === undefined) child.kill("SIGTERM");
+      if (exitAt === undefined && isNativeTrackingActive()) {
+        // Product proof requires OS transport return as well as the Core envelope.
+        // Do not extend the Core deadline or promote a receipt from envelope data.
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try { await Promise.race([childExited, new Promise<void>(resolve => {
+          timer = setTimeout(resolve, Math.max(0, Math.min(RESULT_GRACE_MS, limit - performance.now())));
+        })]); } finally { clearTimeout(timer); }
+      }
+      if (exitAt === undefined) { ticket?.unknown(); child.kill("SIGTERM"); }
       const outcome = call && businessOutcome(call, envelope, business);
       if (deliveredUnknown) {
         if (call) confirmLate(call, outcome, business);
@@ -188,6 +200,7 @@ async function executeAndProbe(
       return;
     }
     if (!deliveredUnknown && (exitAt !== undefined || now >= nativeEnd)) {
+      ticket?.unknown();
       markHeld("UNKNOWN");
       deliver({ reason: "missing", error: exitError });
       deliveredUnknown = true;

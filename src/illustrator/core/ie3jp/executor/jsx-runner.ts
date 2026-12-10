@@ -1,3 +1,4 @@
+import { productDocumentAssertion } from '../../../../mcp/product-document.js';
 import { currentDocumentBinding, documentRuntimeKey, DOCUMENT_IDENTITY_JSX } from '../tools/document-identity.js';
 import { randomUUID } from 'node:crypto';
 import type { ExecFileException } from 'child_process';
@@ -190,9 +191,10 @@ if (__dpmDocumentCheck.error) {
     scope:${JSON.stringify(binding.target.document_token ? "OPEN_INSTANCE" : "VERIFIED_PATH")},
     validated_in_native_stage:true,elapsed_ms:(new Date()).getTime()-__dpmDocumentStart
   };
+  ${productDocumentAssertion()}
   ${toolScript}
 }
-` : toolScript;
+` : productDocumentAssertion() + toolScript;
   return `(function() {
 ${helpers}
 ${publishJsx(d)}

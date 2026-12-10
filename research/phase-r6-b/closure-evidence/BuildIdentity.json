@@ -1,0 +1,3199 @@
+{
+  "schemaVersion": 1,
+  "buildId": "12f09efb-821a-47bb-a49d-38251f092495",
+  "buildConfiguration": "plan-b-qa",
+  "runtimeDomain": "plan-b-qa",
+  "buildStartedAt": "2026-12-09T10:12:03.003Z",
+  "sourceRevision": "8aa446811ee2257d4efad8502e89049680d84b65",
+  "sourceBranch": "codex/r6-b-product-integration",
+  "sourceDirty": true,
+  "sourceFingerprint": "2556cce4ea4477e7ada4f919cc10cf6a969bdd1ac3221178be9b24b483f1080a",
+  "sourceFiles": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 295,
+      "sha256": "086a67b4440b0bb2bf914b64785f0b55f7216851b5ac988bb566c8abaa88a303"
+    },
+    {
+      "path": ".gitignore",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 625,
+      "sha256": "8fa8c2584519d0d3e8fc9c00b420df0b905536aa71caa568fb2a783d24a8b8f4"
+    },
+    {
+      "path": "LICENSE",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1091,
+      "sha256": "9b099bd1a69dee7e6454ba242adabdf8ef3fac20a1d9cedce83933db493a59ee"
+    },
+    {
+      "path": "README.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 17352,
+      "sha256": "39288fe874609fe1d68fae95132b5a998a2cb4b849c558d75fed2291401d23c0"
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 14648,
+      "sha256": "b6e01c709ff53e2f87fedba382fe7f314f795649e9c2618f03fd28b82a5d91fe"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2893,
+      "sha256": "dc4b43216a832a4f416e111ddf049de17e490eb3e7c7c700994f7c5d49f5407d"
+    },
+    {
+      "path": "bin/illustrator-mcp.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 55,
+      "sha256": "cd97c1bda532ebc45e06e3f9365fe04823633c05dbf1feda75b1e843dc0fd04f"
+    },
+    {
+      "path": "compatibility-check.command",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 493,
+      "size": 86,
+      "sha256": "92450bf6c6c2d2fcbe00d8750b9a0691a29d1ed062c41a783d070cf1d7cce061"
+    },
+    {
+      "path": "desktop/README.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3781,
+      "sha256": "1d29bccad27aefc72e25b5f56d498765066ce94f8e5e247b5d26f04c24a39273"
+    },
+    {
+      "path": "desktop/app-shell/Package.resolved",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 392,
+      "sha256": "464b6e7e3304fd702df03afb848290e2fff749e0a02143be2c2f87efbe27869b"
+    },
+    {
+      "path": "desktop/app-shell/Package.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 656,
+      "sha256": "6dff636a9866866e1e150df3ade151775b66f3eb4e42dfb834bc54ef86c58305"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/ActivationCodeInput.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7511,
+      "sha256": "35ca95b82bb369fdf04baad230a81d9d4883e32f7ff7207c987dfffe2c0a6a61"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/ActivationGeometry.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2027,
+      "sha256": "21e5a534b769df2bec558486826592f5fb0a3c45d2128fc9530dd62245db2c30"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/CodexConnectionSetup.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7558,
+      "sha256": "0cc3b166cbb481508afa5dd56eccce140151fe5d25e2ae870c0365ddfb7de74f"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/DPMDesktopApp.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 119510,
+      "sha256": "bb76e70d2f98c2eb1a79e24242e06b549d4f111256f3f936b816a24c46ab6240"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/FixtureStateBridge.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 263,
+      "sha256": "39a717d91e40058127bbe029cd51178bf20d48f2a344dcf124d76d42a961a785"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/LocalMCPCredentialStore.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5240,
+      "sha256": "37d7083883b2e12a7b926bbc4d63fcdaa00d3d8c6127f9ae4b41c46cfa20c02f"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/ProductScope.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3294,
+      "sha256": "81fce1314cb2de5dbf746739dcb76c4a2067315fefc7bd68f75d0171e78fd118"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/Resources/AppIcon.icns",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 210328,
+      "sha256": "3340e0571065671372fa9d73413edc510e7b3e31da6a477df5b860e3fa9f5ad1"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/Resources/en.lproj/Localizable.strings",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13943,
+      "sha256": "f6c9b4aa7617277fa753aa17cde15579a5465c1b32b11ce76ad195e46e1eb0a6"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/Resources/zh-Hans.lproj/Localizable.strings",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13317,
+      "sha256": "bdd73ca49ac2cf293c80528e431b858ad1b452f32f1e266e37e16efb8bf5223a"
+    },
+    {
+      "path": "desktop/app-shell/Sources/DPMDesktop/SparkleUpdates.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2646,
+      "sha256": "4ea392cb6cab8ad987d5e1cb5e55dd01ee500978a7db8e4e2f879e3974b046e0"
+    },
+    {
+      "path": "desktop/app-shell/Tests/DPMDesktopTests/CodexConnectionSetupTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3281,
+      "sha256": "2e2f85be8d72e6d4b5fcbf5d429311e32b86214d141eb8e059782583d0d26cf8"
+    },
+    {
+      "path": "desktop/app-shell/Tests/DPMDesktopTests/DPMDesktopTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12717,
+      "sha256": "e225173f671f6a95a3e04fd7dee0217e89e7d8ca204019675b3b39de1959a3d7"
+    },
+    {
+      "path": "desktop/app-shell/Tests/DPMDesktopTests/LocalMCPCredentialStoreTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5456,
+      "sha256": "d4f62b499f88d2235ec745b5f63e3fbef897d7d269ff2e77fc5b2b9aa0e74d96"
+    },
+    {
+      "path": "desktop/app-shell/Tests/DPMDesktopTests/ProductIPCIntegrationTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 30385,
+      "sha256": "8a7457105bbdcafbab7af3d5bc8808c18796031e70c245362e0887471a26c3ab"
+    },
+    {
+      "path": "desktop/app-shell/Tests/DPMDesktopTests/ProductScopeStartTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1411,
+      "sha256": "79f87babefa35fa03802d795e0fffa9389239a1eb45a7fb064b5e2cec0bd009b"
+    },
+    {
+      "path": "desktop/runtime-bundle/build.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8586,
+      "sha256": "813bf255ac3929e18e9ccf86d457f990bbb7814d545b177c99ca0fe8ca12a871"
+    },
+    {
+      "path": "desktop/runtime-bundle/node-runtime.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 333,
+      "sha256": "7be35041d00ea00e3bccc882465542a6f4db0d3dd84fcc1f6eca76d6ca20f071"
+    },
+    {
+      "path": "desktop/runtime-bundle/runtime-state-audit.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2660,
+      "sha256": "731de22d75a15549cce37b5686ff1927615e8ea12c145a96f5a7784997151400"
+    },
+    {
+      "path": "desktop/runtime-bundle/runtime-state-audit.test.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1311,
+      "sha256": "0ef5272e3a53a13faeab21a4cf571a77f093f123fcac87ce4e297801b17cb72b"
+    },
+    {
+      "path": "desktop/runtime-host/D2-B1-FIXTURE-REPORT.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11451,
+      "sha256": "a364d7c5a471bf0ef824338eacac4a68293aac09b9376e8d49b397a841f41051"
+    },
+    {
+      "path": "desktop/runtime-host/D2-B2-FIXTURE-CONTROL-REPORT.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5528,
+      "sha256": "c21fbac80dee2cce7f694476d80e28da39544dc314d9fe07b1fb2c9cc8a76a0c"
+    },
+    {
+      "path": "desktop/runtime-host/Fixtures/control-protocol-fixture.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2572,
+      "sha256": "f4b643c1a69cbcbc018fd61d339db5061de03492e0d7c536321a029ec6eaa8dc"
+    },
+    {
+      "path": "desktop/runtime-host/Fixtures/lifecycle-fixture.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2610,
+      "sha256": "0ecf3025af1467d6173e2f5b97c34202ec2630ca9764eb3cff4d0063efa879c8"
+    },
+    {
+      "path": "desktop/runtime-host/Package.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 642,
+      "sha256": "ce37bcad4151973d2a837f73028de6aa4d872fe116af52e0495b3cf49dc2c226"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHost/main.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 182,
+      "sha256": "b38c12ed63c59016e50671f0816074495bb7b0915d621bca5dcac6e5807c4388"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/FixtureControlController.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6056,
+      "sha256": "c45f0472824e93f3a16ffe4f100a9600d587a11e44adb4f4f7c72c5df3936328"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/FixtureControlProtocol.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6031,
+      "sha256": "881cef02d7f4901ffc54b8f98d163929d1f94d32050dd320315e7268c5da1581"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/FixtureLifecycle.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3164,
+      "sha256": "8f788d002cae19127e82c092fd6d207ac58b8f0e5d214e86f734be10dcd3d9d4"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/FixtureProcessSession.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12080,
+      "sha256": "bf1e391d5f80db14345fe5dcb18a45bcd469ece579ce2b5dafe1c87b1b07a464"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/FixtureQAResources.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2775,
+      "sha256": "7baff8e648db7695d8ff1108e73441551b1a80e12a42141f76af5361ec7d2ee5"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/FixtureSessionManager.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7473,
+      "sha256": "7260f171d1a9cf3220cf0d6b1536c09ab5c0da48dd6f38d97a44f066e3999c7e"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/HTTPAccessTokenStore.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7440,
+      "sha256": "b48501e543648b125656de2a23086b92979eb0ade22a9f63811a46c2601dcf5f"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/KeychainAuditFile.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5638,
+      "sha256": "3c72298d02756ce3cae1b7e332600fd067f67ad9383e571d2e530ab90c7fa275"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/Resources/HTTPAdapter/formal-http-control-runtime.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3880,
+      "sha256": "4f6380d4fae5da3e25f88771b9ed017be51a6a9688b2abcb2015673ac4fcb468"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/Resources/ProductAdapter/product-http-launcher.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9988,
+      "sha256": "aaf8f24418f155c568d195679d5b88d588b019dba2676136b959c866e43efbd0"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/Resources/QAFixture/control-protocol-fixture.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2572,
+      "sha256": "f4b643c1a69cbcbc018fd61d339db5061de03492e0d7c536321a029ec6eaa8dc"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/Resources/QAFixture/streamable-http-fixture.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6518,
+      "sha256": "642c80239a65b29dffb23fedbb0c089289d724de0ff92d19e533a1765bda64e6"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/RuntimeHostCore.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 17023,
+      "sha256": "e90cb090ef94287e769d692c5cd571a3a5f420816d2bdc5a91afb2077617087d"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/RuntimeProcessIdentity.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10951,
+      "sha256": "0bfc12944e587f3970f667efdd55cece74276341d8202a5d448269aa979431eb"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/RuntimeStateRoots.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6073,
+      "sha256": "bb923be10e773404313d8e8d787fd3735750dabb8dbfcbc66c4d3c9910128a84"
+    },
+    {
+      "path": "desktop/runtime-host/Sources/DPMRuntimeHostCore/RuntimeStatus.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7908,
+      "sha256": "e2e2ce978eaf38b050ecb6475dca73554d5610c0bd9c510ad846d45d6c21cf9c"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/DPMRuntimeHostCoreTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 455,
+      "sha256": "15df54cfc92ee0595d739ee4eaae5a7b72ed4c2d12a42a7a6b24f7734be84823"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/FixtureControlProtocolTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4696,
+      "sha256": "5dbcb8e11bd3d58205e53fbcf4c7cfbfbc4364fcf4707e7c3866d14816a39cea"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/FixtureLifecycleTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9140,
+      "sha256": "4e1e5bde7c8c6dbde15852b61ad63232b38cee34ae8bc652f6bfb7e6f3727018"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/FixtureProcessSessionTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9465,
+      "sha256": "366298cb6a3bd530768189eb2dacba6bc199a32f616a55abc12572a91a31b39e"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/FixtureQAResourceDeliveryTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5570,
+      "sha256": "f68591a2ee1662c262670bcc01052aa96ddbb46eb9499bd92b311cb9e86df4ae"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/FixtureQAResourcesTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 711,
+      "sha256": "f48449ec4f468bf928c8de796fb67628365d642ea9637e7488e4f9f95e8c2714"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/FixtureSessionManagerTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13356,
+      "sha256": "2c7621f302dec94917707aa13eb2b8dbf90dddfa9e40f84be6c52a7898002b2d"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/HTTPAccessTokenStoreTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3651,
+      "sha256": "2b9a36bbf22952c8c8e7f41451f830174409c6f1e975bcc1298743895cc60407"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/KeychainAuditTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12126,
+      "sha256": "50d7e89836fbb47c3c4161427dfd024f6ef44f13179f840c47d2a68cb2343362"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/RuntimeProcessIdentityTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2531,
+      "sha256": "aa118dfe986c8aec66fc3e12242917f56341bde16e88173703ab69a89467d18e"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/RuntimeStateRootsTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9591,
+      "sha256": "0a2ad79897943962b99a0e1779cc2694c90b11804b6148a254e2265ed3d8a7fa"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/DPMRuntimeHostCoreTests/RuntimeStatusTests.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5683,
+      "sha256": "5551eb999c3f665c3831133b3c6f2a5285c1fe00c361c47b1817b735c6b30292"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/SignedBundleProbe.swift",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1962,
+      "sha256": "063c8c7516df4fa80abb24848d47eee417e54ae8bfdf1106bd69e9655f3671c4"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/cli_signal_integration.py",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5000,
+      "sha256": "1ebdd229aa3c151b4b200e9a05836aa09c651597d361df7b25d3224214f62ce7"
+    },
+    {
+      "path": "desktop/runtime-host/Tests/signed-bundle-integration.py",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9266,
+      "sha256": "f2b200cd7561a87f24d922085e33202c42eb170ac65733a826c113f19e46ccd4"
+    },
+    {
+      "path": "desktop/scripts/artifact-identity.d.mts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1107,
+      "sha256": "54e7f5e8cd214d7b04dac4f6f4f6ff29f62e184170babc80d82df6eaacd9e949"
+    },
+    {
+      "path": "desktop/scripts/artifact-identity.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13067,
+      "sha256": "8c71f51142188d82727d0f6c203eab00a228cec83eec19b920cea89fe6c13028"
+    },
+    {
+      "path": "desktop/scripts/build-p2c-qa-candidate.sh",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 860,
+      "sha256": "8fc892af43f3d2e9750d0782a0ac598d4a6c8a8e6ff475de79f6fb57c9821953"
+    },
+    {
+      "path": "desktop/scripts/build-product-app.sh",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 493,
+      "size": 10419,
+      "sha256": "aca6302e1e0fb0ba9e510f9fe26bc8e8a58def096951f76c14cf6c50867df04b"
+    },
+    {
+      "path": "desktop/scripts/build-qa-app.sh",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 493,
+      "size": 11006,
+      "sha256": "af65b3ddae08a84a3ee37b1c870a272351370e62ea754fdf1b62a9018536e001"
+    },
+    {
+      "path": "desktop/scripts/check-public-bundle.py",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1983,
+      "sha256": "041a731001c03154d1d3725440c03679dee878cfdc68d7d7a200b4e878650e44"
+    },
+    {
+      "path": "desktop/scripts/distribution-licenses/Alexander-Ladygin.txt",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1074,
+      "sha256": "26a8d6a18b1eeebdb99b8a9e9b6e87e56a76600337262f3bbecc589a06c002d0"
+    },
+    {
+      "path": "desktop/scripts/distribution-licenses/Creold.txt",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1070,
+      "sha256": "e1d0ab3fff40a66da1322a6e4276755172468c63eb6fad3525db1cea46fc4c98"
+    },
+    {
+      "path": "desktop/scripts/distribution-licenses/SHA256SUMS",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 165,
+      "sha256": "1fca3b4449f2fb07df0caab345b8391d95d3ae09c8251aab8f9c10d8174884a4"
+    },
+    {
+      "path": "desktop/scripts/package-preview-update.sh",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 493,
+      "size": 3063,
+      "sha256": "d1c0254dd2fdafbe3e39d310af06bdda617d1b508fbd8ad9c71d6379c4c948fe"
+    },
+    {
+      "path": "desktop/scripts/qa-config.env.example",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 339,
+      "sha256": "efedaad769539703649149167c2c62fe5c779d02df0337a38c6612cec1a3d7b3"
+    },
+    {
+      "path": "desktop/scripts/stage-product-runtime-dist.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1052,
+      "sha256": "59ff15b9293844bcc61c3eba49a498800681375704d4e42bc5303347273c383c"
+    },
+    {
+      "path": "desktop/scripts/templates/Info.plist",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1703,
+      "sha256": "6ea1e232056f470908e356a717e4a79da66f97077a3a939388af6e61ad12b297"
+    },
+    {
+      "path": "desktop/scripts/tests/plan-b-integration.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13369,
+      "sha256": "67b7d00199106787db022457441c4e4bc7f51cd08c4ba8ccb443c5128856863c"
+    },
+    {
+      "path": "docs/PHASE1_5_CAPABILITY_MATRIX.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 17541,
+      "sha256": "4ccc2a39b66ceda5907674f7d02ca9052bacfa532455578b6ecea7447ef04d16"
+    },
+    {
+      "path": "docs/PHASE1_FREEZE.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3022,
+      "sha256": "7dbb713c84fbf06a9d2477576cf4491882e0f687564824ede7b10f1a6e5c060f"
+    },
+    {
+      "path": "docs/REAL_QA_MAC.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2987,
+      "sha256": "7fc74eac3be0097c405db8e658d60174935e1bc4f305987a227bd5d76fe3f5bd"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1712,
+      "sha256": "97c0bdd526a39e8edbc8cf6ae95400547a0701e29b1d4ecbcbe13c1790257b9d"
+    },
+    {
+      "path": "docs/dpm-production-tools.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2687,
+      "sha256": "ce609844577ff9395e11193ca23b22b7f134874bfc4ede0c9ed2f53dcd91d037"
+    },
+    {
+      "path": "docs/illustrator-core-tools.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12714,
+      "sha256": "0e149c126e44b01555240a75811474bfa4312bb8799d1c9181206a6c872c9fc7"
+    },
+    {
+      "path": "docs/illustrator-version-compatibility.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3311,
+      "sha256": "5760bc3c80c2df29fb5330fb26267047f65ae02a3460e989068788536fba362f"
+    },
+    {
+      "path": "docs/open-source-origins.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1849,
+      "sha256": "ef450c448a1ce473fb91057642b0c5be1c495c509b4b15dd99644c4331ddbcd6"
+    },
+    {
+      "path": "docs/runtime-execution-recovery.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2686,
+      "sha256": "c1350d0fac93e76538fc3a40c2cd33fef404a2725ed3745223fa42de3f779fa0"
+    },
+    {
+      "path": "docs/typography-capability-matrix.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8846,
+      "sha256": "6acf556db7621fa0a35ccda928a4aed0dbb3739c48452982fa211a055f2cc89f"
+    },
+    {
+      "path": "install.command",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 493,
+      "size": 2179,
+      "sha256": "bb6e6d7f48b4c6e400a1b552d64435a6b04d892b04351f3e0c05d2a7c17e3b89"
+    },
+    {
+      "path": "package-lock.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 55315,
+      "sha256": "09b7483404fa9b21cf1da08914bbb6e763e04856153c18ebe7d1dab666d98ffd"
+    },
+    {
+      "path": "package.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1462,
+      "sha256": "c7ea7562f3c5a2be8184977233ee185c496719fbcf4ab6e5f2f9b735d7b9d9d1"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/app-info.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 802,
+      "sha256": "e250815b8d46d49f6d0601a61d60c548711a3da34da2f574b19c9df1f62948ed"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/candidates.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2867,
+      "sha256": "69942690a59dad9dafb6fc0c705a78021a3a2c8e3d363fbda365c5b3d961a145"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/direct-portability-report.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3312,
+      "sha256": "ff8c674d8b2371250a0eee30550ad0648f388b26fe896d15202fc6e7bf1ddd09"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/implementation-map.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2683,
+      "sha256": "c8c620dc1332a8f958cc4fc4860ca44d7a46326cf358c0863c84794624c8afa9"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/inventory.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2424,
+      "sha256": "4ed0f526f7f7da83c6619345e2b426056c9a572dc333525668ff3d93c2f5571d"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/process-info.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 637,
+      "sha256": "76df4fec1d3e26e0871a08f06fa219ba94e20c4accc332d135d10f17baa80239"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/protocol/tools-list.raw.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 872,
+      "sha256": "9e5015f70a20883c6b72808d9868a79eb7066bae149411d4ecb9a9e57ee42fe9"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/registry-full.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2490,
+      "sha256": "986a7fcd8421befda336dd113aadd2afaa74e218f4ed66398858194d0f410987"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/registry/hidden-production-command-hits.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 235047,
+      "sha256": "d6abc755a249850025a1c4e75ae1cea9e9adb8398924e8dd73052ada15c6e710"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/registry/modules.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12987,
+      "sha256": "af7b880a94d04c017c1e7879ad21219fd7a6add352cd61ce7d616d7f3db2382b"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/registry/native-executor-boundaries.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2236,
+      "sha256": "0f930af85f9157036892cb765ff7f895ecdda76268716e716e77d7cbb503aa47"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/registry/native-operations.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 209684,
+      "sha256": "2f0e5ff1f73f37fcb092beaa1557083fba6b3a0546f37eee1567c6eaf9d8e18c"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/registry/registry-provenance.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1218,
+      "sha256": "db19267d5a711ae9bd4de2ff241bdbe66879a130a7e0f6a62b2958b24a78b418"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/registry/suite-dependencies.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 53797,
+      "sha256": "c38ed010c1ab04e84da4a7dadc4938a7da58ad6b375c34729d6f93f5a68d8d6c"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/registry/summary.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2460,
+      "sha256": "ea7581d700ad5a750c0cf9d8d61f8f0a7e791d25f5f34f1a97132089098647fd"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/spec/adobe-mcp-interface.preliminary.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 91091,
+      "sha256": "9cb52a2652097cabd493c01ad3f15902b3c19edcc459ed3183ba9de00f6b636e"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/tool-candidates.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10629,
+      "sha256": "99b1843a3c5befcb8f6d8549c439f93caf44ec907674a04e14fc0b58d95959e2"
+    },
+    {
+      "path": "research/adobe-official-mcp-extracted/unpacked/README.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 266,
+      "sha256": "b3660f6763f7a85a54b790016e287aa0bb2f10bd3c088db0aed3a3c05b85018b"
+    },
+    {
+      "path": "research/adobe-official-mcp-live/README.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2397,
+      "sha256": "3d33cfcd618b58c7fbd4edc3cde741a05d00b21ae29f56f0045f0f6ea8dca26f"
+    },
+    {
+      "path": "research/adobe-official-mcp-live/dump-official-tools.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2248,
+      "sha256": "609f477044517dae6b18407d833bbb2a0e94b77c8e2152e4ef62bd3d174d5136"
+    },
+    {
+      "path": "research/adobe-official-mcp-live/proxy-official-mcp.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10144,
+      "sha256": "4aa14fd737104da1bfde2810429becd9a7d64b2927e08b79cb122eddcf0564c0"
+    },
+    {
+      "path": "research/adobe-official-mcp-live/v0.2.0-core-comparison.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7130,
+      "sha256": "d8653aa997e11068af72f6dcf2615262c5827392d213548aa6f320246481f3ff"
+    },
+    {
+      "path": "research/open-source-fusion/available-backlog.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 27511,
+      "sha256": "ab81f7a4e2f8eade1c104d74977d23864df30e2b0ca5581b814be0a174473c6f"
+    },
+    {
+      "path": "research/open-source-fusion/bridge-continuity.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2358,
+      "sha256": "1e09d3212c1184fa5998cc4849b5abff46fb743ae4576fa0a089dcda95b2e306"
+    },
+    {
+      "path": "research/open-source-fusion/capability-catalog.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 48861,
+      "sha256": "7701cd9836022e5745a2d50c7e532cf8a248c185beca9dc6f8c9fa3a626c5e96"
+    },
+    {
+      "path": "research/open-source-fusion/capability-catalog.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3918,
+      "sha256": "4aa38d36b3e7d47a69a1ec44a3f4dbc0188902de8d313f20920bf7738c2c9a9a"
+    },
+    {
+      "path": "research/open-source-fusion/development-required.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2686,
+      "sha256": "427eab9aa141a0edbacadd632c923b56897a7f8322434385e87f9ae43f10855a"
+    },
+    {
+      "path": "research/open-source-fusion/phase-3-core-smoke.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1702,
+      "sha256": "4e45730dd540e5f3908cb095f0de951f9e8ac89dbfca432a59e8fdf08821c108"
+    },
+    {
+      "path": "research/phase-r5-a2/REPORT.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6797,
+      "sha256": "d66dc065538bc2e351a234c6a85adee4ea41dc4e5dbb9f20b76fc26a3979e8da"
+    },
+    {
+      "path": "research/phase-r5-a2/automated-regression.log",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 33345,
+      "sha256": "9ce635e207e5c015a4baddd2dc9c44b2134697dfd8a2e45b7ebc8b463968ab87"
+    },
+    {
+      "path": "research/phase-r5-a2/read-evidence.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2739,
+      "sha256": "eb7b14f123d37da2d3fb78b4561782b0ec25d792f0065fb6626883cd93e3fc89"
+    },
+    {
+      "path": "research/phase-r5-a2/runtime-read-only-hardening.patch",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11844,
+      "sha256": "7f9138cfa23c73956d25ce317b734a1f81042a23b33ee452aaaf92889aefb048"
+    },
+    {
+      "path": "research/phase-r5-a2/tool-inventory.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7449,
+      "sha256": "ce9104a37f58c200135ada7060319b96065dac1785a2b52042067340768e2d66"
+    },
+    {
+      "path": "research/phase-r5-a2/tool-side-effects.csv",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 14625,
+      "sha256": "df03e7c4d40b989ab78a17eb06e99780c58e7d492e6eeafa64dc5f4fdcbe599c"
+    },
+    {
+      "path": "research/phase-r5-a2/verification.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 580,
+      "sha256": "b5049a15ecf81bbf89916b664dea46597dbcbdf44915dc3da3880f2ce0ec69c6"
+    },
+    {
+      "path": "research/phase-r5-a3/REPORT.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4332,
+      "sha256": "94056ebbae43b52f28bac1363303c8a19f60f5ab578f600fcdff97a5987e7261"
+    },
+    {
+      "path": "research/phase-r5-a3/automated-regression.log",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 33556,
+      "sha256": "aa3c83224a6ec27979a26c075ac000577ac4cbdc8c3ffd60a8999d5f8daa38d3"
+    },
+    {
+      "path": "research/phase-r5-a3/jev-review.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1555,
+      "sha256": "00cd41e1f7baa11bbff6dc061f43d824f44c3f3a73dd58ba62f95654797682d7"
+    },
+    {
+      "path": "research/phase-r5-a3/runtime-read-only-hardening.patch",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 20966,
+      "sha256": "141a4c854d3cebe0b1e0299aaccef7448dacd0c2b0645f3a0219bf3fe55d3128"
+    },
+    {
+      "path": "research/phase-r5-a3/verification.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 755,
+      "sha256": "b5bc0f9440e4a5e92b96f6f0ecfcee0452942a8843607dc488c1b04c400f7028"
+    },
+    {
+      "path": "research/phase-r6-b/CLOSURE-REPORT.md",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13949,
+      "sha256": "30b2ceeb715e01595baec1bf97c875340713cef88d7a078e1e835e731dd2ce48"
+    },
+    {
+      "path": "research/phase-r6-b/REPORT.md",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12976,
+      "sha256": "9fb03fff1f6d87f2afec00691f15594cb0ac0d8eceb0991ce7addd3fcccd7351"
+    },
+    {
+      "path": "research/phase-r6-b/SHA256SUMS.json",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1599,
+      "sha256": "3c8f13eb087d73414a881118df7a7db9f43b5eaccaa69548fabbb56b3b51c6ac"
+    },
+    {
+      "path": "research/phase-r6-b/candidate-source-manifest.json",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 46675,
+      "sha256": "3a0ba4e34e38a85daf580890ea056edb8d887bb210920514d5a20f47bc4a3e3f"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/BuildIdentity.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 97808,
+      "sha256": "36fed3655724644e9a8dab03be82116b419e83216577aec5adaf38e43ffa4ec4"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/FinalArtifactIdentity.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 384,
+      "size": 2375160,
+      "sha256": "a429ae51592b50222ff285a848a0b85adb1d391e00078f644384de3cdf07a0e4"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/SHA256SUMS.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2058,
+      "sha256": "8e41fde26fba8d1f5fec6aff02ee97f2e8b42f7c24bfb9f6860fe2ea7a3e1d96"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/build-identity-negative.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 64,
+      "sha256": "6bf9ea4472c00895cc0f9fc1498fe9626d678f30a240761eb70d73910913b54f"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/closure-source-changes.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1615,
+      "sha256": "be36bdc365304a0dc26d98521f2423f8fff431ffeec04d8e346471308e92aeeb"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/r6b-assembled-qa.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1503,
+      "sha256": "0958823c14d72bce7d5ae07dcea8a79e97e6ed4ed862eca4044c489515411827"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/r6b-build-input-proof.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 194,
+      "sha256": "46e8c5a80f064b18bbda1b583b2c7190040fbd92e4fa463c5d7844554898f026"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/r6b-transport-timing.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 764,
+      "sha256": "b67cee75a5016390ecb95294202967010a42e27415ad5d2cc7ff4574962b6654"
+    },
+    {
+      "path": "research/phase-r6-b/closure-evidence/runtime-manifest.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1269,
+      "sha256": "a70fc2d178dfbf5732708b980121d8d05af8d53b8e32a1fa5e3e613bf8676d37"
+    },
+    {
+      "path": "research/phase-r6-b/core-delta-paths.json",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 203,
+      "sha256": "f83facb92a398874493c50b51f1840ff2c7ce321ee3a4ee8cecb9b8b693a9928"
+    },
+    {
+      "path": "research/phase-r6-b/http-safety-probe.json",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 819,
+      "sha256": "85044f30013703ff26e6ef1d46f984cfe98b908e947b900e6568ad48d483b042"
+    },
+    {
+      "path": "research/phase-r6-b/http-security-probe.mjs",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1382,
+      "sha256": "6a95d0741ab5ef8b856eb279749da7170100f0f43a35e9c7308e521e2d75302d"
+    },
+    {
+      "path": "research/phase-r6-b/incremental.patch",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1101154,
+      "sha256": "72f26d4fff982137a915c08071b1c415e156b697280c256e0b1f74035cb1e06e"
+    },
+    {
+      "path": "research/phase-r6-b/jev-review.json",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 547,
+      "sha256": "29ac2ef029851074715bab9de8109dd2ce1b90976921741b16e830d27283ffaf"
+    },
+    {
+      "path": "research/phase-r6-b/parallel-source-comparison.json",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6143,
+      "sha256": "e34da956c259f61a7adac4a1848f7a87adde49c8a73d93b4f7258c2a9e07b5d8"
+    },
+    {
+      "path": "research/phase-r6-b/r6b-stdio.json",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 281884,
+      "sha256": "4cc25eb1f9d24ccca6e88a9c8a6c0655f74dc0bfe38c52e92a0a80ce8882a9fd"
+    },
+    {
+      "path": "research/phase-r6-b/receipt-boundary.mjs",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 730,
+      "sha256": "af36918c8232d109d36e1628056c7459afb49e6a3441cdcc9618ce898f1717f4"
+    },
+    {
+      "path": "research/phase-r6-b/source-verification.json",
+      "origin": "untracked",
+      "type": "file",
+      "mode": 420,
+      "size": 180,
+      "sha256": "7223ab53a0d5cf2b6ade41672b28728faea2136a293eeca13514027f7648325a"
+    },
+    {
+      "path": "run-real-qa.command",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 851,
+      "sha256": "2e283233d1c2976bcdcf430b66a96e81fb898982309426fc7ae195a1817a454f"
+    },
+    {
+      "path": "scripts/compatibility-check.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 14538,
+      "sha256": "71a61c5b6bee6f1dbaca450ac45111b669d7bae69df3350f5a8df17f7302d56e"
+    },
+    {
+      "path": "scripts/configure-codex.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 493,
+      "size": 26398,
+      "sha256": "ed5dac5275860f8f5a0283cd0df807a11248dd8ed1959d4f4b400dfdf5b8553c"
+    },
+    {
+      "path": "src/compat/capabilities.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 610,
+      "sha256": "0f1dcce5e67d410a96770b7a8ad9b19afd4d255c6baadd206b87cb3555532b1d"
+    },
+    {
+      "path": "src/compat/illustrator-compatibility.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2860,
+      "sha256": "5e99bdc6b658cf95299161c5c0bc47b0450c9d73a666a865c74a01141f0e0619"
+    },
+    {
+      "path": "src/executor/bridge.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2180,
+      "sha256": "5e1aaeea06dff3b6e24a14fde70548d923505ac04307b9fdd6c0f2d1386fb30d"
+    },
+    {
+      "path": "src/executor/coordinate-model.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1538,
+      "sha256": "8ebb868b1859a77797b27818f94c87d3b313171bde2c3d6ef3e5a44e0f63c8e7"
+    },
+    {
+      "path": "src/executor/execution-coordinator.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10070,
+      "sha256": "86e48a97f4978c9958cfc262adf9a136cfe2c9fc7f9e51cde7173227cad1c217"
+    },
+    {
+      "path": "src/executor/inspection-read.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 19979,
+      "sha256": "8f158c0113d0b99ad9d7faa2328c2f6f34507b0b4dbbb752d8e19c5b045e14e9"
+    },
+    {
+      "path": "src/executor/local-illustrator-bridge.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 15054,
+      "sha256": "8d2e53b9a35809dd3cc205f8a77aca45dadda9bee4073d4806d64c445629387c"
+    },
+    {
+      "path": "src/executor/local-transport.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8908,
+      "sha256": "e1674c79f234a0c347f0d62247af791f7489dde51279f90b5cab3b9d02a7c242"
+    },
+    {
+      "path": "src/executor/native-execution.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10179,
+      "sha256": "99f1889efcdca9e0de8842ed37274374e1e21e31cf72713af12bee3b5160d188"
+    },
+    {
+      "path": "src/executor/native-receipts.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3290,
+      "sha256": "a859701285e489a5a393031d0a2094da71cb9203cca2068a0cd4378bcbff36a9"
+    },
+    {
+      "path": "src/executor/object-finding.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2588,
+      "sha256": "eae5a76fe321c4d2e8452ef562e7b240436da8112ae4c5123e88391de6ea4205"
+    },
+    {
+      "path": "src/executor/read-schema.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8296,
+      "sha256": "d1a73b3f546d6ef168c044db9e61150a4f05e86a468c93e53d55f5bbc1387b8b"
+    },
+    {
+      "path": "src/executor/recover-execution.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4163,
+      "sha256": "afc44c7e5e4d179dd9bcc340b0d4bc9ef67f0a3bc848682f87882070f2f98645"
+    },
+    {
+      "path": "src/executor/structure-read.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11642,
+      "sha256": "1749fa3ad072124bbc6a382e2e89906bd8cd241d6273f29daa01a0b7f8dd0d0b"
+    },
+    {
+      "path": "src/illustrator/core/alexander-tools.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1560,
+      "sha256": "529264d90078340704914f05f0ff9b2ceff256162527a195d850228e34f5d173"
+    },
+    {
+      "path": "src/illustrator/core/creold-tools.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3813,
+      "sha256": "b8bd72436fd20b8e1d86ba7d4cf90d657e45029da84fbc585750ea6fa8ec1d32"
+    },
+    {
+      "path": "src/illustrator/core/direct-donor.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1156,
+      "sha256": "821ca1838493d192229169ffcb721759bda7200092e32a42a2e3fca74884b8a5"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/LICENSE",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1069,
+      "sha256": "d6db15e14c6f1635aa88cb2133725e22fd8c15328a22f2612fc4d9539f292ca9"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/executor/file-transport.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4064,
+      "sha256": "47466fbd37f5f68328726648c6fdeac8bacaecf10331a38d7838530b51481f4f"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/executor/jsx-runner.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 14665,
+      "sha256": "928ddc8dfa1823f2790b3eb63e35bc0e04942c1138eddf871093f1559f58d678"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/executor/qa-execution-log.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1494,
+      "sha256": "62e34496b155cb9fbe36f64b5dbe128338877ad73cf97f1dde0a16755d5a653f"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/executor/structured-diagnostics.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3805,
+      "sha256": "9e48696c4c512220de57c02b9b067528c6512a44afb0e3fa5eb5d271f2887fc4"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/jsx/helpers/common.jsx",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 23613,
+      "sha256": "d3157fed40d6bd14c51fe9eeaa6b0a3fcfd4dc5e20f97457983c3459d2c7b5d4"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/document-identity.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11253,
+      "sha256": "46d0ee9c4cfb982f11fd2c9de27c5bdf3fd0f17e08bd2dbee966a5a9ca76906e"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/export/export-pdf.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 14033,
+      "sha256": "daf618a2482ad98b164106e9deb219ce2fcc17a675fba37ddc9681a579c1c347"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/export/export.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 20680,
+      "sha256": "0d2808267cc05dd3458491fd6b973cb361f4300979adb0cff95457105d8e1d09"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/geometry.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1819,
+      "sha256": "f236fbc4d45e624242706f92f745fd35ead6586c13e14fc637eed882464f4868"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/align-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8183,
+      "sha256": "57c75f7f48cda452d81179c97cce9518f081875f6b7a97a9873912c0578c769a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/apply-color-profile.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2811,
+      "sha256": "9a3df535d942dcd6407432f5adb647876195aa7e87d5d5ebf9b48fd68658cb86"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/apply-graphic-style.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3786,
+      "sha256": "e7be2239e3b0102edc7485c06fe7387e9065a0e8c0c85eb7facddc1be2a17afa"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/apply-text-style.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5165,
+      "sha256": "042d264543d10b5514bb7fe6b46a5ad2895850bda27d80b993f673ef917521b5"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/area-text-measurement.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13716,
+      "sha256": "1c9d9d29c0dee8cbfc9117373bb3ea964f075a98c52ea604396e5c825fbe509d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/auto-fit-text.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 17581,
+      "sha256": "785ead4d75324a284bf61b40bda54cfa420b74ea618783774344eee5a2e29e38"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/batch-object-core.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6946,
+      "sha256": "c7223574d852ac77edc994affecba62677853e69c2a75b15cbaabe5065029bf2"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/batch-transform-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5007,
+      "sha256": "1a2cd6b4233daceed5fda9ecaaf26cf7a532a25d9e95a2289766759e02f78a46"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/close-document.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1868,
+      "sha256": "70a73794595bd199139bc64571b815c8ef51ee511d009bab2ba0f3b5b6c29c6c"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/convert-to-outlines.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2647,
+      "sha256": "e58420db13ab5629a35a44c012fcfa1d3d2440bc3f06a8e5167f60d7b3ea6a74"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-crop-marks.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11903,
+      "sha256": "cc0d20b5d7383472e2dd4f7c88921c8e11008383231721bf8b331f78f33c8b35"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-document.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2352,
+      "sha256": "23e29a28a4a8d1c958429028515b537d7db7ae3c629d829df46ebfa6c074cbe8"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-ellipse.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2866,
+      "sha256": "4eb96a215ec5b17531896ff279de8e731ff1daa5bb24325c43172fba04ae0b07"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-gradient.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4646,
+      "sha256": "e20f941921924a8c2b76e3e967bad06ca4c64b9950b72c1bf3823e9cb6a54a34"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-line.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3619,
+      "sha256": "d35a4e438bf3aa9a73077502e866d6c142d2d6df04b354cc2e9079bc5e3240ad"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-path-text.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3459,
+      "sha256": "9c34aefb31fdc4be792ec1738e2c87efee5e6bca06f0578c3d2a7da36dcfb605"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-path.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4186,
+      "sha256": "5cab1d55ec67d44f9821d13003fd11d4aaf5ff58329ad8e4b00801240f54be6d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-rectangle.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3186,
+      "sha256": "5d6e04da499d754968b990d5228629e0cfc181da5c80eb1dae92212d3843c0b1"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/create-text-frame.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4919,
+      "sha256": "70828a6848c7ff94473a6d136398e1676326f523a9d2f3ed9f98331924e28500"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/delete-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3611,
+      "sha256": "42318cc8e848fed26732e981a4d1086b06bb232a2cbb06bb271fca42be12b303"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/duplicate-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3847,
+      "sha256": "d9fb306fe837ac73bc033e055b79087aaa470d1b00bd65d69be22f46d501ae69"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/generate-template-variants.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 35651,
+      "sha256": "8cbdcb8f9a5042034ee00e5cbf46dda1ea758095e186fd643eec0a662787fb18"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/group-object-sets.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4461,
+      "sha256": "57e638a68b04ce3696473c5afe1767271188757d0f1618b6f3b74ec2ad81e928"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/group-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3182,
+      "sha256": "4c574a1cb084b35418dbcee6dfbdc8f67710928b6859611fdfa8ac8c40f449eb"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/import-svg-as-editable.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10625,
+      "sha256": "31aef4d60b177c90896c6afd5483ff8c960e834cb8221a28f16bee8470a992f4"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/layout-vertical-flow.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2425,
+      "sha256": "5a77424226d5a29bce262f662ae85e93c41efe41281d8dee90621b80255708c6"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-artboards.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7395,
+      "sha256": "2d523ec40752b74cb5da6654845a7add238dd159d001ff403b7dd4b30ec7f925"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-datasets.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 14212,
+      "sha256": "d9230c89e55ad12c4434ba1d6fc25b1e8f4cc9e8e4c5f38b7ae153514b7f4292"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-layers.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5654,
+      "sha256": "0561b00395236b7574a162f788956c6c9188755fd074e691fe9c03684caa84b6"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-linked-images.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4257,
+      "sha256": "e76a44b62890ba4c90a3c895c39559b23ca2dbf48725b27cb1545d636f191484"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/manage-swatches.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3265,
+      "sha256": "23364f843e0efc0de48f048309e13a61f8c75ab0d09d95c2ce6b13a2ac97832b"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/modify-object.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3954,
+      "sha256": "e5fe0cd7d392ff91972f79c45a6714bb9912abe217308bbcd313d984e26257ad"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/modify-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3520,
+      "sha256": "894bbe2635d73109025d8dbf7a1f39616c1989157b4f521953d09f85044dad9e"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/move-to-layer.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2795,
+      "sha256": "c7928593427be080fb915e49a54f729cd8a6863c5707407619f0af4be38cf0ab"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/open-document.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2753,
+      "sha256": "cca4739cff567e445adcaf43228ccc4fd0b2492db6f26ae1a63dc2961aef2629"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-color-chips.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8466,
+      "sha256": "cfdc53d913600a5a641439a98b123c3cd055f1fbe6ca6f8234eb2aae123b1dd6"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-image.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5595,
+      "sha256": "099cb75b3e64481c05ac934c275a860aa3263b83e3df69f3668f745218844254"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-images.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12757,
+      "sha256": "be8a0459bdf10e5ecb778e17ccae41f95932e979d856062ff9bbb29e0b4f9a25"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-style-guide.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 34512,
+      "sha256": "cad09923b4f3171d02eec25acbdc9744a7ae2596ff7d10dbcee20f5b950c12d9"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/place-symbol.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4083,
+      "sha256": "b76e4e93eaef636be638b901d5a7937f999c207b4c9788de99c8885d8c1ed024"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/repeat-layout.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6738,
+      "sha256": "54967638a6d242c895345350674834e2bf1d33480950405143d6ef027170cfc0"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/replace-color.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4929,
+      "sha256": "08b531525dd9c112827f60dcaa4200af36a50ed38fe37ab170ebe3bdf2ed960d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/replace-item.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 17287,
+      "sha256": "378e4411f5ff539c938456cd271a93ae444ac1619c34d56766dca759e8b1cc03"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/resize-for-variation.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7100,
+      "sha256": "9f1e97e6d2353dac5b9f8634e552d09ac628a12aa81593a06360aad544b18213"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/save-document.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3132,
+      "sha256": "0eb9de42fcfb415227501822cff54c6ccddb3dcdc60bafaa777d2fe46367ad1d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/select-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2745,
+      "sha256": "74187ef4562d7be55f3ce600fd955037dc23a00496461f8f0da8349699f1ea09"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/set-appearance.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2666,
+      "sha256": "4e4b7ea134902b731089f795526775f4e24237cc2fcc882938177f11603a5953"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/set-z-order.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2224,
+      "sha256": "f9e99e42244171f0a0cd9fc284f9eb695b6e964c0e5979848d3d913576046061"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/shared.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6041,
+      "sha256": "248ba0348494e57f1801755838821dea47b8d5aa092008ce80ef2707f1ee5221"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/switch-document.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3039,
+      "sha256": "ce2e3adc6854ba60a477cafca77bf091b1df2bf6204bd9f9f6fb8fe357542fc4"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/undo.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1979,
+      "sha256": "0f988b38fc65b9cd3497babc4da7d5196b164ddfe89a9dee1e28eb402b3cb960"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/ungroup-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2845,
+      "sha256": "c18e959fb5f643d17cdcd0aa241a4541690e5ec4c2c603250460f331a5fa5962"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/vertical-flow-executor.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 28568,
+      "sha256": "5d41fbb79dfe932fca683b50793cbcda7b6e231f5b8ce4cba58272fb9ba41fc9"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/vertical-flow-illustrator-adapter.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 15635,
+      "sha256": "ce90fd7a8d98e7e1bd4132d3078328a1414337389d80a93a38b470dd86266331"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/modify/vertical-flow-planner.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3680,
+      "sha256": "f075af0c73282648a5fd3bf3856e7cfa3f6e0aa9d5df9d8a13cc8d8c866c44a3"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/object-reference.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1659,
+      "sha256": "5b48f200fc048b39bbcb7dd533cc02a1ea0269eb0300295fb6f134feff8ffeee"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/batch-bounds.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7922,
+      "sha256": "7f96abd48afe378e4dcae7cd08a5f55298ae49ddc98b4dd7e13cc31907e05850"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/capture-preview.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11531,
+      "sha256": "5dc127ab7fbf7bf2c5bd09fbd6ad467ed5b6cb77c1d5400c0517f2f4c88ab698"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/check-contrast.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9690,
+      "sha256": "e8c98078a84d1c418af5fecd7871d5c767aa719dd0216eb65baa2e324b309daa"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/convert-coordinate.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2638,
+      "sha256": "e51ecc9514bd358059ccec9bfb9ebe5fe7847032d3a4bffc9be1625af3850dbd"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/extract-design-tokens.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10589,
+      "sha256": "90f41ed0e8603126d6f27b0ae01cfd18804bf3c848d2e61483c2a33caea22dbc"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/find-objects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 15462,
+      "sha256": "efa976a21a9c5440be03829d39faaf9a71df958865508b157ddf3c41c42c62dd"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-artboards.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3001,
+      "sha256": "2f022e6ed2953628146e20d7857fcdab09ccd8aff1e7d1a3d9e3155a6f620f90"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-colors.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9372,
+      "sha256": "55ce2501bfca2493253f0b55e1b65cd45b576dd76a07743097bfacf8c8da5264"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-document-info.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5053,
+      "sha256": "bf6f17161d31877647526a41762318de874ff50a21827fa8accdc3f7794be75a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-document-structure.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11628,
+      "sha256": "2c957c15b3f0a9366208a546afb1a9a47ad9a2a6f6c67e5fe28413decf1bb148"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-effects.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6756,
+      "sha256": "c8f509d6d964b8ae9f79a7b09172200d796f1cee949f53c1ef9d84995b3d8d65"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-groups.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5687,
+      "sha256": "703023517562e88dcbb1d16fd11ea1e1fa3faec91cd31ea2e1f7fa9b22218978"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-guidelines.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2946,
+      "sha256": "0af9982da38042a7a6f7e33f082ef1443ff0d26f0b11555f58df52d60f818a2d"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-images.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10119,
+      "sha256": "fd6ac91a60a2d0082f84909a8b7cbc7c9fdfee97702ab0bb08470d685ced2264"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-layers.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3237,
+      "sha256": "8258008a832cca9e99f696036b4f3695636bcb3ab96d8d6f710b4fdaa5593e94"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-overprint-info.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3951,
+      "sha256": "8161473f9f0251c3b9fe8190a67179b616751802085b49b6507acf8e3e7f5f33"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-path-items.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8009,
+      "sha256": "6c72502af8e7124a0177847ded5edacad3ffa35a6d9c2ddca2b6c15e7c541bc7"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-selection.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5057,
+      "sha256": "a6e6ddb600d368abe0e1b3897003a1cb178542f1ef1e6f482a3ccfc43ff596df"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-separation-info.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3609,
+      "sha256": "0d9971d6469a2901f25c8a24566666d4bbf7f2eb8f65433ec24917a75fa858b1"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-symbols.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3042,
+      "sha256": "134e261ff5763c24913b0e82c4b6df972483cd0343a8541cec2643b4f71f1a0b"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-text-frame-detail.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 14408,
+      "sha256": "cfffc93f11749b022948a8a5f107b69040c3c48299385cedd7d22c92b4455344"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/get-visual-appearance.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3192,
+      "sha256": "4d734e554d75e5f23069c2b185a0ccd16f9e9e6045924ecf2918d41ef5cb2c2c"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/list-documents.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2860,
+      "sha256": "12bda9516a83de3625d4e45a2b99f9a0aa4eac3010cd4e75415799a20a04b3d1"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/list-fonts.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2525,
+      "sha256": "1c9cac9aa27131971874edfda441fa3a60b8e786fb64c0887109f76f9a6df44f"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/list-text-frames.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10705,
+      "sha256": "1bd4e34336b8e18c2603018bb3786de6bb2904ab0bbc6408918a1682e34d7409"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/observe-artwork.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5443,
+      "sha256": "df84057363c479d6c635bb7fb9ad110aada7798f3f1e8f7bc89911915548963f"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/preview-files.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1553,
+      "sha256": "261df445e7e20c75c3bbe0d9b42237395e6b59e2d1468f6fa91c8717fc31691a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/preview-png.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4654,
+      "sha256": "5a84568154601834b102dc0fc8a2ea306fcea89dd27fa226636146561fee3d1e"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/read/read-page.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9333,
+      "sha256": "769781068e2c977dd53f97920e39162174fa3436980ff5e2764890d77827f812"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/registry.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9894,
+      "sha256": "4259f1b7c01100cf34c9e495ce64dc829a706d8f7a4715e9da59f5ef234566bc"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/repeat-layout-planner.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2392,
+      "sha256": "b62c284e56e656a72bf6b891ad1eee6e0f7fccd9d3dbfc722c27b272edfa4f77"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/session.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9833,
+      "sha256": "3c9a259efd9a6172bdeb3fe1f24444a72156cf48f767ffd11ec22fdbf2c93c31"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/tool-executor.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1834,
+      "sha256": "1c3fc91a96ded513e6ce2f3b4f7f7dbec29696839f1c0865204d2c71b0778336"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/typography-core.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 41124,
+      "sha256": "6307c811e4709ae8c9b90d4c235d38ea6c819db62bd889b4a94e6b9f978c8959"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/typography-read.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6597,
+      "sha256": "40dece130a5c3c801471774fa5bc8297a55246c81a6b50ef670b62161c36a789"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/typography-script-rules.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4153,
+      "sha256": "d4f8adbe002c500ef9f1407887e3302f8442b9ff11d583c3913ef3d6fb356717"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/utility/check-text-consistency.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11749,
+      "sha256": "c4e4017f5e9abcc3048030c485c03b4369a823b23ebaac57da192673bec6d8c6"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/utility/preflight-check.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 23784,
+      "sha256": "ac698b0eb764dfdabfe71503f54d653830034cfd8795bbb221a325314f2208ff"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/utility/set-illustrator-version.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2744,
+      "sha256": "2b2dd771c3882fdc5ca44e9992e6e42ea16b01148ae6420defa3fe6ba32b0b7a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/tools/utility/set-workflow.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3742,
+      "sha256": "f4638fcbd565cb904d255fa8a4665eb5c95b2ae30d426ebb59f00a117e4a2c2a"
+    },
+    {
+      "path": "src/illustrator/core/ie3jp/utils/image-header.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9415,
+      "sha256": "16037d2d916561b5bbcbc5b53fa3d916633274f897816d72ce22692f6438a2cf"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/cumulative-growth.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1708,
+      "sha256": "d468082b3935738ea949cd56aecfaae914339aeabc3b378e867b15a351c54747"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/discovery.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12061,
+      "sha256": "ab519a47745606c77e9a50e123aa4cfe132663e171abbe7fc6329cda96610163"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/illustrator-adapter.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 17484,
+      "sha256": "8b2e687f44de42ccef65a8359e074abed4236d983a0030ffd4386ce76f88c5f6"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/index.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 261,
+      "sha256": "6e3834983abfa8e919d1ecfce7f0335d35eecdf793298cd44a0f51ffb421152b"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/mutation-classifier.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2755,
+      "sha256": "112b2cd9d846fdd873476d4bbc7ccce8ca866801db021a5e5c1cbaa3a69ef395"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/mutation-descriptors.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2416,
+      "sha256": "3e90c47c69bdbf2e29e4cd1e2c1a5663e639e9def917f86779fff6564e0354fb"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/transaction.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 23529,
+      "sha256": "dcbf58292c03998ac891a219f56328f4c5ee520d85470d2ba915dd70791d14a6"
+    },
+    {
+      "path": "src/illustrator/core/smart-text-auto-flow/types.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2619,
+      "sha256": "814c3b1154b93a0d3781374bc9450051b0a6ceef6f4a5dd6107daa554ace692b"
+    },
+    {
+      "path": "src/illustrator/legacy/adapters/donor-capabilities.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3974,
+      "sha256": "d261b9e4762b00ea4fe165963df456b4a574def7b526edfcce5d850017634760"
+    },
+    {
+      "path": "src/illustrator/legacy/adapters/safe-donor-operation.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3644,
+      "sha256": "0d70a7281a787ef2e609d5ebf7321c4dd068584fc27959076343abb93145ee12"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/actions.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5065,
+      "sha256": "a3fb8cce45e45cfd2be46cb2bbbf82dc4b4ff17e3f048c8d730a9e8a5b111287"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/artboards.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1806,
+      "sha256": "2214eb1e6210dea701caf9e03130905a6f2cc0b2502f69d2addae16fa86fff69"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/backlog-operations.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10979,
+      "sha256": "a143ea91c8fa9d74989aeafe0083fa9287bf0b4fabb683898d1130a6fafe34a1"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/creold-compat.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1224,
+      "sha256": "e28ac0027b706267f67f884b16371a84bbbe808e9ebd81e184e3b86d7b7e064e"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/index.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 259,
+      "sha256": "9adbdb621538fd67a16014926862ced9a18d243a67be24ff2c32932794bd5d65"
+    },
+    {
+      "path": "src/illustrator/legacy/donor-backed/links.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3870,
+      "sha256": "b281f7dc7ea8a866533bd5ed20ac42553f389466358bf52960127b669b67f5d9"
+    },
+    {
+      "path": "src/mcp/core-write-guard.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1643,
+      "sha256": "819e485a428167e31039b726b6fb335e0bc6b9a8cbd59cb68166d6886c4c823c"
+    },
+    {
+      "path": "src/mcp/dpm-production-tools.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2425,
+      "sha256": "bbaf539faba6570fa984aa05e35f64df387010b263f924e460eb733a7c2f4cc2"
+    },
+    {
+      "path": "src/mcp/http.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 18132,
+      "sha256": "fdfa967c67776ff7e7c094442f2663478689f15952b6ad0d65139d0e78c4564b"
+    },
+    {
+      "path": "src/mcp/ingress-diagnostics.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3004,
+      "sha256": "ab89758ee0dc6e8a500b38821d46b836aa7b3f763c1aba46ee20f690f511999a"
+    },
+    {
+      "path": "src/mcp/install-tracked-admission.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1632,
+      "sha256": "702abf21a84daff11751d3eae5598c7cb50fe4f9bce0637b506b386a789707aa"
+    },
+    {
+      "path": "src/mcp/product-authorization.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7641,
+      "sha256": "9e370c4dc39949bf29f5c8ff3d6aeec1b680e56b61cfecc4d371d5360f947d9f"
+    },
+    {
+      "path": "src/mcp/product-document.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1568,
+      "sha256": "853b7890f5cc39cdd5d6f9722c74a756eb74e94bd336ed2776868b81f8735826"
+    },
+    {
+      "path": "src/mcp/product-export.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3567,
+      "sha256": "dc1e913e14f7bdeb50e18b3b25bfa56f98c69a0588971ccdedf1332d6e5bef56"
+    },
+    {
+      "path": "src/mcp/product-history.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 22245,
+      "sha256": "d193c5161d930e9cadd69a68daea1f2e812b366416d3f78ed08351c353bbc853"
+    },
+    {
+      "path": "src/mcp/product-operator-scope.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5448,
+      "sha256": "9cb3522075d486110ed71d51d5175f74fa62351b84dc473463b7583191a5f42c"
+    },
+    {
+      "path": "src/mcp/product-runtime.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8828,
+      "sha256": "e32f9682086ce3ef7dbebc327632c744162cc1345e7b9c1a2714cf5a3c1e8cce"
+    },
+    {
+      "path": "src/mcp/qa-read-admission.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1196,
+      "sha256": "a91fe4b217c2de2294f165ea5b90c697a20b7f872e16eca6fd38bf11caa04722"
+    },
+    {
+      "path": "src/mcp/qa-read-contract.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1122,
+      "sha256": "3f4380a2c3d44901e2d9dd4cf4d1e2625d7effba41a1cf945869e9a699c26fcf"
+    },
+    {
+      "path": "src/mcp/qa-recovery.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10206,
+      "sha256": "fd105b9cd895883ef571939ea21eb3e33d8a4c2b32038d1f03823e4a95f81ea1"
+    },
+    {
+      "path": "src/mcp/runtime-lifecycle.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 619,
+      "sha256": "f09a1aa52601ca2005cc65232b5bb1431728837c82f87992da244f5741b571bf"
+    },
+    {
+      "path": "src/mcp/server.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7006,
+      "sha256": "e3435da27b296e86d0bb6c5ff31788a0579d6fb684f55c3dfd6dbe09b035cd57"
+    },
+    {
+      "path": "src/mcp/stdio.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 699,
+      "sha256": "382f9e67f2f27a0a0d420822e2250092500ffee004e709a2d0e9fbcbbc9eef2e"
+    },
+    {
+      "path": "src/mcp/structured-diagnostics.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3640,
+      "sha256": "9955658e2d37a4f8720b838160beb05ef180c3c4a5431c6b04ff1d3815511b73"
+    },
+    {
+      "path": "src/mcp/tracked-admission.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9849,
+      "sha256": "71c8a65cc06514ac1f86368cad3142bf985bfecb85ee99526e25249bbeb237bc"
+    },
+    {
+      "path": "src/production/batch/chunk.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 522,
+      "sha256": "35a55f3cec1fabc65c34485e88ab60df80d841693472730c8b84e1efff389581"
+    },
+    {
+      "path": "src/production/core-write/document-identity.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7758,
+      "sha256": "f703533345448bc644e1c74dd0d4802b8530b91ebbf71688d1613ed04a241c85"
+    },
+    {
+      "path": "src/production/core-write/guard.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12267,
+      "sha256": "8cd2c2eb084e6958896f110a66e566ad0b56d431bfb15d76d1c5d20b3e5d66b1"
+    },
+    {
+      "path": "src/production/core-write/journal.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 16912,
+      "sha256": "f49822e3c50c5fb3894ece69dd804888f4620a080b1a24fb6a51125dc8f45a7e"
+    },
+    {
+      "path": "src/production/core-write/manifest.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4189,
+      "sha256": "aa95dacc3507fc72938cf0576e0a26be195dd84d3c6bc4c60e01cf6446066780"
+    },
+    {
+      "path": "src/production/core-write/trusted-result-classifier.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 28512,
+      "sha256": "fa0c64db792cf31797a5f7974b3d1e73869e96892bb277076f39bdaa91c1e28c"
+    },
+    {
+      "path": "src/production/infrastructure/input-formats.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2666,
+      "sha256": "71ad7cfd1ff47ac30c32c862c687c83c1e845323824352d5fe5a90030b483202"
+    },
+    {
+      "path": "src/production/mutation/context.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6933,
+      "sha256": "661c8171da35602fb6be4b045f14ee2e784e49939c60cf7daea3835cf976e557"
+    },
+    {
+      "path": "src/production/mutation/editing.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 38198,
+      "sha256": "fd328fa422a8fd6c466f1ae40d149ea53154e77ea8a47df24a17a4b37d5c78e9"
+    },
+    {
+      "path": "src/production/mutation/text-canary.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13250,
+      "sha256": "75789b52b7fed0fcd2e16db38630d744153ab45c1c924845c817042403cae02b"
+    },
+    {
+      "path": "src/production/qa/master-protection.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 307,
+      "sha256": "a5f2a6f265af610391adbe9ee17871f127742c16b7d1676d41b0fd1c2a2826ea"
+    },
+    {
+      "path": "src/production/session/illustrator-session.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 18659,
+      "sha256": "cf03d9c4f72c80b635a82ae36149e0e3275389edf0f31070dacdce9e3edd5dc5"
+    },
+    {
+      "path": "src/production/session/managed-sessions.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 15881,
+      "sha256": "f56a1572ac85c878ccb9e2fce66f34a006cc1a4b95248682bd2600c966756149"
+    },
+    {
+      "path": "src/production/session/work-copy-filesystem.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6130,
+      "sha256": "f895372e0f2b9e1b757869f34ca25374d5773af636a29c1eebdc6f4a06a98c90"
+    },
+    {
+      "path": "src/production/templates/fingerprint.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 723,
+      "sha256": "3ed415e9b4c7150e26d4636e0e35445f307b78cc1349fe01a54b10e398cc5331"
+    },
+    {
+      "path": "src/production/templates/profile.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1565,
+      "sha256": "5fe4b2c3b9e285fe532722b25c848238b608d49f3f9e378671d760e2eb56c0ef"
+    },
+    {
+      "path": "tests/a2-read.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 6411,
+      "sha256": "0f3ce928124666b770eee11c9b1b525cbfff14142898089fdfd3aa9851f7896d"
+    },
+    {
+      "path": "tests/a3-read.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7939,
+      "sha256": "707bb36b19d2bc4bd1bcfefc962e8dc798ef72f91177462fefeed1d3a8243dce"
+    },
+    {
+      "path": "tests/area-text-measurement-async.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8463,
+      "sha256": "1935d2a057d9e4f15c1a49b9e349a016c3c180f9666fda5596aebe161363313c"
+    },
+    {
+      "path": "tests/area-text-measurement.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7860,
+      "sha256": "bc7679f77ac6c065d48ac6480b6f792134558cb0c99d719c8e0cd93e2359859e"
+    },
+    {
+      "path": "tests/auto-fit-text.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5305,
+      "sha256": "dbbfae5045162413fc461fa637de3bdbd7ed5227966dead975b4abaedc5efbfa"
+    },
+    {
+      "path": "tests/b1-editing.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 15120,
+      "sha256": "8750dc4e8293ae4347415848bd2e1c0c74044d55157f15eb254dc942912b7ca8"
+    },
+    {
+      "path": "tests/batch-background.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 18707,
+      "sha256": "332ade8ab4f8f49a5af541dde4e9baf953e59578cecc3bd32f09f8dce7a2e2a6"
+    },
+    {
+      "path": "tests/batch-bounds.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10102,
+      "sha256": "587995867c22eb0973c5f887b29d828803df3c94843c30e41c649919a95942c6"
+    },
+    {
+      "path": "tests/configure-codex.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 10765,
+      "sha256": "4674ce461225581399f0e98fe91f64175202843c60ece062b889a48d266398f4"
+    },
+    {
+      "path": "tests/core.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1570,
+      "sha256": "b65a483a5cdf34820179183ea6e7652e8125840654ec71c921587953242504d4"
+    },
+    {
+      "path": "tests/document-identity.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13586,
+      "sha256": "635ed270967b52849f5716202b61078a0db0244b9bb05295a483b41706b767e0"
+    },
+    {
+      "path": "tests/donor-fusion.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5330,
+      "sha256": "bedc47c55a46f043eec74634b0763d2aa6a3544d1053415bf71bf6f6bdc5954a"
+    },
+    {
+      "path": "tests/http-mcp.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7264,
+      "sha256": "c43b4c1b5381214390e03f6edfae40a5cf45a588337a496f922a4d40249bdaf4"
+    },
+    {
+      "path": "tests/illustrator-compatibility.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3563,
+      "sha256": "799a01c1f0b7464db382311dce3f1782d2ee36420b4eff08c4865a0d26fe3a10"
+    },
+    {
+      "path": "tests/input-formats.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1050,
+      "sha256": "ec55ea4d490a377cff8bf5d95a68fd16ca8c085fa2d62f2f48e936eda0e4902a"
+    },
+    {
+      "path": "tests/layout-vertical-flow.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4618,
+      "sha256": "36b4791644f2ff2306c2b826dbb03ece28a44c43886d67d7b5255d45378bfcf8"
+    },
+    {
+      "path": "tests/modify-objects-smart-transport.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3214,
+      "sha256": "b7d095fcc7ac58e5d1a353d485ca637f484b1281968ab0f81915f527003b0b8c"
+    },
+    {
+      "path": "tests/mutation.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8202,
+      "sha256": "2a1c7d00107ea2930ccdabad16d49446a109e98d5809b885bdf6c43df1562f9a"
+    },
+    {
+      "path": "tests/observe-artwork.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2912,
+      "sha256": "8ce10d86a52464c9c0ac15591a3592f26b87803d3b2198bf4e8a9883d011b1d7"
+    },
+    {
+      "path": "tests/p1a-inert-runtime.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13735,
+      "sha256": "1510c6e374fa006d8504e91359afb3652fb9c038c15cbfb9421614740e225728"
+    },
+    {
+      "path": "tests/p1a-product-integration.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 20670,
+      "sha256": "7889c0382afd54d50b670ad0efe297fd1275c4c5a4e11382bd60d4252db875a2"
+    },
+    {
+      "path": "tests/product-authorization.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 13773,
+      "sha256": "73d6ba4bc775c3bf39df9a5958cf751deda6c6c9e137e15a8210f50753f1efd6"
+    },
+    {
+      "path": "tests/product-entrypoint-isolation.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1763,
+      "sha256": "f3b2d426274f74717ba1efb71decaca489e3405bd6d088d874a6877f1fd75888"
+    },
+    {
+      "path": "tests/product-history-ledger.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3775,
+      "sha256": "58067e034dd93777beefe0a6360f117c7a11ba10841251f97584f3fa35f97bf1"
+    },
+    {
+      "path": "tests/product-native-envelope-integration.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1668,
+      "sha256": "674396bec78f0e2fac58f12f68f53afa9ea8d7bf796915fecce5d72a3396af6a"
+    },
+    {
+      "path": "tests/product-offline-native.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9094,
+      "sha256": "07bac1b699ec9c169f65a833f19683bcc479ac32c98949823800fa429cfdc055"
+    },
+    {
+      "path": "tests/product-offline-sdk.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 16914,
+      "sha256": "90237376f9ed40fe537c56f1e273ce7d2c16c1f6d85fa677138d35dba68b8df5"
+    },
+    {
+      "path": "tests/production-document-binding.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 31191,
+      "sha256": "ded79dc9d96044fdcd879f43c4e217e7391fb50edea945899c76da040e7e649e"
+    },
+    {
+      "path": "tests/profile.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 1656,
+      "sha256": "1abc84f6d7111387d95c30eba73f242fe6c4922c4b63c0947314b23042d698f9"
+    },
+    {
+      "path": "tests/qa-execution-log.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3401,
+      "sha256": "8f5911622280c3b49c7d28b33c94777595545d60dd707b4123d2320a87fa4ca5"
+    },
+    {
+      "path": "tests/read-bridge.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4335,
+      "sha256": "4d0e36605ece6caf3173b0d5dadfde51ac06f6a2ee7101b89ea6b3c2ef1633ef"
+    },
+    {
+      "path": "tests/read-foundation.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 18211,
+      "sha256": "7917bebaa8ec63a2e5096d9b8045e7e93b2b09c26ee74e9598f1c803416bfb78"
+    },
+    {
+      "path": "tests/read-only-identity-hardening.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2374,
+      "sha256": "204a170516a43b89c54c8af62e57c336c8116db019da19d01eb2c9041995988a"
+    },
+    {
+      "path": "tests/repeat-layout-planner.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3279,
+      "sha256": "34cb129534c8bdc2c3c2f0f2ac64ec0073d5a1e21e6730e603dd4d9b23420f5c"
+    },
+    {
+      "path": "tests/repeat-layout.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 4453,
+      "sha256": "bbe50b13f319b0a5f071d1731bf4f5bca7386cf1b562cc32eafd02d0b98ffd6a"
+    },
+    {
+      "path": "tests/replace-item.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 16142,
+      "sha256": "da6cce864cd2cf7de8c9addb2e596f2e9ce17d70fb08dbf7d99001c88d799199"
+    },
+    {
+      "path": "tests/run-p1a-protocol-qa.sh",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 493,
+      "size": 818,
+      "sha256": "69817b95436896739cfbf8e16a4555c826344ba75f48dea6f7ed1ae93bd6a9e6"
+    },
+    {
+      "path": "tests/runtime-mcp-reliability.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8311,
+      "sha256": "ce44653e9009b894d958646e582928830ccb881175a9f6f67052980e11bf5f58"
+    },
+    {
+      "path": "tests/runtime-reliability.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 19014,
+      "sha256": "72783d131db532a69003e888054f59c6de707e7bd5fc9dd72877d404ffec2b6d"
+    },
+    {
+      "path": "tests/session.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 3953,
+      "sha256": "46c7b81c1955fd90d5bb82872f22451dab8946e5dc5947be84aa1136e4a064c5"
+    },
+    {
+      "path": "tests/smart-text-auto-flow-transaction.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 25535,
+      "sha256": "06f7143d5a17b88a279a3b6c903682b4290664ca6fdf55ea71631e6bcc5963eb"
+    },
+    {
+      "path": "tests/smart-text-auto-flow.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9835,
+      "sha256": "4f025eb6a61d5a76f86b0ba4408f73ef0bd19c0fe3f1fcd1295519a0f7563b85"
+    },
+    {
+      "path": "tests/transport.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2416,
+      "sha256": "881ca5c8fbf2605ca6587e0f741b140040d110108fd9e44467efcce3dac706bd"
+    },
+    {
+      "path": "tests/typography-final-verification.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2484,
+      "sha256": "7619c3abca8c9a4bcc003e93a848c4e7eb10b02a95a1d5f016a266fa4c381cbc"
+    },
+    {
+      "path": "tests/typography-read.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 12323,
+      "sha256": "e6f0cab3f81c5fcf0bb89710fb789c06dd2f49db5a4f8776801200f686a2fdc8"
+    },
+    {
+      "path": "tests/typography-script-rules.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 7121,
+      "sha256": "fa0525d8111636931d167df9b9f8775fd4af42ff73cda8f41e273fe19130eaf7"
+    },
+    {
+      "path": "tests/vertical-flow-executor-async.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 14098,
+      "sha256": "b80cdff90a02e76a900044345fca4f55c4f8e99335ffe1fc3a87ee6dd1e93c84"
+    },
+    {
+      "path": "tests/vertical-flow-executor.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11865,
+      "sha256": "e03541dd705e565ff5f8d05c680baa1e4e8ef3715541b30b95e3506c6ddddd2f"
+    },
+    {
+      "path": "tests/vertical-flow-illustrator-adapter.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 8497,
+      "sha256": "f6c6ffd79a4da70572e5cd622a55f0e7979285cdd43478ac915a4b2f0b3f4d76"
+    },
+    {
+      "path": "tests/vertical-flow-planner.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 5087,
+      "sha256": "eba09ccc5b76419f7c13c6ec91ed651d1c082347ece00ce634b138a02f7d2329"
+    },
+    {
+      "path": "tests/visual-preview.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11842,
+      "sha256": "64725be7b03a62de68d16f7102133a5e2a5c3289aa4741f87ab7c31db87f5bf8"
+    },
+    {
+      "path": "tests/work-copy-filesystem.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 2963,
+      "sha256": "1afe081c905cab69e390a8becc18b2732aec74cbf3f1b82067712f2392dc107b"
+    },
+    {
+      "path": "tests/work-copy-reconciliation.test.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 9938,
+      "sha256": "74eaa904ef88a15a5be33bebe9b2a4f85be8dd50cbbcbbed88004a88c76e32db"
+    },
+    {
+      "path": "tools/illustrator-real-qa.mjs",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 11852,
+      "sha256": "00573db07d71abb09a436526f1b782821574cffea59ca6cbf4700d940de637c0"
+    },
+    {
+      "path": "tsconfig.json",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 345,
+      "sha256": "904dafb71e0987a394f66529a659cae6e17941c353e1c2232b152b22080269e7"
+    },
+    {
+      "path": "types/pngjs.d.ts",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 420,
+      "size": 228,
+      "sha256": "78d1517427969ba8854d15b7dd6ce0fef25abb217ab092b916506a7fa4e97541"
+    },
+    {
+      "path": "uninstall.command",
+      "origin": "tracked",
+      "type": "file",
+      "mode": 493,
+      "size": 498,
+      "sha256": "83696f54574bedd52bfd5d4fd0897e30d808af25e710970eefe1199a70355fa4"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "runtime/package.json",
+      "status": "missing"
+    },
+    {
+      "path": "runtime/package-lock.json",
+      "status": "missing"
+    },
+    {
+      "path": "desktop-product/desktop/runtime-host/Package.swift",
+      "status": "missing"
+    },
+    {
+      "path": "desktop-product/desktop/runtime-host/Package.resolved",
+      "status": "missing"
+    },
+    {
+      "path": "desktop-product/desktop/app-shell/Package.swift",
+      "status": "missing"
+    },
+    {
+      "path": "desktop-product/desktop/app-shell/Package.resolved",
+      "status": "missing"
+    },
+    {
+      "path": "desktop-product/desktop/runtime-bundle/node-runtime.json",
+      "status": "missing"
+    }
+  ],
+  "toolchain": {
+    "node": "v24.21.0",
+    "nodeInputSHA256": "43aa9baf363e1e1ede7f7e4dd16e175793312d8ef0abd7b10868ba2ba3fe27f1",
+    "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+  },
+  "buildFinishedAt": "2026-12-09T10:12:09.917510+00:00",
+  "buildProducts": {
+    "bundleIdentifier": "com.dpm.desktop.plan-b-qa",
+    "infoPlistSHA256": "73607fdb4151cb82056f15100305534f5f764d6f9c160544e2f30c53246d85ff",
+    "desktopPreSigningSHA256": "554105e282f4cea554ec3754f04308c1777f3199d2e50c5a375c57ef0ef1c928",
+    "nodeExecutableSHA256": "43aa9baf363e1e1ede7f7e4dd16e175793312d8ef0abd7b10868ba2ba3fe27f1",
+    "runtimeContentSHA256": "57871d497742202743f7dbc618254bf2fef0b3010f14bc500775874498e77958",
+    "sourceInputSHA256": "2556cce4ea4477e7ada4f919cc10cf6a969bdd1ac3221178be9b24b483f1080a",
+    "coreBaseCommit": "8aa446811ee2257d4efad8502e89049680d84b65",
+    "originalSourceCommit": "8aa446811ee2257d4efad8502e89049680d84b65",
+    "originalSourceTree": "candidate-working-tree; see sourceInputSHA256"
+  },
+  "signature": {
+    "type": "ad-hoc"
+  }
+}
