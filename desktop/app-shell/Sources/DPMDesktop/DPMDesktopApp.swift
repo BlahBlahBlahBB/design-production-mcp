@@ -286,6 +286,7 @@ struct IllustratorInstallationSnapshot: Sendable, Equatable {
 }
 
 struct RuntimeSnapshot: Sendable, Equatable {
+  static let expectedProductToolCount = 97
   var state: RuntimeState = .notStarted
   var url: URL? = nil
   var accessToken: String? = nil
@@ -412,7 +413,7 @@ struct RuntimeSnapshot: Sendable, Equatable {
   private var productStderrPipe: Pipe?
   private var productInputHandle: FileHandle?
 
-  private static func productRuntimeLocations(resources: URL) throws -> (node: URL, launcher: URL, root: URL, buildID: String, stateDomain: String) {
+  private static func productRuntimeLocations(resources: URL) throws -> (node: URL, launcher: URL, root: URL, buildID: String, stateDomain: String, runtimeVersion: String) {
     let root = resources.appendingPathComponent("DPMRuntime", isDirectory: true)
     let node = root.appendingPathComponent("node/bin/node")
     let manifestURL = root.appendingPathComponent("runtime-manifest.json")
@@ -430,6 +431,7 @@ struct RuntimeSnapshot: Sendable, Equatable {
           let buildID = info["DPMBuildID"] as? String,
           let sourceIdentity = info["DPMSourceIdentitySHA256"] as? String,
           info["DPMRuntimeDomain"] as? String == expectedDomain,
+          let runtimeVersion = info["DPMRuntimeVersion"] as? String,
           info["DPMHTTPPort"] as? Int == Self.productPort,
           let data = try? Data(contentsOf: manifestURL),
           let manifest = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -444,6 +446,7 @@ struct RuntimeSnapshot: Sendable, Equatable {
           embedded["sourceFingerprint"] as? String == sourceIdentity,
           embedded["runtimeDomain"] as? String == expectedDomain,
           manifest["runtimeIdentifier"] as? String == "design-production-mcp",
+          manifest["originalVersion"] as? String == "v\(runtimeVersion)",
           manifest["runtimeEntrypoint"] as? String == "app/dist/src/mcp/server.js",
           manifest["sourceInputSHA256"] as? String == sourceIdentity,
           manifest["coreBaseCommit"] as? String == embedded["sourceRevision"] as? String,
@@ -456,7 +459,7 @@ struct RuntimeSnapshot: Sendable, Equatable {
           FileManager.default.fileExists(atPath: launcher.path) else {
       throw RuntimeHostError.verificationFailed("The bundled product runtime does not match its pinned original MCP manifest.")
     }
-    return (node, launcher, root, buildID, expectedDomain)
+    return (node, launcher, root, buildID, expectedDomain, runtimeVersion)
   }
 
   func startProductHTTP() {
@@ -561,7 +564,7 @@ struct RuntimeSnapshot: Sendable, Equatable {
           var session: String?
           while Date() < deadline && child.isRunning && self.snapshot.state == .starting {
             if output.ready(pid: child.processIdentifier, port: Self.productPort),
-               let candidate = try? await Self.initialize(url, token: token) {
+               let candidate = try? await Self.initialize(url, token: token, expectedServerVersion: runtime.runtimeVersion) {
               session = candidate
               break
             }
@@ -577,8 +580,9 @@ struct RuntimeSnapshot: Sendable, Equatable {
           try await Self.closeSession(url, token: token, session: session)
           guard self.productChild === child, self.snapshot.state == .httpListening else { return }
           guard child.isRunning else { throw RuntimeHostError.childExitedEarly(child.terminationStatus) }
-          guard tools.count == 94, Set(tools).count == 94 else {
-            throw RuntimeHostError.verificationFailed("Expected 94 original MCP tools, received \(tools.count).")
+          guard tools.count == RuntimeSnapshot.expectedProductToolCount,
+                Set(tools).count == RuntimeSnapshot.expectedProductToolCount else {
+            throw RuntimeHostError.verificationFailed("Expected \(RuntimeSnapshot.expectedProductToolCount) original MCP tools, received \(tools.count).")
           }
           self.setProductState(.mcpVerified, token: token, toolCount: tools.count, detail: "Authenticated MCP initialize and tools/list verified.")
         } catch {
@@ -827,14 +831,16 @@ struct RuntimeSnapshot: Sendable, Equatable {
           detail: "Bundled formal adapter confirmed its 127.0.0.1 listener.")
         let session = try await Self.initialize(stableURL, token: token)
         let names = try await Self.toolsList(stableURL, token: token, session: session)
-        guard names.count == 94, names.contains("illustrator_status"), names.contains("create_work_copy") else {
+        guard names.count == RuntimeSnapshot.expectedProductToolCount,
+              Set(names).count == RuntimeSnapshot.expectedProductToolCount,
+              names.contains("illustrator_status"), names.contains("create_work_copy") else {
           throw RuntimeHostError.verificationFailed("Formal adapter returned an incomplete tools/list surface.")
         }
         guard await manager.currentState().terminal == nil else { throw RuntimeHostError.verificationFailed("HTTP child exited during MCP verification.") }
         self.snapshot = RuntimeSnapshot(state: .mcpVerified, url: stableURL, accessToken: token,
           toolCount: names.count, detail: createWorkCopyOnly
             ? "Formal MCP registration verified; QA HTTP allows only create_work_copy."
-            : "94-tool MCP discovered. QA tracked-read policy and historical recovery gates remain active.")
+            : "97-tool MCP discovered. QA tracked-read policy and historical recovery gates remain active.")
       } catch {
         let evidence = await self.httpManager?.currentProcessEvidence()
         let childDetail = evidence.map { evidence in
@@ -899,11 +905,17 @@ struct RuntimeSnapshot: Sendable, Equatable {
     return result
   }
 
-  private static func initialize(_ url: URL, token: String) async throws -> String {
+  private static func initialize(_ url: URL, token: String, expectedServerVersion: String? = nil) async throws -> String {
     let (data, response) = try await request(url, token: token, session: nil, body: ["jsonrpc":"2.0", "id":1, "method":"initialize", "params":["protocolVersion":"2025-06-18", "capabilities":[:], "clientInfo":["name":"DPM Desktop readiness probe", "version":"1"]]])
     guard (200...299).contains(response.statusCode), let sid = response.value(forHTTPHeaderField: "mcp-session-id"), !sid.isEmpty,
           let object = try responseObject(data), object["jsonrpc"] as? String == "2.0", object["id"] as? Int == 1,
-          object["result"] is [String: Any] else { throw RuntimeHostError.invalidMcpResponse("MCP initialize was not a valid JSON-RPC success response.") }
+          let result = object["result"] as? [String: Any] else { throw RuntimeHostError.invalidMcpResponse("MCP initialize was not a valid JSON-RPC success response.") }
+    if let expectedServerVersion {
+      guard let serverInfo = result["serverInfo"] as? [String: Any],
+            serverInfo["version"] as? String == expectedServerVersion else {
+        throw RuntimeHostError.invalidMcpResponse("MCP serverInfo version did not match the embedded Runtime manifest.")
+      }
+    }
     _ = try await request(url, token: token, session: sid, body: ["jsonrpc":"2.0", "method":"notifications/initialized"])
     return sid
   }
@@ -1927,9 +1939,9 @@ struct DiagnosticsView: View {
           DisclosureGroup(l.text("technicalDetails")) {
             VStack(alignment: .leading, spacing: 8) {
               #if DPM_PRODUCT_BUILD
-              LabeledContent("Runtime", value: "Original MCP v0.5.1")
+              LabeledContent("Runtime", value: "Original MCP v\(Bundle.main.object(forInfoDictionaryKey: "DPMRuntimeVersion") as? String ?? "unknown")")
               #else
-              LabeledContent("Runtime", value: "94-tool QA · tracked read")
+              LabeledContent("Runtime", value: "97-tool QA · tracked read")
               #endif
               LabeledContent("Node PID", value: runtime.lastNodePID.map(String.init) ?? "NOT_OBSERVED")
               LabeledContent("Runtime instance", value: runtime.runtimeInstanceID ?? "NOT_OBSERVED")
@@ -2183,7 +2195,9 @@ struct AboutView: View {
             Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—")
           }
           Divider().padding(.leading, 14)
-          DPMSettingsRow(title: l.text("runtimeRelease"), helper: nil) { Text("0.5.0") }
+          DPMSettingsRow(title: l.text("runtimeRelease"), helper: nil) {
+            Text(Bundle.main.object(forInfoDictionaryKey: "DPMRuntimeVersion") as? String ?? "—")
+          }
           #if DPM_PRODUCT_BUILD
           Divider().padding(.leading, 14)
           DPMSettingsRow(title: l.text("author"), helper: nil) {

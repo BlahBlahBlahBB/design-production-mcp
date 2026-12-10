@@ -6,9 +6,11 @@ public struct FixtureQAResources: Sendable {
   public static let fixtureSHA256 = "f4b643c1a69cbcbc018fd61d339db5061de03492e0d7c536321a029ec6eaa8dc"
   public static let httpFixtureSHA256 = "642c80239a65b29dffb23fedbb0c089289d724de0ff92d19e533a1765bda64e6"
   private static var fixtureBundle: Bundle? {
-    #if DPM_PRODUCT_BUILD
-    return Bundle.main.resourceURL
-      .flatMap { Bundle(url: $0.appendingPathComponent("DPMRuntimeHost_DPMRuntimeHostCore.bundle")) }
+    #if DPM_PRODUCT_BUILD && !DPM_SWIFTPM_TEST_RESOURCES
+    // SwiftPM's generated accessor embeds an absolute build-directory fallback.
+    return Bundle.main.resourceURL.flatMap {
+      Bundle(url: $0.appendingPathComponent("DPMRuntimeHost_DPMRuntimeHostCore.bundle"))
+    }
     #else
     return Bundle.module
     #endif

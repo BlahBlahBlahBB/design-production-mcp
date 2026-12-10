@@ -58,7 +58,7 @@ private final class ProductIPCFixture {
     let expected = try JSONSerialization.jsonObject(with: Data(contentsOf: reference)) as? NSArray
     let result = try #require(response["result"] as? [String: Any])
     let tools = try #require(result["tools"] as? NSArray)
-    try #require(tools.count == 94)
+    try #require(tools.count == 97)
     try #require(tools == expected)
     try #require(result["nextCursor"] == nil)
   }
@@ -280,7 +280,7 @@ struct ProductIPCIntegrationTests {
     _ = try await c.grant(b, scope: f.scope(workPath: f.work + ".next.ai"), id: grant, error: "PRODUCT_GRANT_ALREADY_USED")
     try await denied(f, c, b, "get_document_info", "PRODUCT_OPERATOR_AUTHORIZATION_REQUIRED")
     try #require(f.calls == 2 && f.events("forbidden") == 0 && f.events("isolation") == 1)
-    print("R1 discovery: descriptors=94 equal; approved mock dispatch=2; denied dispatch=0")
+    print("R1 discovery: descriptors=97 equal; approved mock dispatch=2; denied dispatch=0")
   }
 
   @Test(.timeLimit(.minutes(1))) func revocationBeforeAndAfterDispatch() async throws {

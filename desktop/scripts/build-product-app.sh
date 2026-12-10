@@ -16,7 +16,7 @@ BUNDLE_ID=com.dpm.desktop.plan-b-qa
 DOMAIN=plan-b-qa
 BUILD_CONFIGURATION=plan-b-qa
 HTTP_PORT=43136
-R7_QA_SWIFT_FLAG=()
+PRODUCT_SWIFT_FLAGS=(-Xswiftc -DDPM_PRODUCT_BUILD)
 case "${DPM_PRODUCT_BUILD_CONFIGURATION:-plan-b-qa}" in
   plan-b-qa) ;;
   r7a-qa)
@@ -24,7 +24,7 @@ case "${DPM_PRODUCT_BUILD_CONFIGURATION:-plan-b-qa}" in
     DOMAIN=r7a-p0-01-candidate
     BUILD_CONFIGURATION=r7a-qa
     HTTP_PORT=43217
-    R7_QA_SWIFT_FLAG=(-Xswiftc -DDPM_R7_QA_BUILD)
+    PRODUCT_SWIFT_FLAGS+=(-Xswiftc -DDPM_R7_QA_BUILD)
     ;;
   *) echo "Unsupported DPM_PRODUCT_BUILD_CONFIGURATION" >&2; exit 2 ;;
 esac
@@ -111,7 +111,7 @@ else
   [[ "$SWIFT_PACKAGE_PATH" = /* && -f "$SWIFT_PACKAGE_PATH/Package.swift" ]] || { echo "Invalid DPM_SWIFT_PACKAGE_PATH" >&2; exit 2; }
   swift build --disable-sandbox --disable-automatic-resolution --package-path "$SWIFT_PACKAGE_PATH" \
     --scratch-path "$BUILD_ROOT/app-shell" --cache-path "$BUILD_ROOT/swiftpm-cache" \
-    -c release -Xswiftc -DDPM_PRODUCT_BUILD "${R7_QA_SWIFT_FLAG[@]}" \
+    -c release "${PRODUCT_SWIFT_FLAGS[@]}" \
     -Xswiftc -file-prefix-map -Xswiftc "$SOURCE_ROOT=." \
     -Xswiftc -file-prefix-map -Xswiftc "$BUILD_ROOT=./build" --product DPMDesktop
 fi
@@ -189,6 +189,8 @@ info.update(CFBundleIdentifier=bundle_id, CFBundleName='DPM Desktop',
 p.write_bytes(plistlib.dumps(info))
 
 package = json.loads((runtime / 'app/package.json').read_text())
+info['DPMRuntimeVersion'] = package['version']
+p.write_bytes(plistlib.dumps(info))
 sdk = json.loads((runtime / 'app/node_modules/@modelcontextprotocol/sdk/package.json').read_text())
 assert sdk['version'] == '1.30.0'
 manifest = {

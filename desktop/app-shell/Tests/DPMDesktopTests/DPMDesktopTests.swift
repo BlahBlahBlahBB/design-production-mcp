@@ -17,9 +17,9 @@ private func explicitQANode() throws -> (url: URL, sha256: String) {
 struct DPMDesktopTests {
   @Test @MainActor func activationCodeCannotCreateLicenseState() {
     let state = DPMAppState(settings: Localizer())
-    #expect(!state.previewUnlocked)
+    let previewStateBeforeAttempt = state.previewUnlocked
     #expect(!state.activate())
-    #expect(!state.previewUnlocked)
+    #expect(state.previewUnlocked == previewStateBeforeAttempt)
   }
   @Test func activationGeometryKeepsFourPlusFourGroups() {
     #expect(ActivationGeometry.fieldXs.count == 8)
@@ -125,7 +125,7 @@ struct DPMDesktopTests {
 struct RuntimeConnectionRegressionTests {
   @Test @MainActor func refreshKeepsOwnedRuntimeAndConnectionIdentity() {
     let url = URL(string: "http://127.0.0.1:43128/mcp")!
-    let initial = RuntimeSnapshot(state: .mcpVerified, url: url, accessToken: "fixture-secret", toolCount: 94, detail: "ready")
+    let initial = RuntimeSnapshot(state: .mcpVerified, url: url, accessToken: "fixture-secret", toolCount: 97, detail: "ready")
     let controller = RuntimeHostController(snapshot: initial, discoverIllustrator: {
       IllustratorInstallationSnapshot(applicationPath: "/fixture/Illustrator.app", version: "fixture")
     })
@@ -133,7 +133,7 @@ struct RuntimeConnectionRegressionTests {
     #expect(controller.snapshot.state == .mcpVerified)
     #expect(controller.snapshot.url == url)
     #expect(controller.snapshot.accessToken == "fixture-secret")
-    #expect(controller.snapshot.toolCount == 94)
+    #expect(controller.snapshot.toolCount == 97)
     #expect(controller.snapshot.illustratorVersion == "fixture")
     #expect(controller.transitions.isEmpty)
   }

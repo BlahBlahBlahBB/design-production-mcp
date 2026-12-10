@@ -156,11 +156,11 @@ async function verifyPackagedRuntime() {
       assert.equal(original.nextCursor, undefined);
       assert.equal(listed.json.result.nextCursor, undefined);
       const tools = sorted(listed.json.result.tools);
-      assert.equal(tools.length, 94);
-      assert.equal(new Set(tools.map(tool => tool.name)).size, 94);
+      assert.equal(tools.length, 97);
+      assert.equal(new Set(tools.map(tool => tool.name)).size, 97);
       assert.deepEqual(tools, sorted(original.tools));
       descriptorHash = createHash("sha256").update(JSON.stringify(canonical(tools))).digest("hex");
-      assert.equal(descriptorHash, "419d8b3237dd91f4017d7ed91dee68d8863cbbf85b2ff663bdf8d366274dc827");
+      assert.equal(descriptorHash, "100f28e19d69c1a17af345f370f31c5a049b25f6c2dc362afd7e3d7391f145e9");
 
       const call = async (sid, id, name, args) => {
         const reply = await request("POST", { sid, body: rpc(id, "tools/call", { name, arguments: args }) });
@@ -200,7 +200,7 @@ async function verifyPackagedRuntime() {
       }
     }
   }
-  return { tools: 94, descriptorHash, bearer: "401 for absent/wrong tokens", handshake: "200/202/200",
+  return { tools: 97, descriptorHash, bearer: "401 for absent/wrong tokens", handshake: "200/202/200",
     validAndInvalidArguments: "PASS", productionRegistry: "PASS", workflowState: "shared across HTTP sessions, reset on process restart",
     loopbackPort: port, sseShutdownMs: stops, samePortRestarts: 1 };
 }

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const execFileAsync = promisify(execFile);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-const excludedDirectories = new Set(['.git', 'node_modules', '.build', 'dist', 'output', 'artifacts', 'archives', 'evidence', '.codex-validation']);
+const excludedDirectories = new Set(['.git', 'node_modules', '.build', '.build-cache', 'dist', 'output', 'artifacts', 'archives', 'evidence', '.codex-validation']);
 
 function shouldExclude(path) {
   return path.split('/').some(component => excludedDirectories.has(component)) || path.endsWith('/.DS_Store');

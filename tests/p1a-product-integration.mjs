@@ -182,11 +182,11 @@ async function schemaParity(running) {
   try {
     const listed = await session.client.listTools();
     const normalize = tools => tools.toSorted((a, b) => a.name.localeCompare(b.name));
-    assert.equal(reference.length, 94);
-    assert.equal(listed.tools.length, 94);
+    assert.equal(reference.length, 97);
+    assert.equal(listed.tools.length, 97);
     assert.equal(listed.nextCursor, undefined);
     assert.deepEqual(normalize(listed.tools), normalize(reference));
-    return { tools: 94, completeToolDescriptorsEqual: true, protocol: 'MCP Streamable HTTP',
+    return { tools: 97, completeToolDescriptorsEqual: true, protocol: 'MCP Streamable HTTP',
       schemaSHA256: sha256(JSON.stringify(normalize(reference))), handlerInvocations: 0 };
   } finally { await session.close(); }
 }
