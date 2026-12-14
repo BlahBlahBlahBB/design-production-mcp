@@ -29,3 +29,9 @@ tools/b2-real-qa.mjs
 
 # Local live traces from the Adobe official MCP research proxy.
 research/adobe-official-mcp-live/output/
+# R7 local build caches, release artifacts, and QA/upgrade backups.
+.build-cache/
+artifacts/
+desktop/runtime-host/.build/
+research/phase-r7-a/
+**/backup-before-upgrade/
