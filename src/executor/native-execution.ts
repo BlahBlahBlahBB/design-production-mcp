@@ -48,10 +48,36 @@ export function parseEnvelope(contents: string, d: Dispatch): Envelope | undefin
   } catch { /* no complete evidence */ }
 }
 
-export function businessOutcome(call: Pick<CallState, "tool" | "input">, e: Envelope, business: boolean): Outcome | undefined {
+export function businessOutcome(call: Pick<CallState, "tool" | "input"> & Partial<Pick<CallState, "businessStages">>, e: Envelope, business: boolean): Outcome | undefined {
   const p = e.payload;
   if (e.type === "preflight" && isRecord(p) && p.error === true) return "FAILED";
   if (e.type !== "returned" || (isRecord(p) && (p.error === true || p.ok === false))) return "UNKNOWN";
+  if (business && call.tool === "auto_fit_text") {
+    if (call.businessStages !== 1 || !isRecord(p) || !isRecord(call.input)
+      || p.target_uuid !== call.input.target_uuid || p.min_font_size !== call.input.min_font_size
+      || p.max_font_size !== call.input.max_font_size) return "UNKNOWN";
+    if (p.success === false && p.state === "FAILED_NO_MUTATION"
+      && p.mutation_started === false && p.original_writes === 0) {
+      if (p.code === "ISOLATION_UNSUPPORTED" && p.temp_document_cleanup === "NOT_CREATED") return "FAILED";
+      if (p.temp_document_cleanup === "VERIFIED" && p.original_state_verified === true) {
+        if (p.code === "NO_FIT_IN_RANGE" && p.copy_layout_equivalent === true) return "FAILED";
+        if (p.code === "COPY_LAYOUT_NOT_EQUIVALENT" || p.code === "ISOLATED_MEASUREMENT_FAILED") return "FAILED";
+      }
+    }
+    const v = p.verification;
+    if (p.success === true && p.original_writes === 1 && p.mutation_started === true
+      && p.temp_document_cleanup === "VERIFIED" && p.copy_layout_equivalent === true
+      && p.original_state_verified === true && isRecord(v) && v.passed === true
+      && v.target_identity_revalidated === true && v.content_and_leading_unchanged === true
+      && v.frame_geometry_unchanged === true && v.has_text_overflow_first_read === false
+      && v.has_text_overflow_second_read === false && p.has_text_overflow === false
+      && typeof p.fitted_font_size === "number" && Number.isFinite(p.fitted_font_size)
+      && typeof p.min_font_size === "number" && typeof p.max_font_size === "number"
+      && p.fitted_font_size >= p.min_font_size - 0.01 && p.fitted_font_size <= p.max_font_size + 0.01
+      && [v.font_size_first_read, v.font_size_second_read].every(
+        size => typeof size === "number" && Math.abs(size - (p.fitted_font_size as number)) <= 0.01)) return "SUCCESS";
+    return "UNKNOWN";
+  }
   if (isRecord(p) && p.success === false && call.tool !== "modify_objects") {
     return typeof p.success_count === "number" && p.success_count > 0 && typeof p.fail_count === "number"
       && p.fail_count > 0 && Array.isArray(p.failed_objects) ? "PARTIAL" : "UNKNOWN";

@@ -24,7 +24,7 @@ export const switchDocumentSchema = z.object({
 
 export const documentTargetTools = ['create_rectangle', 'create_ellipse', 'create_line'] as const;
 export const productionWriteBindingTools = [
-  'modify_objects', 'modify_object', 'set_typography', 'create_text_frame', 'set_appearance',
+  'modify_objects', 'modify_object', 'set_typography', 'create_text_frame', 'set_appearance', 'auto_fit_text',
 ] as const;
 export const documentTargetMeta = 'dpm.documentTarget';
 

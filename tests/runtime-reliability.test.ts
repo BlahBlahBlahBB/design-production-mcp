@@ -390,3 +390,22 @@ test("malformed durable state blocks writes without deleting the record", async 
 test("the reconciliation budget is fixed and cannot be extended by a late file", () => {
   assert.equal(RESULT_GRACE_MS, 350);
 });
+
+test("auto-fit ambiguous cleanup or commit holds the original execution and fences the next write", async t => {
+  await fixture(t);
+  const args = { target_uuid:"fixture", min_font_size:40, max_font_size:48 };
+  const native = launched();
+  const result = initiate("auto_fit_text", async () => {
+    await native.run(400);
+    return returned;
+  }, args);
+  const dispatch = await native.dispatchReady;
+  await publish(dispatch, { ...args, success:false, code:"FINAL_VERIFICATION_FAILED", state:"ISOLATION_UNVERIFIED",
+    mutation_started:true, original_writes:1, temp_document_cleanup:"VERIFIED", copy_layout_equivalent:true,
+    original_state_verified:true });
+  assert.equal(meta(await result)?.outcome, "UNKNOWN");
+  assert.equal(readPending()?.callId, dispatch.callId);
+  const blocked = await initiate("auto_fit_text", async () => assert.fail("repeat dispatched"), args);
+  assert.equal(meta(blocked)?.outcome, "FAILED");
+  assert.equal(native.count(), 1);
+});

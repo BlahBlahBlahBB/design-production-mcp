@@ -14,7 +14,7 @@ Illustrator Core 直接操作当前活动的 Illustrator 文档，不要求进�
 | 工具 | 中文用途 | 来源 | Illustrator 后端 | 直接操作当前文档 | 需要 DPM Production 安全层 | 30.8.1 Smoke |
 | --- | --- | --- | --- | --- | --- | --- |
 | `align_objects` | 对齐选中的对象。 | IE3JP | IE3JP JSX | 是 | 否 | 待验证 |
-| `auto_fit_text` | 在限定字号范围内为 AreaText 自动寻找不溢出的统一字号，并在失败时恢复原字号。 | IE3JP | IE3JP JSX | 是 | 否 | 通过（真实 QA） |
+| `auto_fit_text` | 在限定范围内为单个可编辑 AreaText 寻找不溢出的统一字号。候选字号在排版等价的独立副本中测量，无解时原件零写入。有解时一次提交并验证读回。串接文字、无法排除的绕排依赖和无法验证的格式或排版会阻止提交。 | IE3JP | IE3JP JSX | 是 | 否 | 通过（真实 QA） |
 | `apply_graphic_style` | 应用指定 Graphic Style。 | IE3JP | IE3JP JSX | 是 | 否 | 待验证 |
 | `apply_text_style` | 应用文字样式。 | IE3JP | IE3JP JSX | 是 | 否 | 待验证 |
 | `assign_color_profile` | 为文档指定颜色配置文件。 | IE3JP | IE3JP JSX | 是 | 否 | 待验证 |

@@ -49,6 +49,9 @@ export function createDesignProductionMcpServer(
   };
   let lastSettled: { executionId: string; outcome: string } | undefined;
   if (options.coreWriteGuard || options.toolAdmission) installStructuredDiagnostics(server);
+  // Enforce product authorization/admission before the execution coordinator
+  // reads or reserves durable UNKNOWN state or attaches reconciliation metadata.
+  if (options.toolAdmission) installTrackedAdmission(server, options.toolAdmission);
   const register = server.registerTool.bind(server);
   server.registerTool = ((name: string, config: Parameters<typeof register>[1], handler: (...args: unknown[]) => Promise<CallToolResult>) =>
     register(name, config, async (...args: unknown[]) => {
@@ -94,7 +97,6 @@ export function createDesignProductionMcpServer(
         ? { ...result, _meta: { ...result._meta, "dpm.lastReconciled": lastSettled } } : result;
     })) as McpServer["registerTool"];
   if (options.coreWriteGuard) production.setCoreWriteGuard(options.coreWriteGuard);
-  if (options.toolAdmission) installTrackedAdmission(server, options.toolAdmission);
   const assertManifest = installCoreWriteGuard(server, options.coreWriteGuard);
   registerIe3jpCoreTools(server);
   registerAlexanderTools(server);

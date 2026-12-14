@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -113,6 +113,9 @@ test("Desktop product HTTP uses the original registry and preserves original sch
       const closedTool = await client.callTool({ name: "illustrator_status", arguments: {} });
       assert.equal(closedTool.isError, true);
       assert.match(JSON.stringify(closedTool), /PRODUCT_OPERATOR_AUTHORIZATION_REQUIRED/);
+      assert.doesNotMatch(JSON.stringify(closedTool), /DPM_WRITES_BLOCKED|recover-execution|filePath|masterPath|workPath|documentToken|access.?token/i);
+      assert.equal(closedTool._meta?.["dpm.execution"], undefined);
+      assert.equal(closedTool._meta?.["dpm.lastReconciled"], undefined);
       const rejected = await client.callTool({ name: "create_rectangle", arguments: {} });
       assert.equal(rejected.isError, true);
       assert.match(JSON.stringify(rejected), /Schema validation failed|Invalid input|required/i);
@@ -156,4 +159,70 @@ test("Product HTTP tools/list exactly matches the original MCP registry names an
       await transport.close();
     }
   });
+});
+
+test("Unauthorized product calls reject before UNKNOWN state lookup and preserve Core UNKNOWN protection", async () => {
+  const execDir = await realpath(await mkdtemp(join(tmpdir(), "dpm-http-unknown-")));
+  const stateDir = join(execDir, "state");
+  await mkdir(stateDir, { mode: 0o700 });
+  const pendingId = "11111111-2222-3333-4444-555555555555";
+  const pendingPayload = JSON.stringify({
+    callId: pendingId,
+    ownerPid: 999999,
+    dispatchId: null,
+    state: "UNKNOWN",
+  });
+  const pendingFile = join(stateDir, "pending.json");
+  await writeFile(pendingFile, pendingPayload, { mode: 0o600 });
+  const previousExecDir = process.env.DPM_EXECUTION_STATE_DIR;
+  process.env.DPM_EXECUTION_STATE_DIR = stateDir;
+  try {
+    await withProductListener(async running => {
+      const client = new Client({ name: "product-http-unknown-auth-test", version: "0.0.0" });
+      const transport = new StreamableHTTPClientTransport(new URL(running.url), {
+        requestInit: { headers: { authorization: `Bearer ${validToken}` } },
+      });
+      try {
+        await client.connect(transport);
+        const status = await client.callTool({ name: "illustrator_status", arguments: {} });
+        assert.equal(status.isError, true);
+        assert.match(JSON.stringify(status), /PRODUCT_OPERATOR_AUTHORIZATION_REQUIRED/);
+        assert.doesNotMatch(JSON.stringify(status), new RegExp(`${pendingId}|DPM_WRITES_BLOCKED|recover-execution`));
+        assert.equal(status._meta?.["dpm.execution"], undefined);
+        assert.equal(status._meta?.["dpm.lastReconciled"], undefined);
+
+        const mutation = await client.callTool({ name: "delete_objects", arguments: { uuids: ["obj-1"] } });
+        assert.equal(mutation.isError, true);
+        assert.match(JSON.stringify(mutation), /PRODUCT_OPERATOR_AUTHORIZATION_REQUIRED/);
+        assert.doesNotMatch(JSON.stringify(mutation), new RegExp(`${pendingId}|DPM_WRITES_BLOCKED|recover-execution`));
+        assert.equal(mutation._meta?.["dpm.execution"], undefined);
+      } finally {
+        await transport.close();
+      }
+    });
+
+    // Durable UNKNOWN record must remain intact and still fence Core writes.
+    assert.equal(await readFile(pendingFile, "utf8"), pendingPayload);
+    const coreServer = createDesignProductionMcpServer();
+    const coreClient = new Client({ name: "core-unknown-check", version: "0.0.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    try {
+      await coreServer.connect(serverTransport);
+      await coreClient.connect(clientTransport);
+      const coreStatus = await coreClient.callTool({ name: "illustrator_status", arguments: {} });
+      assert.match(JSON.stringify(coreStatus), new RegExp(`DPM_WRITES_BLOCKED.*${pendingId}`));
+      const blockedWrite = await coreClient.callTool({ name: "delete_objects", arguments: { uuids: ["obj-1"] } });
+      assert.equal(blockedWrite.isError, true);
+      assert.match(JSON.stringify(blockedWrite), /DPM_WRITES_BLOCKED/);
+    } finally {
+      await coreClient.close();
+      await coreServer.close();
+      await clientTransport.close();
+      await serverTransport.close();
+    }
+  } finally {
+    if (previousExecDir === undefined) delete process.env.DPM_EXECUTION_STATE_DIR;
+    else process.env.DPM_EXECUTION_STATE_DIR = previousExecDir;
+    await rm(execDir, { recursive: true, force: true });
+  }
 });
