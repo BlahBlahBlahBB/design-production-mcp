@@ -1,6 +1,6 @@
 # Illustrator version compatibility
 
-Design Production MCP targets Adobe Illustrator 2022–2026. Support and verification are separate claims: an unverified target is intended to run, but has not passed maintainer real-machine QA.
+Design Production MCP targets Adobe Illustrator 2022–2027. Support and verification are separate claims: an unverified target is intended to run, and a partially verified target has scoped real-machine evidence rather than full 97-tool certification.
 
 | Version | Internal version | Support status | Verification source | Verification date | Notes |
 |---|---:|---|---|---|---|
@@ -8,7 +8,8 @@ Design Production MCP targets Adobe Illustrator 2022–2026. Support and verific
 | Illustrator 2023 | 27.x | `SUPPORTED_UNVERIFIED` | none | none | No maintainer real-machine run recorded. |
 | Illustrator 2024 | 28.x | `SUPPORTED_UNVERIFIED` | none | none | No maintainer real-machine run recorded. |
 | Illustrator 2025 | 29.x | `SUPPORTED_UNVERIFIED` | none | none | No maintainer real-machine run recorded. |
-| Illustrator 2026 | 30.8.1 | `MAINTAINER_VERIFIED` | Maintainer real-machine QA | 2026-09-20 | Current verified Stable target; includes Story Typography and v0.4.3 batch image-template QA. |
+| Illustrator 2026 | 30.8.1 | `MAINTAINER_VERIFIED` | Maintainer real-machine QA | 2026-09-20 | Baseline verified Stable target; includes Story Typography and v0.4.3 batch image-template QA (not a 97-tool full-coverage claim). |
+| Illustrator 2027 | 31.0.0 | `PARTIAL_VERIFIED` | Maintainer real-machine QA | 2026-12-15 | Scoped partial verification only: 145-item batch text replacement, Smart Text (`auto_fit_text`), Desktop Build 9 upgrade/object/text/PDF/PNG (60s PNG client timeout boundary retained), Codex Native Build 9 QA (97-tool discovery, read/write), and `LabColor` schema boundary. Not full 97-tool certification; other `31.x` builds remain `SUPPORTED_UNVERIFIED`. |
 
 Run `./compatibility-check.command` or `npm run compatibility:check` on the target computer to perform a disposable-document smoke check. The checker creates a new unsaved document, writes a sanitized `compatibility-report.json` in the project directory by default (or to `--output <path>`), closes only its marked document with `DONOTSAVECHANGES`, and removes its temporary export. It does not save or inspect existing user documents. External image placement is reported as `SKIPPED` because the checker does not use a user-provided image fixture.
 

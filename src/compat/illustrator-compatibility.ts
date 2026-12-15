@@ -1,5 +1,5 @@
 export type CapabilityStatus = 'PASS' | 'FAIL' | 'SKIPPED' | 'VERSION_DEPENDENT';
-export type IllustratorSupportStatus = 'SUPPORTED_UNVERIFIED' | 'MAINTAINER_VERIFIED' | 'COMMUNITY_VERIFIED' | 'OUT_OF_TARGET';
+export type IllustratorSupportStatus = 'SUPPORTED_UNVERIFIED' | 'MAINTAINER_VERIFIED' | 'PARTIAL_VERIFIED' | 'COMMUNITY_VERIFIED' | 'OUT_OF_TARGET';
 
 export const COMPATIBILITY_CAPABILITIES = [
   'illustrator_connection',
@@ -48,13 +48,18 @@ export function classifyIllustratorSupport(internalVersion: string): {
   supportStatus: IllustratorSupportStatus;
 } {
   const major = Number.parseInt(internalVersion.split('.')[0] ?? '', 10);
-  if (major < 26 || major > 30 || !Number.isFinite(major)) {
+  if (major < 26 || major > 31 || !Number.isFinite(major)) {
     return { targetYear: null, supportStatus: 'OUT_OF_TARGET' };
   }
   const targetYear = major + 1996;
+  const supportStatus: IllustratorSupportStatus = internalVersion === '30.8.1'
+    ? 'MAINTAINER_VERIFIED'
+    : internalVersion === '31.0.0'
+      ? 'PARTIAL_VERIFIED'
+      : 'SUPPORTED_UNVERIFIED';
   return {
     targetYear,
-    supportStatus: internalVersion === '30.8.1' ? 'MAINTAINER_VERIFIED' : 'SUPPORTED_UNVERIFIED',
+    supportStatus,
   };
 }
 

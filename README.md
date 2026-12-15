@@ -322,8 +322,9 @@ DPM Production 仅用于用户**明确要求**的 **MASTER → Work Copy → 修
 
 ## ⭕️ Illustrator 兼容范围
 
-- **Supported target：Adobe Illustrator 2022–2026**（单一 Stable 实例）
-- **Maintainer verified：Adobe Illustrator 2026 Stable 30.8.1**
+- **Supported target：Adobe Illustrator 2022–2027**（单一 Stable 实例）
+- **Maintainer verified：Adobe Illustrator 2026 Stable 30.8.1**（核心 Smoke、Story Typography 与批量贴图基线实测，不代表 97 项全量实机认证）
+- **Partial verified：Adobe Illustrator 2027 31.0.0**（仅限 145 项批量文字替换、Smart Text、Build 9 在线升级与基础读写/PDF/PNG 导出（保留 60s PNG 客户端超时边界）、Codex 原生 Build 9 验收及 `LabColor` 边界核查；非 97 项工具完整认证，其他 `31.x` 版本仍为 `SUPPORTED_UNVERIFIED`）
 - Illustrator 2022–2025 属于 **SUPPORTED_UNVERIFIED**，尚未完成 maintainer 实机测试；这不是“已验证通过”的声明。
 
 可在目标机器运行 `./compatibility-check.command` 或 `npm run compatibility:check` 生成本地安全自检报告。详细状态、测试范围与多版本路由限制见[兼容性说明](docs/illustrator-version-compatibility.md)。

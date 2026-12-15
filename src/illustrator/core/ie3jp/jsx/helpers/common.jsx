@@ -425,9 +425,10 @@ function getArtboardIndexForItem(item, bounds, artboardRects) {
 // （Adobe 公式の scripting changelog でも API 追加は 24.0 が最後）。
 var MIN_ILLUSTRATOR_VERSION = 24;
 
-// Supported targets are Illustrator 2022–2026 (internal v26–v30).
-// Only this exact application build has maintainer real-machine verification.
+// Supported targets are Illustrator 2022–2027 (internal v26–v31).
+// 30.8.1 is the baseline maintainer-verified build; 31.0.0 has scoped partial verification.
 var VERIFIED_ILLUSTRATOR_VERSION = "30.8.1";
+var PARTIAL_VERIFIED_ILLUSTRATOR_VERSION = "31.0.0";
 
 // 未検証バージョンで実行中に立つ警告。writeResultFile() が全ツールの結果に付与する。
 var _versionWarning = null;
@@ -440,10 +441,15 @@ function checkIllustratorVersion() {
       message: "Illustrator 2020 (v24) or later is required (current: " + app.version + ")"
     };
   }
-  if (app.version !== VERIFIED_ILLUSTRATOR_VERSION) {
+  if (app.version === PARTIAL_VERIFIED_ILLUSTRATOR_VERSION) {
+    _versionWarning =
+      "Illustrator 31.0.0 has partial maintainer real-machine verification " +
+      "(batch text, Smart Text, Build 9 object/text/PDF/PNG, Codex Native QA, LabColor schema boundary), " +
+      "not full 97-tool certification. Full maintainer-verified baseline remains Stable 30.8.1.";
+  } else if (app.version !== VERIFIED_ILLUSTRATOR_VERSION) {
     _versionWarning =
       "Illustrator " + app.version + " is not the maintainer-verified build. " +
-      "Supported targets are Illustrator 2022 (v26) through 2026 (v30), but only Stable 30.8.1 has maintainer real-machine verification. " +
+      "Supported targets are Illustrator 2022 (v26) through 2027 (v31), but only Stable 30.8.1 has maintainer real-machine verification (31.0.0 is partially verified). " +
       "Illustrator 2022–2025 remain supported but unverified \u2014 " +
       "please report anything broken at https://github.com/ie3jp/illustrator-mcp-server/issues";
   }

@@ -13,7 +13,9 @@ test('compatibility policy marks only Illustrator 30.8.1 maintainer verified', (
   assert.deepEqual(classifyIllustratorSupport('28.0.0'), { targetYear: 2024, supportStatus: 'SUPPORTED_UNVERIFIED' });
   assert.deepEqual(classifyIllustratorSupport('29.9.0'), { targetYear: 2025, supportStatus: 'SUPPORTED_UNVERIFIED' });
   assert.deepEqual(classifyIllustratorSupport('30.8.1'), { targetYear: 2026, supportStatus: 'MAINTAINER_VERIFIED' });
-  assert.equal(classifyIllustratorSupport('31.0.0').supportStatus, 'OUT_OF_TARGET');
+  assert.deepEqual(classifyIllustratorSupport('31.0.0'), { targetYear: 2027, supportStatus: 'PARTIAL_VERIFIED' });
+  assert.deepEqual(classifyIllustratorSupport('31.1.0'), { targetYear: 2027, supportStatus: 'SUPPORTED_UNVERIFIED' });
+  assert.equal(classifyIllustratorSupport('32.0.0').supportStatus, 'OUT_OF_TARGET');
 });
 
 test('Classic DOM warning no longer implies 2024+ was maintainer verified', () => {
